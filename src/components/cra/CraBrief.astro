@@ -1,0 +1,24 @@
+---
+/**
+ * CraBrief — the CRA page ends at the brief, on the shared record BriefBand.
+ *
+ *   <CraBrief href="/brief/?from=cra-page&service=custom" email="hello@..." />
+ *
+ * `email` is kept for the call site; BriefBand always shows CONTACT_EMAIL.
+ */
+import BriefBand from '../record/BriefBand.astro';
+
+export interface Props {
+  href: string;
+  email?: string;
+  title?: string;
+}
+const { href, title = 'Describe the job.' } = Astro.props;
+---
+
+<BriefBand
+  href={href}
+  title={title}
+  id="cra-brief-title"
+  body="Name the product line, its repos and the CI system it builds in. A written scope, labelled engineering, not legal advice, comes back within 1 business day. No call needed."
+/>

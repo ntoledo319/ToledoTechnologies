@@ -1,0 +1,425 @@
+---
+/**
+ * /pricing/ — the "Projects from $5,000" nav target. Answers "how much?" for
+ * every active offer, straight from the one price file (data/prices.ts,
+ * generated from out/1.3.1 strategy.json and out/1.3.2 offers.json).
+ *
+ * Plan of record: out/1.3.3 microsites.json pages[/pricing/] and the
+ * "Net, not gross" line in microsite-map-v2.md; out/1.3.2 business-plan-v2.md
+ * (Pricing and the net-of-fees test; policies 4, 6, 8, 10); roadmap P1.62.
+ *  - Care Plan is follow-on: named, never priced.
+ *  - Proposed terms P1–P9 are not ruled yet, so none of them appears here.
+ *  - No page promises that a quote nets any figure.
+ */
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import SectionHeader from '../../components/record/SectionHeader.astro';
+import AcceptanceStrip from '../../components/record/AcceptanceStrip.astro';
+import EvidenceSheet from '../../components/record/EvidenceSheet.astro';
+import Arrow from '../../components/record/Arrow.astro';
+import PricingLedger from '../../components/PricingLedger.astro';
+import PricingSchedule from '../../components/PricingSchedule.astro';
+import PricingShelf from '../../components/PricingShelf.astro';
+import HowLedger from '../../components/HowLedger.astro';
+import HowBriefBand from '../../components/HowBriefBand.astro';
+import {
+  project,
+  KITS,
+  KITS_RANGE,
+  FLOOR_LABEL,
+  PROJECT_FLOOR,
+  usd
+} from '../../data/prices';
+import { CONTACT_EMAIL, OWNER, LEGAL_NAME, briefHref } from '../../data/site';
+import { hubService } from '../../utils/record-schema';
+import { RECORD_CHECKED } from '../../data/checked';
+import { SHELF } from '../kits-and-reports/_shelf';
+
+const FROM = 'pricing';
+/* Prices re-checked against their source files and the store pages that day (data/checked.ts). */
+const AS_OF = RECORD_CHECKED;
+/** The day the store checkout, delivery and refund lines were read (out/1.3.2). */
+const STORES_READ = RECORD_CHECKED;
+const SITE = 'https://toledotechnologies.com';
+
+const eol = project('end-of-life-migration-sprint');
+const cra = project('cra-readiness-build');
+const p2p = project('prototype-to-product');
+
+const ledger = [
+  {
+    offer: eol,
+    href: eol.href,
+    answers: 'Lambda runtimes · Amazon Linux 2 · what AWS Transform leaves',
+    floorBuys:
+      'One AWS account, up to three environments, and one runtime family or one Amazon Linux 2 host group.',
+    raises:
+      'More environments, functions, hosts or apps, and Go or Rust custom runtimes.'
+  },
+  {
+    offer: cra,
+    href: cra.href,
+    answers: 'EU CRA reporting · PLD · engineering, not legal advice',
+    floorBuys: 'One product line, up to three repos and one CI system.',
+    raises: 'More repos or CI systems, and connected-device firmware.'
+  },
+  {
+    offer: p2p,
+    href: p2p.href,
+    answers: 'When paying users outgrow the prototype',
+    floorBuys:
+      'One core workflow for up to two user roles, with one payment flow. The quote names every story.',
+    raises:
+      'Stories beyond the scope cap. Native mobile apps are quoted separately.'
+  },
+  {
+    name: 'Other builds',
+    href: '/prototype-to-product/#other-builds',
+    answers: 'Internal tools · portals · mobile or desktop apps',
+    floorBuys:
+      'No menu. Quoted from your brief on the same written terms: fixed scope, written checks, milestone payments.',
+    raises: 'Whatever your brief adds. The quote names what moved the figure.'
+  }
+];
+
+const schedule = [
+  {
+    offer: eol,
+    steps: [
+      'To start, due on receipt. Milestone 1, the inventory to file and line and the dev cutover, is delivered inside it.',
+      'When the staged build passes your written acceptance checks. Production cutover starts once it clears.'
+    ]
+  },
+  {
+    offer: cra,
+    steps: [
+      'To start, due on receipt. Milestone 1, an SBOM generating in your CI and a draft component register, is delivered inside it.',
+      'When your written acceptance checks pass. Full rights to the work pass to you with it.'
+    ]
+  },
+  {
+    offer: p2p,
+    steps: [
+      'To start, due on receipt. Milestone 1, the blueprint and a clickable staging prototype, is inside it.',
+      'When you accept Milestone 1 in writing. The build starts once it clears.',
+      'When the staging acceptance checks pass.',
+      'At production launch. 30 days of care follow.'
+    ]
+  }
+];
+
+const rails = [
+  {
+    k: 'Default',
+    title: 'ACH bank transfer',
+    body: 'For every project invoice, in US dollars. Nothing is added to the quoted figure.'
+  },
+  {
+    k: 'Outside the US',
+    title: 'Wire transfer, in US dollars',
+    body: 'For international buyers. Wire fees are yours, and the quote states my bank’s incoming fee before you agree to it.'
+  },
+  {
+    k: 'Card',
+    title: 'Not on project invoices yet',
+    body: 'Projects are not paid by card. Kits and licences are, at each store’s own checkout.',
+    stamp: { date: AS_OF, label: 'As of' }
+  },
+  {
+    k: 'Kits',
+    title: 'Each store’s own checkout',
+    body: 'PayPal for the CRA and PLD kits. Stripe for the Migration Acceptance Kit and podfreeze licences. Polar, as merchant of record, for Tessera.'
+  }
+];
+
+/**
+ * Each shelf price shows its tier name and unit in the open. Both come from
+ * the /kits-and-reports/ shelf (tier names copied from the store pages, prices
+ * from prices.ts), so the two pages cannot drift apart.
+ */
+const tiersOf = (id: string) => {
+  const entry = SHELF.find((e) => e.id === id);
+  if (!entry) throw new Error(`No shelf entry ${id}`);
+  return {
+    tiers: entry.tiers.flatMap((t) =>
+      t.price === undefined ? [] : [{ name: t.name, price: t.price }]
+    ),
+    unit: entry.unit
+  };
+};
+
+const shelf = [
+  {
+    name: KITS.skus.craPldKits.name,
+    href: 'https://cra.toledotechnologies.com/?from=pricing',
+    ...tiersOf('cra-pld-kits'),
+    checkout: 'PayPal',
+    delivery: 'The files, sent by a person in reply to your order.',
+    refund: '14 days, through PayPal.'
+  },
+  {
+    name: KITS.skus.migrationAcceptanceKit.name,
+    href: '/kit/?from=pricing',
+    ...tiersOf('migration-acceptance-kit'),
+    checkout: 'Stripe',
+    delivery: 'The release key, on the confirmation page.',
+    refund: '30 days, on request by email.'
+  },
+  {
+    name: KITS.skus.podfreeze.name,
+    href: 'https://ntoledo319.github.io/podfreeze/?from=pricing',
+    ...tiersOf('podfreeze'),
+    checkout: 'Stripe',
+    delivery: 'A signed key, issued by email after payment.',
+    refund: 'In full, with no time limit.'
+  },
+  {
+    name: 'Tessera packs',
+    href: 'https://qi.toledotechnologies.com/?from=pricing',
+    priceNote:
+      'Priced at its own checkout, which opens only when delivery is ready.',
+    checkout: 'Polar',
+    delivery: 'A written pack, after checkout.',
+    refund: 'Automatic if delivery is not complete within 48 hours.'
+  }
+];
+
+const notSold = [
+  {
+    k: 'Floor',
+    title: 'Nothing under the floor as a project',
+    body: `The kits are the only prices below ${usd(PROJECT_FLOOR)}. A smaller job gets a written no and a pointer to the free check or kit that fits.`
+  },
+  {
+    k: 'Hours',
+    title: 'No hourly billing',
+    body: 'Projects are priced by scope, from your scan and your brief, never by the hour.'
+  },
+  {
+    k: 'Discovery',
+    title: 'No paid discovery',
+    body: 'The scan and the written scope are free. Milestone 1 does the discovery, inside the price.'
+  },
+  {
+    k: 'Discounts',
+    title: 'No discounts',
+    body: 'The figure in the quote is the figure on the invoice.'
+  },
+  {
+    k: 'Care Plan',
+    title: 'Care comes after acceptance',
+    body: 'A monthly Care Plan is offered only to a client whose project passed its acceptance checks, and it is quoted then.',
+    href: '/how-i-work/#care',
+    linkLabel: 'How care works'
+  }
+];
+
+const quoteRows = [
+  { k: 'Scope', v: 'What is in and what is out, by name' },
+  { k: 'Checks', v: 'The acceptance checks, written so you can run them' },
+  { k: 'Price', v: 'One fixed figure, gross, in US dollars' },
+  { k: 'Payments', v: 'Each payment and the check it waits on' },
+  { k: 'Start', v: 'A start date, confirmed in writing before any invoice' },
+  {
+    k: 'Access',
+    v: 'What each phase may touch, and who runs production',
+    href: '/how-i-work/#access'
+  },
+  {
+    k: 'Tools',
+    v: 'Each tool that touches your code, with its terms',
+    href: '/how-i-work/#tools'
+  },
+  { k: 'Rights', v: 'Yours on final payment' },
+  { k: 'Contact', v: `${OWNER}, ${CONTACT_EMAIL}` }
+];
+
+const jsonLd = [
+  hubService(),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Pricing',
+        item: `${SITE}/pricing/`
+      }
+    ]
+  }
+];
+---
+
+<RecordLayout
+  title={`Pricing: ${FLOOR_LABEL.toLowerCase()}`}
+  description={`Every active offer with its range, unit and payment split, from one price file. ${FLOOR_LABEL}, quoted in writing; kits and licences ${KITS_RANGE}.`}
+  jsonLd={jsonLd}
+  pageClass="pricing"
+>
+  <PageIntro
+    title={`${FLOOR_LABEL}.`}
+    lede="Three fixed-scope projects with published ranges, one floor for any other build, and a shelf of kits below it. Your quote names the exact figure in writing before anything is paid."
+    stamp={{ date: AS_OF, label: 'Prices as of' }}
+  >
+    <a class="rec-btn" href={briefHref(FROM)}>Describe the job<Arrow /></a>
+    <a class="rec-link" href="#payments"
+      >When each payment falls due<Arrow dir="down" /></a
+    >
+  </PageIntro>
+
+  <!-- The price file ------------------------------------------------------>
+  <section class="rec-section" aria-labelledby="price-file">
+    <div class="rec-shell">
+      <SectionHeader
+        id="price-file"
+        layout="stack"
+        title="The price file."
+        lede="Every price on this site renders from one file. A range is a floor and a ceiling: your scan and your brief decide where the quote lands, and the quote names what moved it."
+        stamp={{ date: AS_OF, label: 'Price file' }}
+      />
+      <PricingLedger rows={ledger} from={FROM} />
+    </div>
+  </section>
+
+  <!-- When you pay -------------------------------------------------------->
+  <section class="rec-section" aria-labelledby="payments">
+    <div class="rec-shell">
+      <SectionHeader
+        id="payments"
+        layout="stack"
+        title="When each payment falls due."
+        lede="The first payment buys Milestone 1 and counts toward the price. Every later payment waits on a written check you run yourself, on staging."
+      />
+      <PricingSchedule items={schedule} from={FROM} />
+      <p class="pay__terms">
+        The first invoice goes out only after your start date is confirmed in
+        writing. It is due on receipt; every later payment is due within 7 days.
+        Work pauses on a late invoice, and the next stage never starts on an
+        unpaid one.
+      </p>
+      <div class="pay__accept"><AcceptanceStrip /></div>
+    </div>
+  </section>
+
+  <!-- How you pay ---------------------------------------------------------->
+  <section class="rec-section" aria-labelledby="rails">
+    <div class="rec-shell rails__grid">
+      <div class="rails__main">
+        <SectionHeader
+          id="rails"
+          title="How you pay."
+          layout="stack"
+          lede={`Invoices come from ${LEGAL_NAME}, in US dollars, with no fee line added.`}
+        />
+        <HowLedger rows={rails} label="Payment rails" layout="narrow" />
+      </div>
+      <EvidenceSheet
+        class="rails__sheet"
+        label="Your written quote"
+        ref="Before any invoice"
+        rows={quoteRows}
+        footnote="Every quote states each line above, within 1 business day of your brief. Nothing is invoiced before you have it."
+      />
+    </div>
+    <div class="rec-shell">
+      <p class="net">
+        Every figure on this page is <em>gross</em>. Processing fees come out of
+        it, never on top of it. The one exception is an international wire, and
+        the quote states that fee.
+      </p>
+    </div>
+  </section>
+
+  <!-- Kits ----------------------------------------------------------------->
+  <section class="rec-section kits" aria-labelledby="kits">
+    <div class="rec-shell">
+      <SectionHeader
+        id="kits"
+        title="Do it yourself first."
+        lede="Kits and licences are the only prices below the project floor. Each is paid at its own store, and each refund works the way that store’s page says."
+        stamp={{ date: STORES_READ, label: 'Store pages read' }}
+      >
+        <a slot="action" class="rec-link" href={`${KITS.href}?from=${FROM}`}>
+          {KITS.name}, {KITS_RANGE}<Arrow />
+        </a>
+      </SectionHeader>
+      <PricingShelf items={shelf} />
+    </div>
+  </section>
+
+  <!-- Not sold ------------------------------------------------------------->
+  <section class="rec-section" aria-labelledby="not-sold">
+    <div class="rec-shell">
+      <SectionHeader
+        id="not-sold"
+        title="What is not on this list."
+        lede="A short list, so nobody has to ask."
+      />
+      <HowLedger rows={notSold} label="Not sold" />
+    </div>
+  </section>
+
+  <HowBriefBand
+    title="Get the exact figure."
+    body="Name the system and the date you are working against. A fixed scope and price come back in writing within 1 business day. No call needed."
+    from={FROM}
+  />
+</RecordLayout>
+
+<style>
+  .pay__terms {
+    margin-top: var(--s-5);
+    max-width: 72ch;
+    font-size: 0.9375rem;
+    color: var(--fg-soft);
+  }
+  .pay__accept {
+    margin-top: var(--s-7);
+  }
+
+  .rails__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .rails__main :global(.rec-sh) {
+    margin-bottom: var(--s-6);
+  }
+  .net {
+    margin-top: var(--s-8);
+    max-width: 34ch;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .net em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  @media (min-width: 960px) {
+    .rails__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .rails__main {
+      grid-column: 1 / span 7;
+    }
+    .rails__grid :global(.rails__sheet) {
+      grid-column: 9 / span 4;
+      margin-top: var(--s-2);
+    }
+    .net {
+      max-width: 44ch;
+    }
+  }
+
+  .kits {
+    background: var(--bg-deep);
+  }
+</style>

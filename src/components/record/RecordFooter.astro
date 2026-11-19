@@ -1,0 +1,315 @@
+---
+/**
+ * RecordFooter — the colophon. Signature line, the one address, where the
+ * studio is, the studio strip (the product satellites), free checks, and the
+ * build date as a stamp. Shared by every layout through components/Footer.astro.
+ * Never links /nonprofit/.
+ */
+import '../../styles/record.css';
+import Wordmark from './Wordmark.astro';
+import DateStamp from './DateStamp.astro';
+import Arrow from './Arrow.astro';
+import { PROJECTS, KITS, FLOOR_LABEL } from '../../data/prices';
+import {
+  SIGNATURE,
+  CONTACT_EMAIL,
+  LOCATION,
+  LEGAL_NAME,
+  STUDIO_STRIP,
+  FREE_CHECKS,
+  LEGAL,
+  briefHref
+} from '../../data/site';
+
+/** Keep the last word with its arrow so the icon never wraps alone. */
+const tail = (label: string): [string, string] => {
+  const i = label.lastIndexOf(' ');
+  return i < 0 ? ['', label] : [label.slice(0, i + 1), label.slice(i + 1)];
+};
+
+const built = new Date().toISOString().slice(0, 10);
+const year = built.slice(0, 4);
+
+const studio = [
+  { href: '/work/', label: 'Work' },
+  { href: '/how-i-work/', label: 'How I work' },
+  { href: '/about/', label: 'About' },
+  { href: '/proofs/', label: 'Runnable proofs' },
+  { href: briefHref('footer'), label: 'Describe the job' }
+];
+---
+
+<footer class="rec-foot">
+  <div class="rec-shell">
+    <div class="rec-foot__top">
+      <div class="rec-foot__sign">
+        <Wordmark size="foot" />
+      </div>
+      <div class="rec-foot__contact">
+        <a class="rec-foot__mail" href={`mailto:${CONTACT_EMAIL}`}
+          >{CONTACT_EMAIL}</a
+        >
+        <p>{LOCATION}</p>
+        <p class="rec-foot__note">
+          Every brief gets a written reply from this address.
+        </p>
+      </div>
+    </div>
+
+    <div class="rec-foot__cols">
+      <nav aria-label="Projects">
+        <h2>Projects</h2>
+        <ul>
+          {
+            PROJECTS.map((p) => (
+              <li>
+                <a href={p.href}>{p.name}</a>
+              </li>
+            ))
+          }
+          <li><a href={KITS.href}>{KITS.name}</a></li>
+          <li><a href="/pricing/" class="rec-foot__price">{FLOOR_LABEL}</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Studio">
+        <h2>Studio</h2>
+        <ul>
+          {
+            studio.map((n) => (
+              <li>
+                <a href={n.href}>{n.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <nav aria-label="Free checks">
+        <h2>Free checks</h2>
+        <ul>
+          {
+            FREE_CHECKS.map((n) => (
+              <li>
+                <a href={`${n.href}?from=footer`} rel="noopener">
+                  {tail(n.label)[0]}
+                  <span class="rec-foot__nowrap">
+                    {tail(n.label)[1]}
+                    <Arrow dir="out" />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="rec-foot__strip">
+        <h2>Products</h2>
+        <p>
+          Products built and run here. Each one routes its project work to this
+          door.
+        </p>
+        <ul>
+          {
+            STUDIO_STRIP.map((n) => (
+              <li>
+                <a href={n.href} rel="noopener">
+                  {n.label}
+                  <Arrow dir="out" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <p class="rec-foot__signature">{SIGNATURE}</p>
+
+    <div class="rec-foot__base">
+      <p>© {year} {LEGAL_NAME}</p>
+      <ul>
+        {
+          LEGAL.map((n) => (
+            <li>
+              <a href={n.href}>{n.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <DateStamp date={built} label="This build" class="rec-foot__built" />
+    </div>
+  </div>
+</footer>
+
+<style>
+  .rec-foot {
+    margin-top: auto;
+    background: var(--bg-deep);
+    color: var(--fg);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .rec-foot h2 {
+    margin: 0 0 var(--s-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .rec-foot p {
+    margin: 0;
+  }
+  .rec-foot ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rec-foot a {
+    color: var(--fg);
+    text-decoration: none;
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .rec-foot a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  .rec-foot__top {
+    display: grid;
+    gap: var(--s-6);
+    padding-block: var(--s-8) var(--s-7);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .rec-foot__sign {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  /* The signature closes the colophon, above the © row, not in the logo lockup. */
+  .rec-foot__signature {
+    padding-block: 0 var(--s-5);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    color: var(--fg-soft);
+  }
+  .rec-foot__contact {
+    display: grid;
+    gap: var(--s-1);
+    align-content: start;
+    color: var(--fg-soft);
+  }
+  .rec-foot__mail {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    color: var(--fg) !important;
+    text-decoration: underline !important;
+    text-decoration-color: var(--accent) !important;
+    text-underline-offset: 0.2em !important;
+    text-decoration-thickness: 1px !important;
+    overflow-wrap: anywhere;
+    margin-bottom: var(--s-2);
+  }
+  .rec-foot__note {
+    font-size: 0.875rem;
+  }
+  .rec-foot__cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-5);
+    padding-block: var(--s-7);
+  }
+  .rec-foot__cols li + li {
+    margin-top: var(--s-2);
+  }
+  .rec-foot__cols a {
+    display: inline-block;
+    padding-block: 2px;
+  }
+  .rec-foot__cols :global(.rec-arrow) {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-left: 5px;
+    vertical-align: 0;
+    color: var(--fg-soft);
+  }
+  .rec-foot__nowrap {
+    white-space: nowrap;
+  }
+  .rec-foot__price {
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    text-decoration: underline !important;
+    text-decoration-color: var(--accent) !important;
+    text-underline-offset: 0.3em;
+  }
+  /* The product satellites: one more ruled column, not a boxed card. */
+  .rec-foot__strip {
+    grid-column: 1 / -1;
+  }
+  .rec-foot__strip p {
+    color: var(--fg-soft);
+    font-size: 0.875rem;
+    margin-bottom: var(--s-3);
+    max-width: 34ch;
+  }
+  .rec-foot__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    padding-block: var(--s-5) var(--s-6);
+    border-top: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .rec-foot__base ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+  }
+  .rec-foot__base a {
+    color: var(--fg-soft);
+    display: inline-flex;
+    min-height: 24px;
+    align-items: center;
+  }
+  .rec-foot__base :global(.rec-foot__built) {
+    font-size: 0.75rem;
+  }
+
+  @media (min-width: 720px) {
+    .rec-foot__top {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+    .rec-foot__cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .rec-foot__cols {
+      grid-template-columns: 3fr 3fr 3fr 4fr;
+    }
+    .rec-foot__strip {
+      grid-column: auto;
+    }
+    .rec-foot__base :global(.rec-foot__built) {
+      margin-left: auto;
+    }
+  }
+</style>

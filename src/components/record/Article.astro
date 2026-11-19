@@ -1,0 +1,132 @@
+---
+/**
+ * Article — long-form prose on a Record page (/kit/, /tools/, /proofs/).
+ * Headings Lora 600 at the h2/h3 scale, body Outfit 17px at a 68ch measure,
+ * code and data in JetBrains Mono, tables ruled like the board. Everything is
+ * set from the semantic tokens, so Paper and Carbon both work.
+ *
+ * Helper classes for slotted markup: .rec-note (a ruled aside), .rec-command
+ * (a focusable, scrollable command block), .rec-table-wrap, .rec-links.
+ *
+ *   <Article><h2>…</h2><p>…</p></Article>
+ */
+export interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<div class:list={['rec-article', className]}>
+  <slot />
+</div>
+
+<style>
+  .rec-article {
+    max-width: var(--measure);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+  }
+  .rec-article > :global(* + *) {
+    margin-top: var(--s-4);
+  }
+  .rec-article :global(h2) {
+    margin-top: var(--s-8);
+    padding-top: var(--s-4);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    font-size: var(--fs-h2);
+    scroll-margin-top: 96px;
+  }
+  .rec-article :global(h3) {
+    margin-top: var(--s-6);
+    font-size: var(--fs-h3);
+  }
+  .rec-article :global(h2 + *),
+  .rec-article :global(h3 + *) {
+    margin-top: var(--s-4);
+  }
+  .rec-article :global(a) {
+    color: var(--accent);
+  }
+  .rec-article :global(strong) {
+    font-weight: 600;
+  }
+  .rec-article :global(:is(ul, ol)) {
+    padding-left: 1.25em;
+  }
+  .rec-article :global(li + li) {
+    margin-top: var(--s-2);
+  }
+  .rec-article :global(li::marker) {
+    color: var(--fg-soft);
+  }
+  .rec-article :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+  .rec-article :global(.rec-note) {
+    padding: var(--s-4) var(--s-5);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    background: var(--bg-raised);
+    color: var(--fg);
+  }
+  .rec-article :global(.rec-command) {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: var(--s-4) var(--s-5);
+    background: var(--bg-deep);
+    border-top: var(--hair) solid var(--rule);
+    font: 400 0.8125rem / 1.9 var(--font-mono);
+    white-space: pre;
+  }
+  .rec-article :global(.rec-table-wrap) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .rec-article :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .rec-article :global(th),
+  .rec-article :global(td) {
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .rec-article :global(thead th) {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    border-bottom-color: var(--rule-strong);
+    font: 500 0.75rem / 1.6 var(--font-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .rec-article :global(td:first-child) {
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .rec-article :global(figure img) {
+    width: 100%;
+    height: auto;
+    border: var(--hair) solid var(--rule);
+  }
+  .rec-article :global(figcaption) {
+    margin-top: var(--s-3);
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+  .rec-article :global(.rec-links) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    margin-top: var(--s-6);
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .rec-article :global(.rec-links a) {
+    font-weight: 500;
+  }
+</style>

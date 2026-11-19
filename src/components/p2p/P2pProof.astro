@@ -1,0 +1,175 @@
+---
+/**
+ * P2pProof — live products named with the acceptance check each already
+ * meets, as ruled rows: the check, the product and how to see it, then the
+ * live mark and the link. What no public product shows yet goes in one
+ * footnote under the register, never as a placeholder row.
+ */
+import DateStamp from '../record/DateStamp.astro';
+import Arrow from '../record/Arrow.astro';
+import { withFrom } from '../../data/products';
+import type { ProofRow } from './P2pData';
+
+export interface Props {
+  rows: ProofRow[];
+  from: string;
+  /** One line under the register for what no public product shows yet. */
+  footnote?: string;
+}
+const { rows, from, footnote } = Astro.props;
+const isExternal = (href: string) => /^https?:/.test(href);
+---
+
+<div class="p2p-proof" role="list">
+  {
+    rows.map((r) => {
+      const href = r.href ?? withFrom(r.product.href, from);
+      const ext = isExternal(href);
+      return (
+        <article class="p2p-proof__row" role="listitem">
+          <p class="p2p-proof__check">
+            {r.ref && <span class="p2p-proof__ref">{r.ref}</span>}
+            <span class="p2p-proof__name">{r.check}</span>
+          </p>
+          <div class="p2p-proof__what">
+            <h3>
+              <a href={href} rel={ext ? 'noopener' : undefined}>
+                {r.product.name}
+              </a>
+            </h3>
+            <p>{r.how}</p>
+          </div>
+          <div class="p2p-proof__meta">
+            <DateStamp date={r.product.checked} tone="live" mark />
+            {r.label && <span class="p2p-proof__label">{r.label}</span>}
+            <span class="p2p-proof__host" aria-hidden="true">
+              {r.product.host}
+              <Arrow dir={ext ? 'out' : 'right'} />
+            </span>
+          </div>
+        </article>
+      );
+    })
+  }
+</div>
+{footnote && <p class="p2p-proof__foot">{footnote}</p>}
+
+<style>
+  .p2p-proof {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .p2p-proof__row {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-5) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .p2p-proof__check {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+  /* The check's id: the site's one acceptance-check marker (mono accent, unboxed). */
+  .p2p-proof__ref {
+    color: var(--accent);
+  }
+  .p2p-proof__name {
+    color: var(--fg);
+  }
+  .p2p-proof__what {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .p2p-proof__what h3 {
+    font-size: var(--fs-h3);
+  }
+  .p2p-proof__what h3 a {
+    text-decoration: none;
+  }
+  /* The whole row is the target; the product link carries the name. */
+  .p2p-proof__what h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .p2p-proof__row:hover h3 a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .p2p-proof__what p {
+    color: var(--fg-soft);
+    max-width: 54ch;
+  }
+  .p2p-proof__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+  .p2p-proof__meta :global(.rec-stamp) {
+    white-space: normal;
+  }
+  .p2p-proof__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg);
+    padding: 3px 7px 2px;
+    background: var(--bg-deep);
+  }
+  .p2p-proof__host {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .p2p-proof__host :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .p2p-proof__row:hover .p2p-proof__host :global(.rec-arrow--out) {
+    transform: translate(1px, -1px);
+  }
+  .p2p-proof__row:hover .p2p-proof__host :global(.rec-arrow--right) {
+    transform: translateX(2px);
+  }
+  .p2p-proof__foot {
+    margin-top: var(--s-4);
+    max-width: 72ch;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .p2p-proof__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .p2p-proof__check {
+      grid-column: 1 / span 3;
+      padding-top: 6px;
+    }
+    .p2p-proof__what {
+      grid-column: 4 / span 5;
+    }
+    .p2p-proof__meta {
+      grid-column: 9 / span 4;
+      padding-top: 6px;
+    }
+  }
+</style>

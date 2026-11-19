@@ -80,6 +80,12 @@
   margin: 0 0 0.25rem;
   font: 700 1.9rem/1.2 var(--gf-font-mono, 'JetBrains Mono', monospace);
 }
+/* What one payment buys, beside the figure, so the price never stands alone. */
+.kit-price-unit {
+  font: 400 0.85rem/1.4 var(--gf-font-display, 'Outfit', system-ui, sans-serif);
+  color: var(--gf-ink-500, #6b625c);
+  white-space: nowrap;
+}
 .kit-offer-who {
   margin: 0 0 1rem;
   font-size: 0.92rem;

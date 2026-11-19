@@ -1,0 +1,317 @@
+---
+/**
+ * EolTerminal — one kit run, printed as an exhibit. The header carries the
+ * evidence a reader needs to trust the output: the exhibit reference, the
+ * tool and its version, when it ran (UTC) and its exit code. The body is the
+ * raw output, unedited unless `columns` asks for an excerpt of its table (the
+ * foot then says so). Long output scrolls inside its own focusable region,
+ * never the page: when it overflows, the right edge fades and a phone shows
+ * a "Scroll" hint above the panel.
+ *
+ *   <EolTerminal run={run('01-lambda-scan')} ref="2.1" title="Lambda inventory" />
+ *   <EolTerminal ... columns={['Function', 'Runtime', 'Target']} />
+ */
+import Arrow from '../record/Arrow.astro';
+import type { Run } from '../../pages/end-of-life-migration/_sample/sample';
+import { formatDay } from '../../utils/dates';
+
+export interface Props {
+  run: Run;
+  /** Exhibit reference, e.g. "2.1". */
+  ref?: string;
+  /** What the run answers, in plain words. */
+  title: string;
+  /** Show only the first n lines, with a count of the rest. */
+  lines?: number;
+  /** Optional note under the output: what to read it with. */
+  note?: string;
+  /** Keep only these columns of the output's fixed-width table, by header name. */
+  columns?: string[];
+  id?: string;
+  class?: string;
+}
+const {
+  run,
+  ref,
+  title,
+  lines,
+  note,
+  columns,
+  id,
+  class: className = ''
+} = Astro.props;
+
+/**
+ * Cut a fixed-width table down to `keep` columns and re-pad it. The table is
+ * the header line followed by a rule of dashes; its rows run to the next blank
+ * line. Lines outside the table pass through untouched. Fails the build if
+ * the header or a named column is missing.
+ */
+function excerpt(
+  text: string,
+  keep: string[]
+): { text: string; total: number } {
+  const ls = text.split('\n');
+  const h = ls.findIndex(
+    (l, i) =>
+      /^-{10,}$/.test(ls[i + 1] ?? '') && keep.every((k) => l.includes(k))
+  );
+  if (h < 0)
+    throw new Error(
+      `EolTerminal: no table with columns ${keep.join(', ')} in ${run.id}`
+    );
+  const heads = [...ls[h].matchAll(/\S+(?: \S+)*/g)].map((m) => ({
+    name: m[0],
+    at: m.index ?? 0
+  }));
+  const cut = (line: string) =>
+    heads.map((c, i) => line.slice(c.at, heads[i + 1]?.at ?? undefined).trim());
+  let end = h + 2;
+  while (end < ls.length && ls[end].trim() !== '') end += 1;
+  const idx = keep.map((k) => {
+    const i = heads.findIndex((c) => c.name === k);
+    if (i < 0) throw new Error(`EolTerminal: no column ${k} in ${run.id}`);
+    return i;
+  });
+  const grid = [ls[h], ...ls.slice(h + 2, end)].map((l) => {
+    const cells = cut(l);
+    return idx.map((i) => cells[i] ?? '');
+  });
+  const width = idx.map(
+    (_, j) => Math.max(...grid.map((r) => r[j].length)) + 3
+  );
+  const fmt = (r: string[]) =>
+    r.map((c, j) => (j === r.length - 1 ? c : c.padEnd(width[j]))).join('');
+  const rule = '-'.repeat(
+    width.slice(0, -1).reduce((a, b) => a + b, 0) + width[width.length - 1] - 3
+  );
+  const table = [fmt(grid[0]), rule, ...grid.slice(1).map(fmt)];
+  return {
+    text: [...ls.slice(0, h), ...table, ...ls.slice(end)].join('\n'),
+    total: heads.length
+  };
+}
+
+const cut = columns ? excerpt(run.output, columns) : null;
+const output = cut ? cut.text : run.output;
+const excerptNote = cut
+  ? `Excerpt: ${columns!.length} of the ${cut.total} columns the run prints.`
+  : '';
+
+const all = output.split('\n');
+const shown = lines && all.length > lines ? all.slice(0, lines) : all;
+const hidden = all.length - shown.length;
+const time = run.started.slice(11, 16);
+const exitTone = run.exit === 0 ? 'ok' : 'fail';
+const regionLabel = `${title}: raw output of ${run.command}`;
+const body = '\n' + shown.join('\n');
+---
+
+<figure class:list={['eol-term', className]} id={id}>
+  <figcaption class="eol-term__head">
+    <span class="eol-term__title">
+      {ref && <span class="eol-term__ref">Exhibit {ref}</span>}
+      <span class="eol-term__name">{title}</span>
+    </span>
+    <span class="eol-term__meta">
+      <span>{run.tool} {run.version}</span>
+      <span
+        ><time datetime={run.started}
+          >{formatDay(run.started.slice(0, 10))} · {time} UTC</time
+        ></span
+      >
+      <span class:list={['eol-term__exit', `eol-term__exit--${exitTone}`]}
+        >exit {run.exit}</span
+      >
+    </span>
+  </figcaption>
+  <p class="eol-term__hint" aria-hidden="true">Scroll<Arrow /></p>
+  <div
+    class="eol-term__body"
+    tabindex="0"
+    role="region"
+    aria-label={regionLabel}
+    data-eol-scroll
+  >
+    <pre><code><span class="eol-term__prompt" aria-hidden="true">$ </span><span class="eol-term__cmd">{run.command}</span>{body}</code></pre>
+  </div>
+  {
+    (hidden > 0 || note || excerptNote) && (
+      <p class="eol-term__foot">
+        {hidden > 0 && (
+          <span class="eol-term__more">
+            {hidden} more lines in the sample pack.
+          </span>
+        )}
+        {excerptNote && <span>{excerptNote}</span>}
+        {note && <span>{note}</span>}
+      </p>
+    )
+  }
+</figure>
+
+<script>
+  // Fade the right edge only while there is more output to scroll to.
+  for (const body of document.querySelectorAll<HTMLElement>(
+    '[data-eol-scroll]'
+  )) {
+    const fig = body.closest('.eol-term');
+    const update = () => {
+      const over = body.scrollWidth - body.clientWidth > 2;
+      const atEnd = body.scrollLeft + body.clientWidth >= body.scrollWidth - 2;
+      fig?.toggleAttribute('data-overflow', over);
+      body.toggleAttribute('data-more', over && !atEnd);
+    };
+    update();
+    body.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(body);
+  }
+</script>
+
+<style>
+  .eol-term {
+    margin: 0;
+    min-width: 0;
+    background: var(--bg-raised);
+    border: var(--hair) solid var(--rule);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    border-radius: var(--radius);
+  }
+  .eol-term__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-5);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .eol-term__title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
+  }
+  .eol-term__ref {
+    color: var(--fg-soft);
+  }
+  .eol-term__name {
+    color: var(--fg);
+  }
+  .eol-term__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+    font-variant-numeric: tabular-nums;
+  }
+  .eol-term__exit--ok {
+    color: var(--live);
+  }
+  .eol-term__exit--fail {
+    color: var(--accent);
+  }
+  .eol-term__body {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .eol-term__body:focus-visible {
+    outline-offset: -2px;
+  }
+  .eol-term__body[data-more] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 40px),
+      transparent
+    );
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  /* The hint: phones only, and only when the output is wider than the panel. */
+  .eol-term__hint {
+    display: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 0;
+    padding: var(--s-2) var(--s-4) 0;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .eol-term__hint :global(.rec-arrow) {
+    width: 10px;
+    height: 10px;
+  }
+  @media (max-width: 719px) {
+    .eol-term[data-overflow] .eol-term__hint {
+      display: flex;
+    }
+  }
+  .eol-term pre {
+    margin: 0;
+    padding: var(--s-4);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    tab-size: 4;
+    white-space: pre;
+    width: max-content;
+    min-width: 100%;
+  }
+  .eol-term code {
+    font: inherit;
+    color: inherit;
+  }
+  .eol-term__prompt {
+    color: var(--fg-soft);
+    user-select: none;
+  }
+  .eol-term__cmd {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .eol-term__foot {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-3) var(--s-4) var(--s-4);
+    border-top: var(--hair) solid var(--rule-faint);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+  }
+  .eol-term__more {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+  @media (min-width: 720px) {
+    .eol-term pre {
+      font-size: 0.8125rem;
+      padding: var(--s-4) var(--s-5);
+    }
+  }
+  /* In the two-column exhibit the panel is narrower than at 720: 12px. */
+  @media (min-width: 960px) {
+    .eol-term pre {
+      font-size: 0.75rem;
+    }
+  }
+  @media (min-width: 720px) {
+    .eol-term__head,
+    .eol-term__foot {
+      padding-inline: var(--s-5);
+    }
+  }
+</style>

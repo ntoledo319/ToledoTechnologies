@@ -1,0 +1,611 @@
+---
+/**
+ * /prototype-to-product/ — Prototype to Product, from the price file.
+ *
+ * Plan of record: roadmap P1.60 (out/1.3.4) and microsites.json pages[]
+ * (out/1.3.3): the range, the credited Milestone 1, the scope cap and 30 days
+ * of care; three live products, each named with the acceptance check it meets
+ * (/kit/, NOFO Workspace, Tessera); Service/Offer schema; #other-builds with a
+ * brief button tagged ?from=other-build (the Apps, AI and Mobile 301s and the
+ * hub's /custom-tools/ land there); it ends at /brief/?from=p2p.
+ * The signature line appears here by rule (footer, /work/ and this page only).
+ * Proposed terms P1 and P9 are left out until Nick rules on them.
+ */
+import RecordLayout from '../layouts/RecordLayout.astro';
+import OfferHero from '../components/record/OfferHero.astro';
+import SectionHeader from '../components/record/SectionHeader.astro';
+import EvidenceSheet from '../components/record/EvidenceSheet.astro';
+import AcceptanceStrip from '../components/record/AcceptanceStrip.astro';
+import FitList from '../components/record/FitList.astro';
+import Arrow from '../components/record/Arrow.astro';
+import P2pScope from '../components/p2p/P2pScope.astro';
+import P2pPaymentRail from '../components/p2p/P2pPaymentRail.astro';
+import P2pLedger from '../components/p2p/P2pLedger.astro';
+import P2pChecks from '../components/p2p/P2pChecks.astro';
+import P2pProof from '../components/p2p/P2pProof.astro';
+import P2pFaq from '../components/p2p/P2pFaq.astro';
+import P2pBrief from '../components/p2p/P2pBrief.astro';
+import P2pDemoBadge from '../components/p2p/P2pDemoBadge.astro';
+import {
+  P2P,
+  FROM,
+  TERMS_AS_OF,
+  P2P_ACCEPTANCE,
+  CAP,
+  IN_SCOPE,
+  OUT_SCOPE,
+  PAYMENTS,
+  LEDGER,
+  CHECKS,
+  PROOF,
+  FAQ,
+  DEMO,
+  STORIES
+} from '../components/p2p/P2pData';
+import { from, range, usd } from '../data/prices';
+import { briefHref, SIGNATURE, CONTACT_EMAIL, LEGAL_NAME } from '../data/site';
+
+const offer = P2P;
+const SITE = 'https://toledotechnologies.com';
+const pageUrl = `${SITE}${offer.href}`;
+const briefUrl = briefHref(FROM, { service: 'custom' });
+const otherUrl = briefHref('other-build', { service: 'custom' });
+const fromLabel = from(offer.low).replace(/^f/, 'F');
+const acceptancePct = offer.split[2];
+const proofChecked = PROOF[0].product.checked;
+
+const good = [
+  'A prototype that proved the idea and met its first paying users',
+  'A raise that needs a credible build, not a demo',
+  'One core workflow you can describe in a paragraph',
+  'You want the repo and the accounts in your name from day 1',
+  'You want scope, price and acceptance checks in writing first'
+];
+const bad = [
+  'Work under the project floor, or billed by the hour',
+  'An open-ended backlog with no story list',
+  'Native mobile apps (quoted separately from your brief)',
+  'Marketing, content or SEO campaigns',
+  'Compliance certifications'
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${pageUrl}#service`,
+    name: offer.name,
+    url: pageUrl,
+    description:
+      'A prototype’s core workflow rebuilt into a product the founder owns: auth, data model, payments, tests, CI and a designed UI, with a launch runbook and 30 days of care. Fixed scope, accepted in writing.',
+    serviceType: 'Software product development',
+    provider: {
+      '@type': 'Organization',
+      '@id': `${SITE}/#organization`,
+      name: 'Toledo Technologies',
+      legalName: LEGAL_NAME,
+      url: SITE,
+      email: CONTACT_EMAIL
+    },
+    areaServed: 'US',
+    offers: {
+      '@type': 'Offer',
+      name: offer.name,
+      url: pageUrl,
+      priceCurrency: 'USD',
+      priceSpecification: {
+        '@type': 'PriceSpecification',
+        priceCurrency: 'USD',
+        minPrice: offer.low,
+        maxPrice: offer.high
+      },
+      eligibleCustomerType: 'Business'
+    }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: offer.name, item: pageUrl }
+    ]
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a }
+    }))
+  }
+];
+---
+
+<RecordLayout
+  title="Prototype to Product: rebuild your prototype into a tested product you own | Toledo Technologies"
+  fullTitle
+  description={`Your prototype’s core workflow rebuilt into a tested product you own: auth, data model, payments, tests and CI, with a launch runbook and 30 days of care. ${fromLabel}, paid by milestone against written checks.`}
+  jsonLd={jsonLd}
+  pageClass="p2p"
+>
+  <OfferHero
+    id="p2p-title"
+    title={offer.name}
+    lede="Your prototype proved the idea. I rebuild it into a product you own: tested, deployed, accepted in writing."
+    offer={offer}
+    stamp={{ date: TERMS_AS_OF, label: 'Prices and scope as of' }}
+  >
+    <a class="rec-btn" href={briefUrl}>Describe the job<Arrow /></a>
+    <a class="rec-link" href="/prototype-to-product/sample/"
+      >Read a sample scope receipt<Arrow /></a
+    >
+    <EvidenceSheet
+      slot="sheet"
+      label="Prototype to Product"
+      ref="Terms"
+      rows={[
+        {
+          k: 'Range',
+          v: range(offer.low, offer.high),
+          unit: offer.unit,
+          tone: 'figure'
+        },
+        { k: 'Stories', v: 'Named one by one in the quote' },
+        { k: 'Beyond', v: 'A change order or a later phase' },
+        { k: 'Milestone 1', v: 'Working days 1–5, credited', tone: 'accent' },
+        { k: 'Launch', v: 'Working days 36–40' },
+        { k: 'Care', v: '30 days after launch, included' },
+        {
+          k: 'Sample',
+          v: 'Scope receipt, fictional company',
+          href: '/prototype-to-product/sample/'
+        }
+      ]}
+      footnote="Working days count from the cleared first payment. Your quote dates each one."
+    />
+  </OfferHero>
+
+  <!-- The scope cap ------------------------------------------------------>
+  <section class="rec-section cap" aria-labelledby="scope-cap">
+    <div class="rec-shell">
+      <SectionHeader
+        id="scope-cap"
+        title="The story list carries the price."
+        lede="Every quote names the user stories it covers, one by one. Anything not on the list is a change order or a later phase."
+      />
+      <div class="cap__grid">
+        <div class="cap__plate">
+          <p class="cap__at">
+            <span class="rec-mono">At {usd(offer.low)}</span>
+            <span class="cap__at-text">the floor price, the quote covers</span>
+          </p>
+          <ul class="cap__lines" aria-label="The scope cap at the floor price">
+            <li>{CAP.workflows}.</li>
+            <li>{CAP.roles}.</li>
+            <li>{CAP.payments}.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cap__scope">
+        <P2pScope
+          inLines={IN_SCOPE}
+          outLines={OUT_SCOPE}
+          idPrefix="p2p-scope"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Milestone 1 and the payments ---------------------------------------->
+  <section class="rec-section ms" aria-labelledby="milestone-1">
+    <div class="rec-shell">
+      <SectionHeader
+        id="milestone-1"
+        title="Milestone 1 is credited."
+        lede="The first payment buys Milestone 1, delivered inside it by working day 5: the blueprint and a clickable staging prototype you can use. It counts toward the project. Every later payment waits for a written check."
+      />
+      <P2pPaymentRail offer={offer} payments={PAYMENTS} />
+      <div class="ms__ledger">
+        <P2pLedger
+          offer={offer}
+          rows={LEDGER}
+          label="Working days, from the brief to the end of included care"
+        />
+      </div>
+      <AcceptanceStrip text={P2P_ACCEPTANCE} />
+    </div>
+  </section>
+
+  <!-- Acceptance checks -------------------------------------------------->
+  <section
+    class="rec-section rec-section--band checks"
+    aria-labelledby="checks-title"
+  >
+    <div class="rec-shell">
+      <SectionHeader
+        id="checks-title"
+        title="Accepted when these pass."
+        lede={`Agreed in writing at Milestone 1. You run them on staging, and the ${acceptancePct}% payment falls due only when they pass.`}
+      />
+      <P2pChecks checks={CHECKS} label="The six acceptance checks" />
+    </div>
+  </section>
+
+  <!-- Proof --------------------------------------------------------------->
+  <section class="rec-section proof" aria-labelledby="proof-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="proof-title"
+        title="Proof you can open today."
+        lede="Products I built and still run, each named with the check it already meets."
+        stamp={{ date: proofChecked, label: 'Every link answered' }}
+      >
+        <a slot="action" class="rec-link" href={`/work/?from=${FROM}`}
+          >All the work<Arrow /></a
+        >
+      </SectionHeader>
+      <P2pProof
+        rows={PROOF}
+        from={FROM}
+        footnote="A replayed payment webhook that reconciles is part of check A2 in every build; no public product shows one yet."
+      />
+    </div>
+  </section>
+
+  <!-- Sample receipt -------------------------------------------------------->
+  <section class="rec-section sample" aria-labelledby="sample-title">
+    <div class="rec-shell sample__grid">
+      <div class="sample__copy">
+        <h2 id="sample-title">Read a sample scope receipt.</h2>
+        <p>
+          What a quote at the floor looks like for a fictional founder: {
+            STORIES.length
+          } named stories, what is out, the six checks and the payment each one releases.
+          The same layout comes back for your brief, with your stories.
+        </p>
+        <a class="rec-link" href="/prototype-to-product/sample/"
+          >Open the sample receipt<Arrow /></a
+        >
+      </div>
+      <a
+        class="sample__stub"
+        href="/prototype-to-product/sample/"
+        aria-label="Open the sample scope receipt"
+      >
+        <span class="sample__stub-head">
+          <span>Scope receipt</span>
+          <span class="sample__stub-ref">{DEMO.ref}</span>
+        </span>
+        <span class="sample__stub-name">{DEMO.company}</span>
+        <span class="sample__stub-sub">{DEMO.product}</span>
+        <span class="sample__stub-rows">
+          {
+            STORIES.slice(0, 4).map((s) => (
+              <span class="sample__stub-row">
+                <span class="sample__stub-id">{s.id}</span>
+                {s.title}
+              </span>
+            ))
+          }
+          <span class="sample__stub-row sample__stub-more">
+            <span class="sample__stub-id">+{STORIES.length - 4}</span>
+            more stories, checks and milestones
+          </span>
+        </span>
+        <span class="sample__stub-foot">
+          <span class="sample__stub-price">{usd(offer.low)}</span>
+          <P2pDemoBadge />
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Fit ------------------------------------------------------------------>
+  <section class="rec-section fit" aria-labelledby="fit-title">
+    <div class="rec-shell fit__grid">
+      <div class="fit__copy">
+        <h2 id="fit-title">Who it is for.</h2>
+        <p>
+          A founder whose prototype hit its limits after the first paying users,
+          or whose raise needs a credible build.
+        </p>
+        <p class="rec-soft">
+          The repo and the accounts are yours from day 1. Which tools see your
+          code and what access I ask for are written down on <a
+            href="/how-i-work/">How I work</a
+          >.
+        </p>
+      </div>
+      <div class="fit__list">
+        <FitList good={good} bad={bad} />
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ ------------------------------------------------------------------>
+  <section class="rec-section faq" aria-labelledby="faq-title">
+    <div class="rec-shell faq__grid">
+      <h2 id="faq-title" class="faq__title">Questions, answered in writing.</h2>
+      <div class="faq__list">
+        <P2pFaq items={FAQ} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Other builds (redirects land here) ----------------------------------->
+  <section class="rec-section other" aria-labelledby="other-builds">
+    <div class="rec-shell">
+      <SectionHeader
+        id="other-builds"
+        title="Something else?"
+        lede="Internal tools, portals, mobile or desktop apps: quoted from your brief on the same written terms."
+      >
+        <a slot="action" class="rec-btn rec-btn--quiet" href={otherUrl}
+          >Describe the build<Arrow /></a
+        >
+      </SectionHeader>
+      <p class="other__sign">{SIGNATURE}</p>
+    </div>
+  </section>
+
+  <P2pBrief
+    title="Describe the prototype."
+    body="Name the workflow, who uses it and how money moves through it. A free scope receipt with the story list, the checks and the price comes back in writing within 1 business day. No call needed."
+    href={briefUrl}
+  />
+</RecordLayout>
+
+<style>
+  /* Scope cap ------------------------------------------------------------- */
+  .cap__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .cap__plate {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .cap__at {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-3);
+    color: var(--fg-soft);
+  }
+  .cap__at .rec-mono {
+    color: var(--fg);
+  }
+  .cap__at-text {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.125rem;
+  }
+  .cap__lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .cap__lines li {
+    padding: var(--s-4) 0;
+    border-bottom: var(--hair) solid var(--rule);
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .cap__scope {
+    margin-top: var(--s-8);
+  }
+  @media (min-width: 960px) {
+    .cap__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .cap__plate {
+      grid-column: 1 / span 8;
+    }
+    .cap__lines li {
+      padding: var(--s-5) 0;
+    }
+  }
+
+  /* Milestones ----------------------------------------------------------- */
+  .ms__ledger {
+    margin-block: var(--s-8);
+  }
+
+  /* Proof ---------------------------------------------------------------- */
+  /* The page's one band is "Accepted when these pass" (.rec-section--band). */
+
+  /* Sample --------------------------------------------------------------- */
+  .sample__grid {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+  .sample__copy {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+    max-width: 48ch;
+  }
+  .sample__copy p {
+    color: var(--fg-soft);
+  }
+  .sample__stub {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-5) var(--s-5) var(--s-4);
+    background: var(--bg-raised);
+    border: var(--hair) solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--sheet-shadow);
+    color: var(--fg);
+    text-decoration: none !important;
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      box-shadow var(--dur-1) var(--ease-out);
+  }
+  .sample__stub:hover {
+    transform: translateY(-2px);
+  }
+  .sample__stub-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-bottom: var(--s-3);
+    margin-bottom: var(--s-2);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .sample__stub-name {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .sample__stub-sub {
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+  }
+  .sample__stub-rows {
+    display: grid;
+    margin-top: var(--s-3);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .sample__stub-row {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: var(--s-3);
+    padding: var(--s-2) 0;
+    border-bottom: var(--hair) solid var(--rule-faint);
+    font-size: 0.9375rem;
+  }
+  .sample__stub-id {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    color: var(--fg-soft);
+    padding-top: 2px;
+  }
+  .sample__stub-more {
+    color: var(--accent);
+  }
+  .sample__stub-more .sample__stub-id {
+    color: var(--accent);
+  }
+  .sample__stub-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-top: var(--s-3);
+  }
+  .sample__stub-price {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sample__stub:hover {
+      transform: none;
+    }
+  }
+  @media (min-width: 960px) {
+    .sample__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .sample__copy {
+      grid-column: 1 / span 5;
+    }
+    .sample__stub {
+      grid-column: 7 / span 5;
+      transform: rotate(-0.6deg);
+    }
+    .sample__stub:hover {
+      transform: rotate(-0.6deg) translateY(-2px);
+    }
+  }
+
+  /* Fit ------------------------------------------------------------------ */
+  .fit__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .fit__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    max-width: 44ch;
+  }
+  .fit__copy h2 {
+    margin-bottom: var(--s-2);
+  }
+  @media (min-width: 960px) {
+    .fit__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .fit__copy {
+      grid-column: 1 / span 4;
+    }
+    .fit__list {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  /* FAQ ------------------------------------------------------------------ */
+  .faq__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .faq__title {
+    max-width: 14ch;
+    scroll-margin-top: 96px;
+  }
+  @media (min-width: 960px) {
+    .faq__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .faq__title {
+      grid-column: 1 / span 4;
+    }
+    .faq__list {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  /* Other builds --------------------------------------------------------- */
+  .other :global(.rec-sh) {
+    margin-bottom: var(--s-6);
+  }
+  .other__sign {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: var(--fs-sign);
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .other__sign {
+      margin-top: calc(-1 * var(--s-2));
+    }
+  }
+</style>

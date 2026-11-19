@@ -1,0 +1,7 @@
+# DEMO - fictional company, synthetic data
+nginx1
+python3
+jq
+ntp
+yum-utils
+docker

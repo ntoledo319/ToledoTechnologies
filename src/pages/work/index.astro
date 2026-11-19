@@ -1,0 +1,826 @@
+---
+/**
+ * /work/ — Built and running (roadmap P1.61). The case studies are products
+ * the studio built and still runs: 7 at launch, each "our product · live ·
+ * checked <date>", every link tagged ?from=work, none claiming sales.
+ * DraftedFor is the 8th, held back in WorkData.ts until its /open link is gone.
+ * Toledo Web is linked as a live design study (?from=work-web). Then the
+ * labelled demos and the field notes.
+ *
+ * Plan of record: out/1.3.3 microsites.json (toledo-technologies, /work/) and
+ * microsite-map-v2.md ("What the /work/ cards hold", Design system).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { getCollection } from 'astro:content';
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import BriefBand from '../../components/record/BriefBand.astro';
+import SectionHeader from '../../components/record/SectionHeader.astro';
+import DateStamp from '../../components/record/DateStamp.astro';
+import Arrow from '../../components/record/Arrow.astro';
+import WorkContents from '../../components/work/WorkContents.astro';
+import WorkEntry from '../../components/work/WorkEntry.astro';
+import WorkPlate from '../../components/work/WorkPlate.astro';
+import {
+  WORK_PRODUCTS,
+  TOLEDO_WEB,
+  FROM,
+  countWord,
+  tagged
+} from '../../components/work/WorkData';
+import { project, from, FLOOR_LABEL } from '../../data/prices';
+import { SIGNATURE, briefHref } from '../../data/site';
+import { formatDay } from '../../utils/dates';
+
+const SITE = 'https://toledotechnologies.com';
+const products = WORK_PRODUCTS;
+const count = countWord(products.length);
+const Count = count.charAt(0).toUpperCase() + count.slice(1);
+const checked = products.map((p) => p.checked).sort()[0];
+const p2p = project('prototype-to-product');
+
+/** A sample page from another week-2 builder appears here once its file exists. */
+const pageExists = (route: string) =>
+  [`${route}.astro`, `${route}/index.astro`].some((f) =>
+    fs.existsSync(path.join(process.cwd(), 'src/pages', f))
+  );
+
+interface Demo {
+  title: string;
+  badge: string;
+  body: string;
+  href: string;
+  host: string;
+  checked?: string;
+}
+const demos: Demo[] = [
+  {
+    title: 'Migration acceptance report',
+    badge: 'Demo — fictional company, synthetic data',
+    body: 'Six rows in, six rows out, five still need a decision. The Migration Acceptance Kit’s own report on two fictional exports, with both CSVs so you can run it again.',
+    href: '/kit/sample/',
+    host: 'toledotechnologies.com/kit/sample'
+  },
+  ...(pageExists('end-of-life-migration/sample')
+    ? [
+        {
+          title: 'End-of-Life sample acceptance pack',
+          badge: 'Demo — fictional company, synthetic data',
+          body: 'Real lambda-lifeline and al2023-gate output on a fictional estate, a cutover and rollback runbook marked “written, not executed”, and the acceptance pack.',
+          href: '/end-of-life-migration/sample/',
+          host: 'toledotechnologies.com/end-of-life-migration/sample'
+        }
+      ]
+    : []),
+  ...(pageExists('prototype-to-product/sample')
+    ? [
+        {
+          title: 'Prototype to Product scope receipt',
+          badge: 'Demo — fictional company, synthetic data',
+          body: 'A scope receipt for a fictional product: what is in and out of scope, the acceptance checks, milestone billing and the scope cap.',
+          href: '/prototype-to-product/sample/',
+          host: 'toledotechnologies.com/prototype-to-product/sample'
+        }
+      ]
+    : []),
+  {
+    title: 'Tessera specimen sheet',
+    badge: 'Demo — fictional company, synthetic data',
+    body: 'A served-script evidence sheet for a made-up shop at shop.example: scripts, hosts, integrity and authorization decisions, set on one drafting sheet.',
+    href: 'https://qi.toledotechnologies.com/',
+    host: 'qi.toledotechnologies.com',
+    // GET 200 on this day, with the specimen on the front page.
+    checked: '2026-11-08'
+  },
+  {
+    title: 'Runnable proofs',
+    badge: 'Demo — fictional company, synthetic data',
+    body: 'Request signing that keeps the bytes fixed and makes retries deliberate, and a searchable purchasing archive. Source and checks included. Neither is a client deployment.',
+    href: '/proofs/',
+    host: 'toledotechnologies.com/proofs'
+  }
+];
+
+const research = (await getCollection('case-studies'))
+  .sort(
+    (a, b) => b.data.publishedDate.getTime() - a.data.publishedDate.getTime()
+  )
+  .map((s) => ({
+    date: s.data.publishedDate.toISOString().slice(0, 10),
+    title: s.data.title,
+    body: s.data.description,
+    href: `/case-studies/${s.id}/`
+  }));
+// /audit/toledo-technologies/ (11 Sep 2026) is left out at merge: its five evidence
+// files are not served (404 here and on the live site, 8 Nov 2026), it describes the
+// retired audit product, and it carries an AI disclosure outside How I work.
+const notes = [...research];
+
+const absent = [
+  {
+    k: 'Client names, logos or testimonials.',
+    v: 'Client work goes up only with the client’s written consent.'
+  },
+  {
+    k: 'Customer, user or revenue numbers.',
+    v: 'The one usage figure is the VS Code Marketplace counter on EOLkits, labelled as such.'
+  },
+  {
+    k: 'Builds a stranger can’t open.',
+    v: 'Unreleased apps and private tools stay off this page until there is something public to inspect.'
+  }
+];
+
+const absUrl = (href: string) =>
+  /^https?:/.test(href) ? href : `${SITE}${href}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${SITE}/work/#page`,
+    url: `${SITE}/work/`,
+    name: 'Built and running',
+    description: `${Count} live products built and run by Toledo Technologies.`,
+    isPartOf: { '@id': `${SITE}/#website` },
+    about: { '@id': `${SITE}/#organization` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: products.length,
+      itemListElement: products.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'SoftwareApplication',
+          name: p.name,
+          url: absUrl(p.href),
+          description: p.outcome,
+          applicationCategory: p.extra.category,
+          operatingSystem: p.extra.os,
+          author: { '@id': `${SITE}/#organization` },
+          publisher: { '@id': `${SITE}/#organization` }
+        }
+      }))
+    }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Work', item: `${SITE}/work/` }
+    ]
+  }
+];
+---
+
+<RecordLayout
+  title="Built and running: live products by Toledo Technologies"
+  fullTitle
+  description={`${Count} live products built and run by Toledo Technologies, from PCI script evidence and EU CRA tooling to a Windows app, each with what it proves and the date its link was checked.`}
+  jsonLd={jsonLd}
+  pageClass="work"
+  preloadItalic
+>
+  <!-- Intro --------------------------------------------------------------->
+  <section class="intro" aria-labelledby="work-title">
+    <div class="rec-shell intro__grid">
+      <div class="intro__copy">
+        <h1 id="work-title">Built and running.</h1>
+        <p class="intro__sign">{SIGNATURE}</p>
+        <p class="intro__lede">
+          {Count} products I built and still run, each with its own design. They are
+          the case studies: open one, use it, and judge the work.
+        </p>
+        <div class="intro__actions">
+          <a class="rec-btn" href={briefHref(FROM)}>Describe the job<Arrow /></a
+          >
+          <a class="rec-link" href="#toledo-web"
+            >Toledo Web, a live design study<Arrow dir="down" /></a
+          >
+        </div>
+        <p class="intro__fields">
+          <span class="rec-visually-hidden">Fields: </span>
+          {products.map((p) => <span>{p.extra.field}</span>)}
+        </p>
+      </div>
+      <WorkContents
+        class="intro__index"
+        products={products}
+        checked={checked}
+        more={[
+          {
+            href: '#toledo-web',
+            label: 'Toledo Web',
+            note: 'A live design study'
+          },
+          {
+            href: '#demos',
+            label: 'Labelled demos',
+            note: 'Samples on fictional data'
+          },
+          {
+            href: '#field-notes',
+            label: 'Field notes',
+            note: 'Dated research on public sites'
+          }
+        ]}
+      />
+    </div>
+  </section>
+
+  <!-- Products ------------------------------------------------------------>
+  <section class="rec-section products" aria-labelledby="products-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="products-title"
+        title={`One builder, ${count} products.`}
+        lede="Compliance evidence, developer tools, a SaaS, a Windows app and a testing kit, each in its own art direction. The record beside each one keeps the same lines, so they compare at a glance."
+        stamp={{ date: checked, label: 'Every link answered' }}
+      />
+      <div class="products__list">
+        {products.map((p, i) => <WorkEntry product={p} eager={i === 0} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Toledo Web: the live design study ----------------------------------->
+  <section class="study" aria-labelledby="toledo-web">
+    <div class="rec-shell study__grid">
+      <div class="study__copy">
+        <h2 id="toledo-web">Toledo Web, a live design study.</h2>
+        <p class="study__quote">
+          <span class="rec-visually-hidden">Its headline: </span>“Websites that <em
+            >don’t</em
+          > look like everyone else’s.”
+        </p>
+        <p>
+          The studio’s dark editorial site, kept live as a study in a different
+          art direction: a large serif, a carbon ground and one rose accent.
+        </p>
+        <p class="study__soft">
+          This site’s Carbon mode is built from it. Switch the header to Carbon
+          and the ground, text and accent are these.
+        </p>
+        <ul
+          class="study__swatches"
+          aria-label="Colours this site takes from Toledo Web"
+        >
+          {
+            TOLEDO_WEB.swatches.map((s) => (
+              <li>
+                <span
+                  class="study__chip"
+                  style={`--chip: ${s.hex}`}
+                  aria-hidden="true"
+                />
+                <span class="study__chip-name">{s.name}</span>
+                <span class="study__chip-meta">
+                  {s.hex} · {s.role}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="study__foot">
+          <DateStamp
+            date={TOLEDO_WEB.checked}
+            label="Live · checked"
+            tone="live"
+          />
+          <a class="study__link" href={TOLEDO_WEB.href} rel="noopener">
+            <span class="rec-visually-hidden">Open Toledo Web at </span>{
+              TOLEDO_WEB.host
+            }
+            <Arrow dir="out" />
+          </a>
+        </div>
+      </div>
+      <WorkPlate
+        class="study__plate"
+        plate={TOLEDO_WEB.plate}
+        name={TOLEDO_WEB.name}
+        host={TOLEDO_WEB.host}
+        href={TOLEDO_WEB.href}
+        accent="#d899a7"
+      />
+    </div>
+  </section>
+
+  <!-- Labelled demos ------------------------------------------------------>
+  <section class="rec-section demos" aria-labelledby="demos">
+    <div class="rec-shell">
+      <SectionHeader
+        id="demos"
+        title="Labelled demos."
+        lede="What a deliverable looks like before anyone hires me. Each is built on fictional data and says so wherever it appears. None of them is a client’s system."
+      />
+      <ul class="register">
+        {
+          demos.map((d) => {
+            const ext = /^https?:/.test(d.href);
+            return (
+              <li class="register__row">
+                <div class="register__lead">
+                  <span class="badge">{d.badge}</span>
+                  <h3 class="register__title">
+                    <a href={tagged(d.href)} rel={ext ? 'noopener' : undefined}>
+                      {d.title}
+                    </a>
+                  </h3>
+                </div>
+                <p class="register__body">{d.body}</p>
+                <p class="register__meta">
+                  <span class="register__host">
+                    {d.host}
+                    <Arrow dir={ext ? 'out' : 'right'} />
+                  </span>
+                  {d.checked && (
+                    <DateStamp date={d.checked} label="Checked" tone="plain" />
+                  )}
+                </p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Field notes --------------------------------------------------------->
+  <section class="rec-section notes" aria-labelledby="field-notes">
+    <div class="rec-shell">
+      <SectionHeader
+        id="field-notes"
+        title="Field notes."
+        lede="Dated research on public sites. Nobody hired me for these, and none of them claims a fix was delivered."
+      >
+        <a slot="action" class="rec-link" href="/blog/"
+          >All field notes<Arrow /></a
+        >
+      </SectionHeader>
+      <ol class="register register--notes">
+        {
+          notes.map((n) => (
+            <li class="register__row">
+              <p class="register__date">
+                <time datetime={n.date}>{formatDay(n.date)}</time>
+              </p>
+              <div class="register__lead">
+                <h3 class="register__title">
+                  <a href={n.href}>{n.title}</a>
+                </h3>
+              </div>
+              <p class="register__body">{n.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- What is not here ---------------------------------------------------->
+  <section class="rec-section absent" aria-labelledby="absent-title">
+    <div class="rec-shell absent__grid">
+      <h2 id="absent-title">What you won’t find here.</h2>
+      <dl class="absent__list">
+        {
+          absent.map((a) => (
+            <div>
+              <dt>{a.k}</dt>
+              <dd>{a.v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- Brief --------------------------------------------------------------->
+  <BriefBand
+    href={briefHref(FROM)}
+    body="Something here close to what you need, or nothing like it? Name what should exist and the date that matters. A fixed scope, its acceptance checks and the price come back in writing within 1 business day."
+  >
+    <p slot="above" class="brief__floor">
+      {FLOOR_LABEL} · <a href={tagged(p2p.href)}
+        >{p2p.name}, {from(p2p.low)}<Arrow /></a
+      >
+    </p>
+  </BriefBand>
+</RecordLayout>
+
+<style>
+  /* Intro ----------------------------------------------------------------- */
+  .intro {
+    padding-block: var(--s-7) var(--s-8);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .intro__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .intro__sign {
+    margin-top: var(--s-4);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: var(--fs-h3);
+    line-height: 1.3;
+    color: var(--fg);
+  }
+  .intro__lede {
+    margin-top: var(--s-6);
+    font-size: var(--fs-lede);
+    line-height: 1.5;
+    color: var(--fg-soft);
+    max-width: 44ch;
+  }
+  .intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-6);
+    margin-top: var(--s-6);
+  }
+  .intro__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) 0;
+    margin-top: var(--s-7);
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .intro__fields span:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin: 0 var(--s-3);
+    vertical-align: middle;
+    background: currentColor;
+    opacity: 0.7;
+  }
+  @media (min-width: 960px) {
+    .intro {
+      padding-block: var(--s-8);
+    }
+    .intro__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .intro__copy {
+      grid-column: 1 / span 6;
+      padding-top: var(--s-4);
+    }
+    .intro :global(.intro__index) {
+      grid-column: 8 / span 5;
+    }
+  }
+
+  /* Products -------------------------------------------------------------- */
+  .products {
+    padding-bottom: var(--s-7);
+  }
+  .products :global(.rec-sh) {
+    margin-bottom: 0;
+  }
+  .products__list {
+    margin-top: var(--s-7);
+  }
+
+  /* Toledo Web study: its own ground and its own accent, in both modes ---- */
+  .study {
+    --bg: var(--carbon);
+    --bg-deep: #111111;
+    --bg-raised: var(--carbon-raised);
+    --fg: var(--bone);
+    --fg-soft: var(--bone-muted);
+    --accent: var(--rose);
+    --live: var(--bone);
+    --rule: #2a2a2a;
+    --rule-faint: #1f1f1f;
+    --rule-strong: rgba(232, 224, 216, 0.55);
+    --focus: var(--rose);
+    --selection-bg: var(--rose);
+    --selection-fg: var(--carbon);
+    --sheet-shadow:
+      0 1px 0 rgba(232, 224, 216, 0.06), 0 24px 40px -28px rgba(0, 0, 0, 0.9);
+    background: var(--bg);
+    color: var(--fg);
+    padding-block: var(--section-y);
+    color-scheme: dark;
+  }
+  .study__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .study__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    max-width: 46ch;
+  }
+  .study h2 {
+    color: var(--fg);
+    scroll-margin-top: 96px;
+  }
+  .study__quote {
+    margin-block: var(--s-2) var(--s-2);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    line-height: 1.3;
+    color: var(--fg);
+  }
+  .study__quote em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .study__soft {
+    color: var(--fg-soft);
+  }
+  .study__swatches {
+    list-style: none;
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4) var(--s-5);
+  }
+  .study__swatches li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-areas: 'chip name' 'chip meta';
+    column-gap: var(--s-3);
+    align-items: center;
+  }
+  .study__chip {
+    grid-area: chip;
+    width: 32px;
+    height: 32px;
+    background: var(--chip);
+    border: var(--hair) solid rgba(232, 224, 216, 0.28);
+    border-radius: var(--radius);
+  }
+  .study__chip-name {
+    grid-area: name;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .study__chip-meta {
+    grid-area: meta;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+    color: var(--fg-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .study__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    margin-top: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .study__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+  .study__link :global(.rec-arrow) {
+    width: 12px;
+    height: 12px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .study__link:hover :global(.rec-arrow) {
+    transform: translate(1px, -1px);
+  }
+  @media (min-width: 960px) {
+    .study__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: center;
+    }
+    .study__copy {
+      grid-column: 1 / span 5;
+    }
+    .study :global(.study__plate) {
+      grid-column: 6 / span 7;
+    }
+  }
+  /* In Carbon mode the page ground is already carbon: lift the band a step. */
+  :global(:root.rec-themed[data-theme='dark']) .study {
+    --bg: var(--carbon-raised);
+    border-block: var(--hair) solid #2a2a2a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root.rec-themed:not([data-theme='light'])) .study {
+      --bg: var(--carbon-raised);
+      border-block: var(--hair) solid #2a2a2a;
+    }
+  }
+
+  /* Registers: demos and field notes -------------------------------------- */
+  .register {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .register__row {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    padding-block: var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .register__row:last-child {
+    border-bottom: 0;
+  }
+  .register__lead {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    align-content: start;
+  }
+  .register__title {
+    font-size: var(--fs-h3) !important;
+  }
+  .register__title a {
+    text-decoration: none;
+  }
+  /* The whole row is the link target; the title carries the name. */
+  .register__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .register__row:hover .register__title a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .register__body {
+    color: var(--fg-soft);
+    max-width: 52ch;
+  }
+  .register__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    color: var(--fg-soft);
+  }
+  .register__host {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .register__host :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .register__row:hover .register__host :global(.rec-arrow--right) {
+    transform: translateX(2px);
+  }
+  .register__row:hover .register__host :global(.rec-arrow--out) {
+    transform: translate(1px, -1px);
+  }
+  .register__date {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  /* The demo badge: dashed, where a live stamp is solid. */
+  .badge {
+    display: inline-block;
+    padding: 3px 7px 2px;
+    border: 1px dashed currentColor;
+    border-radius: 1px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .register__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+      padding-block: var(--s-6);
+    }
+    .demos .register__lead {
+      grid-column: 1 / span 5;
+    }
+    .demos .register__body {
+      grid-column: 6 / span 4;
+    }
+    .demos .register__meta {
+      grid-column: 10 / span 3;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: 4px;
+    }
+    .notes .register__date {
+      grid-column: 1 / span 2;
+      padding-top: 6px;
+    }
+    .notes .register__lead {
+      grid-column: 3 / span 4;
+    }
+    .notes .register__body {
+      grid-column: 7 / span 6;
+    }
+  }
+
+  /* What is not here ------------------------------------------------------ */
+  .absent__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .absent__list {
+    margin: 0;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .absent__list > div {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .absent__list > div:last-child {
+    border-bottom: 0;
+  }
+  .absent__list dt {
+    font-weight: 500;
+  }
+  .absent__list dd {
+    margin: 0;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 960px) {
+    .absent__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .absent h2 {
+      grid-column: 1 / span 4;
+    }
+    .absent__list {
+      grid-column: 6 / span 7;
+    }
+    .absent__list > div {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--s-6);
+    }
+  }
+
+  /* Brief ----------------------------------------------------------------- */
+  .brief__floor {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  .brief__floor a {
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .brief__floor :global(.rec-arrow) {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-left: 5px;
+    vertical-align: 0;
+  }
+</style>

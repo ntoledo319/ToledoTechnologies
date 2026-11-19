@@ -1,0 +1,553 @@
+---
+/**
+ * /how-i-work/ — how a project is accepted, who does the work, what sees the
+ * client's code, the access rules, rollback, ownership, security answers,
+ * capacity, calls and care after acceptance.
+ *
+ * Plan of record: out/1.3.3 microsites.json pages[/how-i-work/] and the hub
+ * row in microsite-map-v2.md; out/1.3.2 offers.json access_policy,
+ * security_answers and agent_boundary; business-plan-v2.md policies 5, 6,
+ * 11, 12, 13 and owner decisions 1 and 11; roadmap P1.62.
+ *  - The AI-assistance disclosure lives on this page, truthfully, and never in
+ *    a heading, the title or the meta description.
+ *  - AI tools are named only from a dated account check (./_tools.ts).
+ *  - Proposed terms P1–P9 are not ruled yet, so none of them is promised.
+ */
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import SectionHeader from '../../components/record/SectionHeader.astro';
+import AcceptanceStrip from '../../components/record/AcceptanceStrip.astro';
+import EvidenceSheet from '../../components/record/EvidenceSheet.astro';
+import Arrow from '../../components/record/Arrow.astro';
+import HowLedger from '../../components/HowLedger.astro';
+import HowWhoTable from '../../components/HowWhoTable.astro';
+import HowToolRegister from '../../components/HowToolRegister.astro';
+import HowBriefBand from '../../components/HowBriefBand.astro';
+import { AI_TOOLS, AI_TOOLS_STATUS } from './_tools';
+import { project, PROJECT_FLOOR, usd } from '../../data/prices';
+import { CONTACT_EMAIL, OWNER, LOCATION, briefHref } from '../../data/site';
+import { RECORD_CHECKED } from '../../data/checked';
+import { formatDay } from '../../utils/dates';
+
+const FROM = 'how-i-work';
+/** offers.json as_of: the day these terms were set. */
+const TERMS_AS_OF = RECORD_CHECKED;
+const SITE = 'https://toledotechnologies.com';
+
+const eol = project('end-of-life-migration-sprint');
+const cra = project('cra-readiness-build');
+const p2p = project('prototype-to-product');
+const tag = (href: string) => `${href}?from=${FROM}`;
+
+const acceptance = [
+  {
+    k: eol.name,
+    title: 'Nothing quoted is left on a dead runtime',
+    body: 'A re-run of the Milestone 1 inventory shows zero quoted functions, hosts or pods on a deprecated runtime. One rollback was executed on staging. The CI gate fails a commit that adds a dead runtime. You sign the acceptance pack.',
+    href: tag(eol.href),
+    linkLabel: 'The End-of-Life scope'
+  },
+  {
+    k: cra.name,
+    title: 'The warning path works in your CI',
+    body: 'A build emits a CycloneDX SBOM. A planted known-exploited dependency alerts your named contact. The drill produces a draft 24-hour early warning. You sign the evidence log.',
+    href: tag(cra.href),
+    linkLabel: 'The CRA scope'
+  },
+  {
+    k: p2p.name,
+    title: 'Every story passes on staging',
+    body: 'Each story in the scope cap passes an end-to-end test. A test purchase, a refund and a webhook replay reconcile. One user cannot read another user’s records. You sign.',
+    href: tag(p2p.href),
+    linkLabel: 'The Prototype to Product scope'
+  }
+];
+
+const who = [
+  {
+    work: 'Scan and inventory',
+    by: { who: 'Agents', note: 'read-only, in your account' },
+    check: { who: 'Nick', note: 'reviews it as Milestone 1' }
+  },
+  {
+    work: 'Code, infrastructure and test changes',
+    by: { who: 'Agents', note: 'on branches' },
+    check: { who: 'Nick', note: 'reviews every diff' }
+  },
+  {
+    work: 'Staging deploys and the rollback rehearsal',
+    by: { who: 'Agents', note: 'after Milestone 1, from the runbook' },
+    check: { who: 'Nick', note: 'watches the rehearsal' }
+  },
+  {
+    work: 'A daily status file in your repo',
+    by: { who: 'Agents' },
+    check: { who: 'You', note: 'it sits in your repo' }
+  },
+  {
+    work: 'Production cutover',
+    scope: 'End-of-Life',
+    by: {
+      who: 'Your engineer',
+      note: 'under your own MFA identity, from my runbook'
+    },
+    check: { who: 'Nick', note: 'watches each step' }
+  },
+  {
+    work: 'Production launch',
+    scope: 'Prototype to Product',
+    by: {
+      who: 'Nick',
+      note: 'under a role you grant for the launch window only'
+    },
+    check: { who: 'You', note: 'after your staging acceptance' }
+  },
+  {
+    work: 'Every email, invoice and refund',
+    by: { who: 'Nick', note: 'from hello@, as a reply' },
+    check: {
+      who: 'Never agents',
+      tone: 'never' as const,
+      note: 'they cannot send, pay or refund'
+    }
+  },
+  {
+    work: 'The acceptance pack',
+    by: { who: 'Agents', note: 'draft it' },
+    check: { who: 'Nick, then you', note: 'sign it' }
+  }
+];
+
+const yourAccount = [
+  {
+    k: 'Your AI account',
+    title: 'Run the agents on your own account',
+    body: 'Agents can run on your own AI provider organisation or API keys instead of mine, under the terms you already hold. You pay that usage directly.'
+  },
+  {
+    k: 'No AI',
+    title: 'Delivery without AI tools',
+    body: 'Not offered at these prices. Quoted separately, on request.'
+  }
+];
+
+const access = [
+  {
+    k: 'Day 1',
+    title: 'A role in your own account',
+    body: 'A cross-account role with an external ID and short sessions. No long-lived keys of yours are stored.'
+  },
+  {
+    k: 'Milestone 1',
+    title: 'Read-only first',
+    body: 'The inventory runs read-only. Deploy rights reach dev and staging only after it, and never production.'
+  },
+  {
+    k: 'Cutover window',
+    title: 'Production only inside your window',
+    body: 'End-of-Life: your engineer runs each step under your own MFA identity, from my runbook, while I watch. CRA: no production access at any point. Prototype to Product: I run the launch under a production role you grant for the launch window only.'
+  },
+  {
+    k: 'Throughout',
+    title: 'Your code stays in its own folder',
+    body: 'On my side your code lives in one client folder kept out of indexing, never in shared agent memory. Secrets stay in your secret store.'
+  },
+  {
+    k: 'Handover',
+    title: 'My access ends',
+    body: 'You delete my role, and I confirm in writing that local copies are removed.'
+  }
+];
+
+const rollback = [
+  {
+    k: 'Before production',
+    title: 'A rehearsed rollback',
+    body: 'Every production change has a rollback that was run on staging first. On End-of-Life, executing one is itself an acceptance check.'
+  },
+  {
+    k: 'Staging',
+    title: 'Your checks gate production',
+    body: 'Nothing reaches production until it has passed on staging. A failed check stops the work there, in writing.'
+  },
+  {
+    k: 'Throughout',
+    title: 'Nothing lives only on my machine',
+    body: 'Code, runbooks and status files sit in your repo and your accounts from day one, written as the work goes.'
+  }
+];
+
+const ownership = [
+  {
+    k: 'Final payment',
+    title: 'Full rights pass to you',
+    body: 'The deliverables are yours on final payment. I keep my general tools and methods; the EOLkits kits are MIT-licensed already.'
+  },
+  {
+    k: 'Publicity',
+    title: 'No case page without your yes',
+    body: 'Your name, logo or results appear nowhere unless you agree in writing.'
+  }
+];
+
+const security = [
+  {
+    k: 'Where',
+    v: 'Your own accounts and repo. Read-only first, staging next.'
+  },
+  {
+    k: 'Production',
+    v: 'End-of-Life: no credentials held. CRA: no access at all. Prototype to Product: a role for the launch window only.'
+  },
+  {
+    k: 'Subprocessors',
+    v:
+      AI_TOOLS.length > 0
+        ? 'GitHub, Inc. (code hosting); Contabo GmbH (the VPS the agents run on); and each AI provider in the register above.'
+        : 'GitHub, Inc. (code hosting); Contabo GmbH (the VPS the agents run on); and each AI provider, named with its terms in your written scope.'
+  },
+  { k: 'Incidents', v: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+  { k: 'SOC 2', v: 'Not held', tone: 'accent' as const },
+  { k: 'Insurance', v: 'Not held', tone: 'accent' as const },
+  {
+    k: 'DPA',
+    v: 'GDPR Article 28 terms with the EU standard contractual clauses, offered with every CRA quote.'
+  },
+  { k: 'NDA', v: 'On request' }
+];
+
+const capacity = [
+  {
+    k: 'Capacity',
+    title: 'One project at a time',
+    body: 'Plus up to three care workflows. No parallel builds, and a paid project always goes first.'
+  },
+  {
+    k: 'Start',
+    title: 'A start date in writing',
+    body: 'The next working day after your first payment clears if the slot is free; otherwise a dated start, confirmed in writing before any invoice.'
+  },
+  {
+    k: 'Replies',
+    title: 'Every brief answered in writing',
+    body: `A fixed scope and price within 1 business day, from ${CONTACT_EMAIL}. Never an unsolicited email.`
+  },
+  {
+    k: 'Calls',
+    title: 'Closed in writing',
+    body: `A 20-minute call is available on request for a qualified brief of ${usd(PROJECT_FLOOR)} or more, when I say yes; at most two a week.`
+  },
+  {
+    k: 'After acceptance',
+    id: 'care',
+    title: 'Care, for clients only',
+    body: 'Once a project passes acceptance, a monthly Care Plan can keep its watch running. It is offered to that client only, and quoted then.'
+  }
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${SITE}/how-i-work/#page`,
+    url: `${SITE}/how-i-work/`,
+    name: 'How I work',
+    description:
+      'How Toledo Technologies projects are accepted, which access is used, what happens at handover, and who owns the work.',
+    isPartOf: { '@id': `${SITE}/#website` },
+    publisher: { '@id': `${SITE}/#organization` }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'How I work',
+        item: `${SITE}/how-i-work/`
+      }
+    ]
+  }
+];
+---
+
+<RecordLayout
+  title="How I work"
+  description="Written acceptance checks, least-privilege access in your own accounts, a rehearsed rollback, and full rights to the work on final payment. Set down before any money moves."
+  jsonLd={jsonLd}
+  pageClass="how"
+>
+  <PageIntro
+    title="How I work."
+    lede="Written scope, written checks, your accounts. What I touch, what sees your code and what is gone at handover, set down before any money moves."
+    stamp={{ date: TERMS_AS_OF, label: 'Terms as of' }}
+  >
+    <a class="rec-btn" href={briefHref(FROM)}>Describe the job<Arrow /></a>
+    <a class="rec-link" href="#security">Security answers<Arrow dir="down" /></a
+    >
+  </PageIntro>
+
+  <!-- Acceptance ------------------------------------------------------------>
+  <section class="rec-section" aria-labelledby="acceptance">
+    <div class="rec-shell">
+      <SectionHeader
+        id="acceptance"
+        title="Your checks decide the last payment."
+        lede="Every quote lists its acceptance checks in writing before work starts, and you run them yourself on staging. These are the checks each project ends on."
+      />
+      <AcceptanceStrip />
+      <div class="accept__ledger">
+        <HowLedger rows={acceptance} label="Acceptance checks by project" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Who ------------------------------------------------------------------->
+  <section class="rec-section" aria-labelledby="who">
+    <div class="rec-shell who__grid">
+      <div class="who__copy">
+        <h2 id="who">Who does the work.</h2>
+        <p>
+          Toledo Technologies is one person: {OWNER}, in {LOCATION}. I run a
+          supervised fleet of AI coding agents.
+        </p>
+        <p>
+          The agents do the volume: the inventory, the changes on branches, the
+          tests, the runbooks and the first draft of the acceptance pack. I
+          review every diff, make every call that touches money or production,
+          and sign the pack. Every change passes tests and your acceptance
+          checks before it counts.
+        </p>
+        <p class="rec-soft">
+          The builds on <a href="/work/">Work</a> are my own products, made the same
+          way. None of them is a client project.
+        </p>
+      </div>
+      <div class="who__table">
+        <HowWhoTable
+          rows={who}
+          footnote="A CRA Readiness Build needs no production access at any point."
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools ----------------------------------------------------------------->
+  <section class="rec-section" aria-labelledby="tools">
+    <div class="rec-shell">
+      <SectionHeader
+        id="tools"
+        title="What sees your code."
+        lede={AI_TOOLS.length > 0
+          ? 'Each AI provider that touches client code is listed with its plan tier, whether it trains on your code, how long it keeps it and its business-use terms, as read inside the account on a stated date. Your written scope repeats the list.'
+          : 'Your written scope lists every tool and its terms before you pay anything: the provider, the plan tier, whether it trains on your code, how long it keeps it and the business-use terms.'}
+      />
+      {
+        AI_TOOLS.length > 0 && (
+          <HowToolRegister tools={AI_TOOLS} status={AI_TOOLS_STATUS} />
+        )
+      }
+      <div class="tools__options">
+        <HowLedger
+          rows={yourAccount}
+          label="Other ways to run the work"
+          layout="pair"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Access ---------------------------------------------------------------->
+  <section class="rec-section" aria-labelledby="access">
+    <div class="rec-shell">
+      <SectionHeader
+        id="access"
+        title="Access, in five lines."
+        lede="The repo is yours from day one, and nothing of yours sits on my machines beyond what the scope needs. NDA on request."
+      />
+      <HowLedger
+        rows={access}
+        label="Access rules, in the order a project uses them"
+      />
+    </div>
+  </section>
+
+  <!-- Rollback and ownership ------------------------------------------------>
+  <section class="rec-section" aria-labelledby="rollback">
+    <div class="rec-shell">
+      <SectionHeader
+        id="rollback"
+        title="Rollback and ownership."
+        lede="Staging first, a rehearsed rollback before production, and the work in your accounts from the first day."
+      />
+      <div class="split">
+        <div>
+          <h3 class="split__title">If a change goes wrong</h3>
+          <HowLedger
+            rows={rollback}
+            label="Rollback and continuity"
+            layout="narrow"
+          />
+        </div>
+        <div>
+          <h3 class="split__title">Who owns what</h3>
+          <HowLedger
+            rows={ownership}
+            label="Ownership and publicity"
+            layout="narrow"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security -------------------------------------------------------------->
+  <section class="rec-section security" aria-labelledby="security">
+    <div class="rec-shell security__grid">
+      <div class="security__copy">
+        <h2 id="security">Security answers.</h2>
+        <p>
+          For a vendor review. The answers are short because the work is narrow:
+          your accounts, read-only first, staging next.
+        </p>
+        <p class="rec-soft">
+          No SOC 2, no insurance held. One short standard security questionnaire
+          is answered in writing. If your review hard-requires SOC 2 or
+          insurance, I say so plainly, in writing, before any quote.
+        </p>
+      </div>
+      <EvidenceSheet
+        class="security__sheet"
+        label="Security answers"
+        ref={`As of ${formatDay(TERMS_AS_OF)}`}
+        rows={security}
+        footnote="The DPA is a template, not legal advice. The subprocessor list comes with it."
+      />
+    </div>
+  </section>
+
+  <!-- Capacity, calls, care -------------------------------------------------->
+  <section class="rec-section" aria-labelledby="capacity">
+    <div class="rec-shell cap__grid">
+      <div class="cap__copy">
+        <h2 id="capacity">Capacity, calls and care.</h2>
+        <p>One person, so the limits are written down rather than implied.</p>
+      </div>
+      <div class="cap__ledger">
+        <HowLedger
+          rows={capacity}
+          label="Capacity, replies, calls and care"
+          layout="narrow"
+        />
+      </div>
+    </div>
+  </section>
+
+  <HowBriefBand
+    title="Describe the job."
+    body="Name the system and the date you are working against. Ask anything this page leaves open in the same brief, and the answer comes back in writing."
+    from={FROM}
+  />
+</RecordLayout>
+
+<style>
+  .accept__ledger {
+    margin-top: var(--s-7);
+  }
+
+  .who__grid,
+  .security__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .who__copy,
+  .security__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    max-width: 46ch;
+  }
+  .who__copy h2,
+  .security__copy h2 {
+    margin-bottom: var(--s-2);
+  }
+  .who__copy p:not(.rec-soft),
+  .security__copy p:not(.rec-soft) {
+    font-size: 1.0625rem;
+  }
+
+  .tools__options {
+    margin-top: var(--s-7);
+  }
+  /* With no register above it, the options follow the header directly. */
+  :global(.rec-sh) + .tools__options {
+    margin-top: 0;
+  }
+
+  .split {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .split__title {
+    margin-bottom: var(--s-4);
+    font-size: 1.25rem;
+  }
+
+  .cap__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .cap__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    max-width: 40ch;
+  }
+  .cap__copy p {
+    color: var(--fg-soft);
+  }
+
+  .security {
+    background: var(--bg-deep);
+  }
+
+  @media (min-width: 960px) {
+    .who__grid,
+    .security__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .who__copy {
+      grid-column: 1 / span 4;
+      position: sticky;
+      top: 96px;
+    }
+    .who__table {
+      grid-column: 6 / span 7;
+    }
+    .security__copy {
+      grid-column: 1 / span 5;
+    }
+    .split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .cap__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .cap__copy {
+      grid-column: 1 / span 4;
+    }
+    .cap__ledger {
+      grid-column: 6 / span 7;
+    }
+    .security__grid :global(.security__sheet) {
+      grid-column: 7 / span 6;
+    }
+  }
+</style>

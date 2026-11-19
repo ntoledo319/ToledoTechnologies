@@ -1,0 +1,63 @@
+# DEMO - fictional company, synthetic data (Quarrytide Logistics)
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Quarrytide shipping services, one stack per stage
+
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [dev, staging, prod]
+
+Globals:
+  Function:
+    Timeout: 15
+    MemorySize: 512
+    Tracing: Active
+
+Resources:
+  QuoteApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub qt-${Stage}-quote-api
+      Runtime: nodejs20.x
+      Handler: src/index.handler
+      CodeUri: quote-api/
+      AutoPublishAlias: live
+
+  LabelRender:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub qt-${Stage}-label-render
+      Runtime: nodejs20.x
+      Handler: src/render.handler
+      CodeUri: label-render/
+      MemorySize: 1024
+      AutoPublishAlias: live
+
+  ManifestImport:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub qt-${Stage}-manifest-import
+      Runtime: python3.10
+      Handler: app.handler
+      CodeUri: manifest-import/
+      AutoPublishAlias: live
+
+  RateSync:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub qt-${Stage}-rate-sync
+      Runtime: python3.11
+      Handler: sync.handler
+      CodeUri: rate-sync/
+      AutoPublishAlias: live
+
+  ScanIngest:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub qt-${Stage}-scan-ingest
+      Runtime: provided.al2
+      Handler: bootstrap
+      Architectures: [arm64]
+      CodeUri: scan-ingest/
+      AutoPublishAlias: live

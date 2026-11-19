@@ -1,0 +1,9 @@
+$ al2023-gate remap --file hosts/packages.txt
+AL2 PACKAGE  AL2023 EQUIVALENT  CATEGORY       NOTE
+---------------------------------------------------
+nginx1       nginx              renamed         AL2 extras `nginx1` → AL2023 `nginx` (mainline).
+python3      python3            unknown         Not in our curated remap table; verify it exists in AL2023.
+jq           jq                 unknown         Not in our curated remap table; verify it exists in AL2023.
+ntp          chrony             replaced_by   ! ntpd is removed. AL2023 uses chrony for time sync.
+yum-utils    dnf-utils          renamed         DNF replaces YUM. `yum-config-manager` is now `dnf config-manager`.
+docker       docker             extras_to_dnf ! AL2 used `amazon-linux-extras install docker`. AL2023: `dnf install docker`.

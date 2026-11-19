@@ -28,7 +28,7 @@ You can't do everything. Pick the one thing that would make the biggest differen
 **Ask:**
 
 - What's causing the most pain right now?
-- What would unlock the most value?
+- What would make the biggest difference?
 - What can we actually maintain after it's built?
 
 ### 2. Boring Technology Wins
@@ -93,23 +93,7 @@ If volunteers will use the system:
 - Can't explain decisions in plain language
 - "It'll be done when it's done"
 
-## How We Help Nonprofits
-
-We work with nonprofits because:
-
-- We like solving real problems with constraints
-- Shipping value matters more than shipping features
-- Every dollar should count
-
-Our approach:
-
-1. Understand what actually matters
-2. Propose the simplest solution that works
-3. Build it quickly and cleanly
-4. Hand it off in a maintainable state
-
 ---
 
-**Running a nonprofit and need tech help?** [Learn about the early-stage
-Daedalus Landed direction](/nonprofit) or [get in touch directly](/contact?service=nonprofit&subject=Nonprofit%20Project).
-For evidence standards, read the independently labeled [Field Notes](/case-studies/).
+**Need a fixed-scope build?** [Describe the job](/brief/?from=blog) and a
+written scope comes back within 1 business day.

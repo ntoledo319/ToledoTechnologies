@@ -1,36 +1,99 @@
 ---
-import CommercialLayout from '../../layouts/CommercialLayout.astro';
+/**
+ * /brief/ — where every "Describe the job" button lands. One written brief,
+ * one written reply. The form keeps the intake API (service enum, source and
+ * context fields) and reads ?from=, ?service= and ?clock= to preselect the
+ * closest project (components/services/BriefForm.astro, utils/brief.ts).
+ */
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import EvidenceSheet from '../../components/record/EvidenceSheet.astro';
 import BriefForm from '../../components/services/BriefForm.astro';
+import { CONTACT_EMAIL } from '../../data/site';
+import { from, PROJECT_FLOOR } from '../../data/prices';
 ---
 
-<CommercialLayout
-  title="Written project brief"
-  description="Send Toledo Technologies a short written brief about a workflow, custom tool, website, migration, or mobile need."
+<RecordLayout
+  title="Describe the job"
+  description="Send a short written brief: the system and the date you are working against. A fixed scope, its acceptance checks and the price come back in writing within 1 business day."
+  pageClass="brief"
 >
-  <header class="page-intro brief-intro">
-    <div class="commercial-shell">
-      <h1 class="commercial-title">Tell us what should work.</h1><p>
-        Describe the task or the problem. We’ll confirm fit, scope, and price in
-        writing.
-      </p>
-    </div>
-  </header>
-  <div class="commercial-shell">
-    <BriefForm heading="Your brief" compact />
-  </div>
-  <section class="commercial-section commercial-section--ink">
-    <div class="commercial-shell">
-      <div class="commercial-section__head">
-        <h2>What happens after the receipt.</h2><p
-          class="commercial-section__intro"
-        >
-          Submitting this form does not reserve capacity or start paid work.
-          Toledo reviews the described result and system boundary. The written
-          reply either declines the fit, asks for bounded missing information,
-          recommends a separate discovery or Triage, or proposes scope, price,
-          access needs, payment terms, and acceptance checks.
-        </p>
+  <PageIntro
+    title="Describe the job."
+    lede="Name the system and the date you are working against. Every brief gets a written reply from this studio’s one address."
+  />
+
+  <section class="rec-section brief" aria-label="Your brief">
+    <div class="rec-shell brief__grid">
+      <div class="brief__form">
+        <BriefForm />
       </div>
+      <aside class="brief__aside" aria-label="What happens after you send">
+        <EvidenceSheet
+          label="What happens after you send"
+          rows={[
+            { k: 'Reply', v: 'In writing, within 1 business day', lead: true },
+            { k: 'From', v: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+            {
+              k: 'It says',
+              v: 'A fixed scope, its acceptance checks and the price. Or a plain no, with the reason.'
+            },
+            { k: 'Call', v: 'Not needed. Everything is written down.' },
+            {
+              k: 'Access',
+              v: 'None yet. No passwords, keys or customer records in a brief.'
+            },
+            {
+              k: 'Cost',
+              v: `The brief and the scope are free. Projects ${from(PROJECT_FLOOR)}.`
+            }
+          ]}
+          footnote="Sending a brief does not reserve capacity or start paid work. Paid work starts only after you accept the written scope."
+        />
+        <p class="brief__how">
+          Which tools see your code, what access I ask for and how it is
+          removed:
+          <a href="/how-i-work/?from=brief">How I work</a>.
+        </p>
+      </aside>
     </div>
   </section>
-</CommercialLayout>
+</RecordLayout>
+
+<style>
+  .brief {
+    padding-top: var(--s-7);
+  }
+  .brief__grid {
+    display: grid;
+    gap: var(--s-8);
+  }
+  .brief__aside {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+  .brief__how {
+    font-size: 0.9375rem;
+    color: var(--fg-soft);
+    max-width: 44ch;
+  }
+  .brief__how a {
+    color: var(--accent);
+  }
+  @media (min-width: 960px) {
+    .brief__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .brief__form {
+      grid-column: 1 / span 7;
+    }
+    .brief__aside {
+      grid-column: 8 / span 5;
+      position: sticky;
+      top: var(--s-6);
+    }
+  }
+</style>

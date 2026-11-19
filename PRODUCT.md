@@ -8,71 +8,86 @@ web
 
 ## Users
 
-The primary users are owners and operators of small businesses whose website
-must hand work to another business system. They need to repair a known failure,
-set up one defined workflow, or keep a supported workflow checked without
-booking a call. Agency partners are a second audience and need the same bounded
-delivery units with explicit client permission, attribution, and access rules.
+Technical owners and founders with a dated problem: an AWS estate on a
+deprecated Lambda runtime or on Amazon Linux 2, software sold into the EU with
+nobody owning product security, or a prototype that paying users have
+outgrown. They are cautious buyers, often a CTO or the one engineer who will
+answer for the result, and they read the boundary and the checks before the
+price.
 
 ## Product Purpose
 
-The site helps a buyer identify one concrete operational problem, inspect how
-Toledo proves the work, understand the scope and price boundary, and submit a
-written brief. Success is an informed brief with a durable receipt, followed by
-a written fit decision and an acceptance test before work starts.
+The site helps a buyer find their deadline, see which fixed-scope project
+answers it, inspect the proof, and send a written brief. Success is a brief
+that comes back as a written scope, price and acceptance checks within one
+business day, with no call needed.
 
 ## Positioning
 
-Toledo sells deterministic, inspectable handoffs between websites and business
-tools. The work is scoped around one event-to-result path and delivered with
-evidence for the agreed success and failure cases.
+"When a platform or a regulator sets the date, I ship the fix." One person,
+Nick Toledo, in Fairfield County, Connecticut, running a supervised fleet of
+AI coding agents and signing every change. Fixed scope, accepted in writing.
+Projects from $5,000.
+
+## Offers (prices render only from src/data/prices.ts)
+
+Three fixed-scope projects:
+
+- **End-of-Life Migration Sprint**: Lambda runtimes, Amazon Linux 2, and what
+  AWS Transform leaves. From $7,500 per estate; half to start, half after
+  written acceptance.
+- **CRA Readiness Build**: SBOM, known-exploited watch and a 24-hour runbook
+  in the client's CI for the EU Cyber Resilience Act and the PLD. From $8,000
+  per product line; half to start, half after written acceptance.
+  Engineering, not legal advice.
+- **Prototype to Product**: the core workflow rebuilt into a product the
+  client owns. From $18,000 per product; 30% to start, then 30%, 25% and 15%
+  at accepted milestones.
+
+Other builds are quoted from the $5,000 floor. Nothing is sold under the
+floor except the kits on the shelf (Self-serve Kits and Reports: CRA and PLD
+kits, the Migration Acceptance Kit, podfreeze licences), each paid at its own
+store. The Care Plan is a follow-on with no public price.
 
 ## Operating Context
 
-Evaluation and delivery are asynchronous and written. Buyers provide the
-relevant accounts, subscriptions, permissions, and redacted examples after fit
-is confirmed. Public forms never request passwords or customer data.
-
-## Capabilities and Constraints
-
-- Workflow Repair is $1,500 for one reproducible failure in one supported
-  workflow.
-- Workflow Setup is $3,000 for one deterministic workflow.
-- Workflow Care is $500 per month per registered workflow, with the bounded
-  checks and corrective time published on its page.
-- One project and three Care workflows are the initial global capacity.
-- Integration Triage, file conversion, the evaluation harness, broad Care,
-  discovery products, and custom work retain their existing independent terms.
-- Custom tools, dashboards, reviewed document processing, quote preparation,
-  and staff knowledge assistants are separately scoped and secondary to the
-  workflow offers.
-- No public turnaround, availability, emergency-response, or uptime promise is
-  made without operational evidence.
+Evaluation and delivery are asynchronous and written. The buyer runs a free
+check first, sends a brief, and gets a fixed scope back. The first payment buys
+Milestone 1 and is credited; the final payment falls due only after the staged
+build passes the written acceptance checks. Work runs in the client's own
+accounts with short-lived, read-only-first access. hello@toledotechnologies.com
+is the only address.
 
 ## Brand Commitments
 
-The incumbent open record-sleeve identity remains: warm paper, dark ink, Lora
-and Outfit typography, JetBrains Mono for evidence and annotations, and a
-restrained warm accent. The voice is direct, specific, and skeptical of vague
-agency promises. The primary action is “Describe your workflow.”
+The Toledo Record system (see FOUNDATION.md in the build folder): Paper by
+default, Carbon as the dark mode; Lora for display, Outfit for body,
+JetBrains Mono only for evidence (prices, dates, ids, stamps, the Deadline
+Board). Oxide is the action in Paper; `--signal` carries urgency in both modes.
+Ruled rows and printed records, not cards and icons. The primary action is
+"Describe the job". Voice: first person singular, plain words, a date where
+one exists.
 
 ## Evidence on Hand
 
-The site contains studio-owned reference work, independent research, and sample
-deliverables with explicit provenance and limitations. The workflow specimen is
-synthetic and must always be labeled as such. It may link to the locally
-generated operations artifact when that artifact is available in preview.
+Seven live, studio-owned products (Tessera, the CRA and PLD kit, EOLkits,
+podfreeze, NOFO Workspace, Paulatim, the Migration Acceptance Kit), each with a
+dated capture on /work/; the Deadline Board with every date re-read from its
+source; and labelled sample deliverables on fictional companies. Samples are
+always marked as demos. No client names, testimonials, logos or invented
+numbers; the only usage number is the VS Code Marketplace counter, labelled.
 
 ## Product Principles
 
-1. State the unit of work before describing the studio.
-2. Publish boundaries wherever a price appears.
-3. Show inspectable evidence without implying a client result.
-4. Keep inquiry and delivery asynchronous, written, and durable.
-5. Preserve useful existing offers instead of forcing every problem into the
-   new workflow units.
+1. Lead with the date and the fix, not the studio.
+2. Publish the floor, the boundary and the acceptance checks wherever a price
+   appears.
+3. Show inspectable proof, dated, without implying a client result.
+4. One date per page: every stale-able claim re-checked on the same day.
+5. Never ship an internal to-do as page content.
 
 ## Accessibility & Inclusion
 
-Core content and submission work in a linear mobile reading order and without
-motion. Forms expose field errors, submission status, and keyboard focus.
+Core content and the brief work in a linear mobile reading order and without
+motion. The Deadline Board is complete without JavaScript. Both modes meet
+WCAG AA contrast; forms expose field errors, status and keyboard focus.

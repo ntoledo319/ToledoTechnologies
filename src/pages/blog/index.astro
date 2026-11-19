@@ -1,8 +1,14 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
+/**
+ * /blog/ — Field notes, 2024. A dated register of older posts. The year is in
+ * the title so their age reads as a stamp, not as current positioning.
+ */
 import { getCollection } from 'astro:content';
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import Arrow from '../../components/record/Arrow.astro';
 import { breadcrumbSchema, itemListSchema } from '../../utils/jsonld';
+import { formatDay } from '../../utils/dates';
 
 const posts = await getCollection('blog', ({ data }) => !data.draft);
 const sortedPosts = posts.sort(
@@ -10,11 +16,17 @@ const sortedPosts = posts.sort(
     new Date(b.data.publishedDate).getTime() -
       new Date(a.data.publishedDate).getTime() || a.id.localeCompare(b.id)
 );
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const years = [
+  ...new Set(sortedPosts.map((p) => p.data.publishedDate.getUTCFullYear()))
+].sort();
+const yearLabel =
+  years.length === 1 ? String(years[0]) : `${years[0]}–${years.at(-1)}`;
 
 const jsonLd = [
   breadcrumbSchema([
     { name: 'Home', url: '/' },
-    { name: 'Blog', url: '/blog' }
+    { name: 'Field notes', url: '/blog' }
   ]),
   itemListSchema(
     sortedPosts.map((p) => ({
@@ -22,123 +34,131 @@ const jsonLd = [
       url: `/blog/${p.id}`,
       description: p.data.description
     })),
-    'Toledo Technologies Blog'
+    'Toledo Technologies field notes'
   )
 ];
-
-function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  }).format(date);
-}
 ---
 
-<BaseLayout
-  title="Blog"
-  description="Practical insights on software development, performance optimization, bug fixes, compliance automation, and shipping software that works."
+<RecordLayout
+  title={`Field notes, ${yearLabel}`}
+  description="Older technical notes on triage, performance, compliance automation and static sites. Each is dated; when a post is not based on client work, it says so."
   jsonLd={jsonLd}
-  realmGlow="0.58 0.12 210"
-  realmBg="0.985 0.008 45"
-  realmText="0.11 0.03 45"
+  pageClass="notes"
 >
-  <!-- Hero -->
-  <section class="relative overflow-hidden border-b border-black/5">
-    <div class="container-wide section-padding-sm relative z-10">
-      <div class="max-w-4xl">
-        <Breadcrumbs
-          items={[{ label: 'Home', href: '/' }, { label: 'Blog' }]}
-        />
-        <h1
-          class="mb-6 text-5xl leading-[0.9] font-bold tracking-tight sm:text-7xl"
-        >
-          The <span class="text-brand-400 italic">Blog</span>
-        </h1>
-        <p class="max-w-2xl text-xl leading-relaxed opacity-75 sm:text-2xl">
-          Technical notes, operating principles, and public research. When a
-          post is not based on client work, it says so.
-        </p>
-      </div>
-    </div>
-  </section>
+  <PageIntro
+    title={`Field notes, ${yearLabel}.`}
+    lede="Technical notes and operating principles, kept as written. When a post is not based on client work, it says so."
+    stamp={{ date: iso(sortedPosts[0].data.publishedDate), label: 'Latest' }}
+  />
 
-  <!-- Posts -->
-  <section class="container-wide section-padding-sm">
-    <div class="divide-y divide-black/5">
-      {
-        sortedPosts.map((post, index) => (
-          <a
-            href={`/blog/${post.id}`}
-            class:list={[
-              'group hover:text-warm-400 block py-12 transition-all duration-300',
-              index === 0 && 'pt-0'
-            ]}
-          >
-            <div class="mb-4 flex flex-wrap items-center gap-4">
-              <time
-                class="text-sm opacity-75"
-                datetime={post.data.publishedDate.toISOString()}
-              >
-                {formatDate(post.data.publishedDate)}
+  <section class="rec-section" aria-label="Posts">
+    <div class="rec-shell">
+      <ol class="notes__register">
+        {
+          sortedPosts.map((post) => (
+            <li class="notes__row">
+              <time datetime={iso(post.data.publishedDate)}>
+                {formatDay(iso(post.data.publishedDate))}
               </time>
-              {post.data.featured && (
-                <span class="text-brand-400 text-xs font-bold tracking-widest uppercase">
-                  Featured
-                </span>
-              )}
-            </div>
-            <h2
-              class:list={[
-                'group-hover:text-warm-400 mb-4 leading-tight font-bold transition-colors',
-                index === 0 ? 'text-3xl sm:text-4xl' : 'text-2xl'
-              ]}
-            >
-              {post.data.title}
-            </h2>
-            <p
-              class:list={[
-                'mb-6 max-w-3xl leading-relaxed opacity-75 transition-opacity group-hover:opacity-100',
-                index === 0 ? 'text-lg' : 'text-base'
-              ]}
-            >
-              {post.data.description}
-            </p>
-            {post.data.tldr && index === 0 && (
-              <p class="max-w-2xl text-sm opacity-75">
-                <span class="mr-2 text-xs font-bold tracking-widest uppercase">
-                  TL;DR
-                </span>
-                {post.data.tldr}
-              </p>
-            )}
-            <div class="mt-6 flex flex-wrap gap-3">
-              {post.data.tags.slice(0, 3).map((tag) => (
-                <span class="text-xs opacity-75 transition-opacity group-hover:opacity-100">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </a>
-        ))
-      }
+              <div class="notes__body">
+                <h2>
+                  <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                </h2>
+                <p>{post.data.description}</p>
+              </div>
+              <span class="notes__go" aria-hidden="true">
+                <Arrow />
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="notes__foot">
+        Current work and prices live on the project pages, not here.
+        <a class="rec-link" href="/work/?from=notes"
+          >The products I built and run<Arrow /></a
+        >
+      </p>
     </div>
   </section>
+</RecordLayout>
 
-  <!-- CTA -->
-  <section class="border-t border-black/5">
-    <div class="container-wide section-padding-sm">
-      <div class="max-w-4xl">
-        <h2 class="mb-4 text-3xl font-bold">Need this kind of work done?</h2>
-        <p class="mb-8 text-lg opacity-75">
-          Use the notes to judge the method. Then tell us what is actually
-          broken in your system.
-        </p>
-        <div class="flex flex-wrap gap-4">
-          <a href="/contact" class="btn-primary">Get a Quote</a>
-          <a href="/services" class="btn-ghost">View Services</a>
-        </div>
-      </div>
-    </div>
-  </section>
-</BaseLayout>
+<style>
+  .notes__register {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .notes__row {
+    position: relative;
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-5) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .notes__row time {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+    padding-top: 0.4em;
+  }
+  .notes__body {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .notes__body h2 {
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+  }
+  .notes__body h2 a {
+    text-decoration: none;
+  }
+  .notes__body h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .notes__row:hover h2 a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .notes__body p {
+    font-size: var(--fs-body);
+    color: var(--fg-soft);
+    max-width: 60ch;
+  }
+  .notes__go {
+    display: none;
+    color: var(--accent);
+  }
+  .notes__go :global(.rec-arrow) {
+    width: 16px;
+    height: 16px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .notes__row:hover .notes__go :global(.rec-arrow) {
+    transform: translateX(3px);
+  }
+  .notes__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-6);
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .notes__row {
+      grid-template-columns: 10rem minmax(0, 1fr) 2rem;
+      column-gap: var(--s-6);
+    }
+    .notes__go {
+      display: block;
+      padding-top: 0.5em;
+    }
+  }
+</style>

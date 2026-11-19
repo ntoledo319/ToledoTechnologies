@@ -1,0 +1,74 @@
+---
+/**
+ * FitList — Good fit / Not a fit, side by side. Five short lines each, taken
+ * from the offers' buyer and scope-out fields. Never longer.
+ */
+export interface Props {
+  good: string[];
+  bad: string[];
+}
+const { good, bad } = Astro.props;
+---
+
+<div class="rec-fit">
+  <section aria-labelledby="fit-good">
+    <h3 id="fit-good">Good fit</h3>
+    <ul>{good.map((g) => <li>{g}</li>)}</ul>
+  </section>
+  <section aria-labelledby="fit-bad">
+    <h3 id="fit-bad">Not a fit</h3>
+    <ul class="rec-fit__no">{bad.map((b) => <li>{b}</li>)}</ul>
+  </section>
+</div>
+
+<style>
+  .rec-fit {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .rec-fit h3 {
+    font-family: var(--font-mono) !important;
+    font-size: var(--fs-mono) !important;
+    font-weight: 500 !important;
+    letter-spacing: var(--track-mono) !important;
+    text-transform: uppercase;
+    color: var(--fg-soft) !important;
+    padding-bottom: var(--s-3);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .rec-fit ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rec-fit li {
+    position: relative;
+    padding: var(--s-3) 0 var(--s-3) var(--s-6);
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .rec-fit li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: calc(var(--s-3) + 0.55em);
+    width: 12px;
+    height: 7px;
+    border-left: 1.5px solid var(--live);
+    border-bottom: 1.5px solid var(--live);
+    transform: rotate(-45deg);
+  }
+  .rec-fit__no li::before {
+    top: calc(var(--s-3) + 0.8em);
+    height: 0;
+    width: 12px;
+    border-left: 0;
+    border-bottom: 1.5px solid var(--fg-soft);
+    transform: none;
+  }
+  @media (min-width: 900px) {
+    .rec-fit {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-6);
+    }
+  }
+</style>

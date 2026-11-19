@@ -1,0 +1,8 @@
+$ lambda-lifeline audit --path services/quote-api
+
+▸ Audit native dependencies · services/quote-api/package.json
+  ⚠ bcrypt                       UPGRADE    declared 5.0.1  →  need ≥ 5.1.1
+     Native bcrypt. Consider bcryptjs for pure-JS drop-in.
+
+⚠ 1 native dep(s) need action before Node.js 24.
+ℹ Next: bump versions in package.json, run `npm install && npm rebuild`, then `npm test`.

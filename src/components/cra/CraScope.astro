@@ -1,0 +1,234 @@
+---
+/**
+ * CraScope — the CRA Readiness Build register: each deliverable, the working
+ * days it lands in, and the written check that accepts it. A table on wide
+ * screens, one ruled entry per deliverable on phones. Milestone 1 rows carry
+ * a tag, because Milestone 1 is credited inside the first payment.
+ *
+ *   <CraScope rows={DELIVERABLES} />
+ */
+export interface Row {
+  days: string;
+  milestone1?: boolean;
+  name: string;
+  detail: string;
+  check: string;
+}
+export interface Props {
+  rows: Row[];
+  caption?: string;
+}
+const {
+  rows,
+  caption = 'What the build delivers, when, and the check that accepts each part'
+} = Astro.props;
+---
+
+<div class="cra-scope">
+  {
+    /* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role -- display:block on phones drops the implicit table roles; the explicit roles keep the table readable */
+  }
+  <table role="table">
+    <caption class="rec-visually-hidden">{caption}</caption>
+    <colgroup>
+      <col class="cra-scope__c-days" />
+      <col class="cra-scope__c-item" />
+      <col class="cra-scope__c-check" />
+    </colgroup>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">Working days</th>
+        <th role="columnheader" scope="col">Deliverable</th>
+        <th role="columnheader" scope="col">Accepted when</th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rows.map((r, i) => (
+          <tr role="row" class:list={[r.milestone1 && 'is-m1']}>
+            <td role="cell" class="cra-scope__days">
+              <span>{r.days}</span>
+              {r.milestone1 && <span class="cra-scope__tag">Milestone 1</span>}
+            </td>
+            <th role="rowheader" scope="row" class="cra-scope__item">
+              <span class="cra-scope__name">{r.name}</span>
+              <span class="cra-scope__detail">{r.detail}</span>
+            </th>
+            <td role="cell" class="cra-scope__check">
+              <span class="cra-scope__check-label" aria-hidden="true">
+                Accepted when
+              </span>
+              <span class="cra-scope__check-text">
+                <span class="cra-scope__id">A{i + 1}</span>
+                {r.check}
+              </span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  {
+    /* eslint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
+  }
+</div>
+
+<style>
+  .cra-scope table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .cra-scope thead th {
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule);
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .cra-scope tbody tr {
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .cra-scope td,
+  .cra-scope tbody th {
+    padding: var(--s-5) var(--s-5) var(--s-5) 0;
+    vertical-align: top;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .cra-scope__days {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .cra-scope__days span:first-child {
+    display: block;
+    padding-top: 4px;
+  }
+  .cra-scope__tag {
+    display: inline-block;
+    margin-top: var(--s-2);
+    padding: 3px 7px 2px;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+    font-size: 0.6875rem;
+    color: var(--fg);
+  }
+
+  .cra-scope__name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .cra-scope__detail {
+    display: block;
+    margin-top: var(--s-2);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--fg-soft);
+    max-width: 46ch;
+  }
+
+  /* The check: the site's one acceptance-check marker, the id in mono accent. */
+  .cra-scope__check {
+    position: relative;
+  }
+  .cra-scope__check-text {
+    position: relative;
+    display: block;
+    padding-left: var(--s-6);
+    line-height: 1.5;
+    max-width: 44ch;
+    padding-top: 2px;
+  }
+  .cra-scope__id {
+    position: absolute;
+    left: 0;
+    top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .cra-scope__check-label {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .cra-scope__c-days {
+      width: 17%;
+    }
+    .cra-scope__c-item {
+      width: 41%;
+    }
+  }
+
+  /* Phones: one ruled entry per deliverable ------------------------------- */
+  @media (max-width: 899.98px) {
+    .cra-scope table,
+    .cra-scope tbody,
+    .cra-scope tr,
+    .cra-scope td,
+    .cra-scope tbody th {
+      display: block;
+    }
+    .cra-scope thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .cra-scope tbody tr {
+      padding-block: var(--s-5);
+    }
+    .cra-scope td,
+    .cra-scope tbody th {
+      padding: 0;
+    }
+    .cra-scope__days {
+      display: flex !important;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-3);
+      margin-bottom: var(--s-3);
+    }
+    .cra-scope__days span:first-child {
+      padding-top: 0;
+    }
+    .cra-scope__tag {
+      margin-top: 0;
+    }
+    .cra-scope__check {
+      margin-top: var(--s-4);
+      padding-top: var(--s-4) !important;
+      border-top: var(--hair) solid var(--rule-faint);
+    }
+    .cra-scope__check-label {
+      display: block;
+      margin-bottom: var(--s-2);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+  }
+</style>

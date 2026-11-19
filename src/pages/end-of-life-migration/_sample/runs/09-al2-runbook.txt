@@ -1,0 +1,47 @@
+$ al2023-gate runbook --kind asg --name qt-staging-dispatch-asg --region us-east-1
+# EC2 Auto Scaling Group — AL2 → AL2023 swap
+
+Target: ASG `qt-staging-dispatch-asg` in `us-east-1`.
+Approach: rolling replacement via new Launch Template version + `instance-refresh`.
+
+## Pre-flight
+- [ ] New AL2023 AMI built and tagged (`al2023-gate packer --out ./build/`)
+- [ ] AL2023 AMI tested in a staging ASG with real traffic for ≥24h
+- [ ] Target tracking / step-scaling policies reviewed
+- [ ] CloudWatch alarms for HealthyHostCount and TargetResponseTime exist
+- [ ] Cordon window communicated to stakeholders
+
+## Execute
+1. Create new Launch Template version pointing at the AL2023 AMI id:
+   ```bash
+   aws ec2 create-launch-template-version \
+     --launch-template-id $LT_ID \
+     --version-description "AL2023 migration" \
+     --source-version $(aws ec2 describe-launch-template-versions \
+       --launch-template-id $LT_ID --versions '$Latest' \
+       --query 'LaunchTemplateVersions[0].VersionNumber' --output text) \
+     --launch-template-data '{"ImageId":"ami-xxxxxxxx"}'
+   ```
+2. Update ASG to use `$Latest`:
+   ```bash
+   aws autoscaling update-auto-scaling-group \
+     --auto-scaling-group-name qt-staging-dispatch-asg \
+     --launch-template "LaunchTemplateId=$LT_ID,Version=\$Latest"
+   ```
+3. Start instance refresh with canary warm-up:
+   ```bash
+   aws autoscaling start-instance-refresh \
+     --auto-scaling-group-name qt-staging-dispatch-asg \
+     --strategy Rolling \
+     --preferences '{"MinHealthyPercentage":90,"InstanceWarmup":300,"CheckpointPercentages":[25,50,75,100],"CheckpointDelay":600}'
+   ```
+4. Watch CloudWatch alarms + ASG event log for 60 min.
+
+## Rollback
+```bash
+aws autoscaling start-instance-refresh --auto-scaling-group-name qt-staging-dispatch-asg --preferences '{"MinHealthyPercentage":90}'
+# with LT version rolled back first:
+aws autoscaling update-auto-scaling-group --auto-scaling-group-name qt-staging-dispatch-asg \
+  --launch-template "LaunchTemplateId=$LT_ID,Version=<previous-version>"
+```
+

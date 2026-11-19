@@ -89,4 +89,4 @@ The gap between them is the question to investigate.
 
 A commissioned audit turns that question into a reproducible baseline, trace
 notes, prioritized fixes, and explicit limitations. The sample output on the
-[Field Notes index](/case-studies/) shows the structure before you inquire.
+[Field Notes index](/work/) shows the structure before you inquire.

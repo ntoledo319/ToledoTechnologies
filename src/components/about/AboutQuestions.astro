@@ -1,0 +1,75 @@
+---
+/**
+ * AboutQuestions — the questions a stranger asks before writing, answered
+ * plainly. A definition list, always open: no accordions to hunt through.
+ * Answers may carry inline links (passed as HTML built from site data only).
+ */
+export interface QA {
+  q: string;
+  /** Trusted HTML assembled in the page from site constants; never user input. */
+  a: string;
+}
+export interface Props {
+  items: QA[];
+}
+const { items } = Astro.props;
+---
+
+<dl class="qa">
+  {
+    items.map((i) => (
+      <div class="qa__row">
+        <dt>{i.q}</dt>
+        <dd set:html={i.a} />
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .qa {
+    margin: 0;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .qa__row {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-5) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .qa__row:last-child {
+    border-bottom: 0;
+  }
+  .qa dt {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    max-width: 30ch;
+    text-wrap: balance;
+  }
+  .qa dd {
+    margin: 0;
+    max-width: 58ch;
+    color: var(--fg-soft);
+  }
+  .qa dd :global(a) {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  @media (min-width: 900px) {
+    .qa__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      padding: var(--s-5) 0 var(--s-6);
+    }
+    .qa dt {
+      grid-column: 1 / span 5;
+    }
+    .qa dd {
+      grid-column: 6 / span 7;
+      padding-top: 2px;
+    }
+  }
+</style>

@@ -1,0 +1,178 @@
+---
+/**
+ * HowLedger — a ruled register of short policy lines: a mono key, a Lora
+ * title and one or two plain sentences, with an optional dated stamp and
+ * link. Used on /how-i-work/ (acceptance, access, rollback, capacity) and
+ * /pricing/ (payment rails, what is not sold). A register, never cards.
+ *
+ *   <HowLedger label="Access, in five lines" rows={[
+ *     { k: 'Day 1', title: 'A role in your own account', body: '...' }
+ *   ]} />
+ */
+import DateStamp from './record/DateStamp.astro';
+import Arrow from './record/Arrow.astro';
+
+export interface LedgerRow {
+  /** Short key, set in mono: a phase, a rail, an offer. */
+  k: string;
+  title: string;
+  body: string;
+  id?: string;
+  href?: string;
+  linkLabel?: string;
+  stamp?: {
+    date: string;
+    label?: string;
+    tone?: 'verified' | 'live' | 'passed' | 'plain';
+  };
+}
+export interface Props {
+  rows: LedgerRow[];
+  /** Accessible name for the register. */
+  label?: string;
+  /**
+   * 'wide' (default): key, title and body on the page's 12-column grid.
+   * 'narrow': for a half-width column; key beside the title and body.
+   * 'pair': rows sit side by side on wide screens (two or three short options).
+   */
+  layout?: 'wide' | 'narrow' | 'pair';
+  class?: string;
+}
+const { rows, label, layout = 'wide', class: className = '' } = Astro.props;
+const arrowFor = (href: string) =>
+  href.startsWith('#') ? 'down' : /^https?:/.test(href) ? 'out' : 'right';
+---
+
+<dl
+  class:list={['how-ledger', `how-ledger--${layout}`, className]}
+  aria-label={label}
+>
+  {
+    rows.map((r) => (
+      <div class="how-ledger__row" id={r.id}>
+        <dt class="how-ledger__k">{r.k}</dt>
+        <dd class="how-ledger__v">
+          <p class="how-ledger__title">{r.title}</p>
+          <div class="how-ledger__body">
+            <p>{r.body}</p>
+            {(r.stamp || r.href) && (
+              <p class="how-ledger__meta">
+                {r.stamp && <DateStamp {...r.stamp} />}
+                {r.href && (
+                  <a
+                    class="rec-link"
+                    href={r.href}
+                    rel={/^https?:/.test(r.href) ? 'noopener' : undefined}
+                  >
+                    {r.linkLabel ?? 'Read more'}
+                    <Arrow dir={arrowFor(r.href)} />
+                  </a>
+                )}
+              </p>
+            )}
+          </div>
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .how-ledger {
+    margin: 0;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .how-ledger__row {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-5);
+    scroll-margin-top: 96px;
+  }
+  .how-ledger__row + .how-ledger__row {
+    border-top: var(--hair) solid var(--rule);
+  }
+  .how-ledger__k {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .how-ledger__v {
+    margin: 0;
+    display: grid;
+    gap: var(--s-2);
+  }
+  .how-ledger__title {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .how-ledger__body {
+    display: grid;
+    gap: var(--s-3);
+    color: var(--fg-soft);
+    max-width: 60ch;
+  }
+  .how-ledger__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+  }
+  .how-ledger__meta .rec-link {
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 900px) {
+    /* Wide: the key in columns 1-3, title and body on the page grid (4-7, 8-12) */
+    .how-ledger--wide .how-ledger__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: baseline;
+    }
+    .how-ledger--wide .how-ledger__k {
+      grid-column: 1 / span 3;
+    }
+    .how-ledger--wide .how-ledger__v {
+      grid-column: 4 / span 9;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: baseline;
+    }
+    .how-ledger--wide .how-ledger__title {
+      grid-column: span 4;
+    }
+    .how-ledger--wide .how-ledger__body {
+      grid-column: span 5;
+    }
+
+    .how-ledger--narrow .how-ledger__row {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      column-gap: var(--s-5);
+      align-items: baseline;
+    }
+
+    .how-ledger--pair {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    .how-ledger--pair .how-ledger__row {
+      align-content: start;
+      padding-right: var(--s-6);
+    }
+    .how-ledger--pair .how-ledger__row + .how-ledger__row {
+      border-top: 0;
+      border-left: var(--hair) solid var(--rule);
+      padding-left: var(--s-6);
+    }
+  }
+</style>

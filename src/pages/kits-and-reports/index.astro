@@ -1,0 +1,352 @@
+---
+/**
+ * /kits-and-reports/ — the self-serve shelf. Do it yourself first: CRA and PLD
+ * kits, podfreeze licences, the Migration Acceptance Kit and Tessera packs,
+ * each paid at its own product's checkout, each ending with one line to the
+ * project that takes the work off the buyer's hands.
+ *
+ * Plan of record: out/1.3.3 microsites.json (toledo-technologies, pages[]
+ * /kits-and-reports/), out/1.3.2 offers.json `self-serve-kits-and-reports`,
+ * roadmap P1.61 (leave out the EOLkits $299 report). Prices: data/prices.ts.
+ */
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import BriefBand from '../../components/record/BriefBand.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import SectionHeader from '../../components/record/SectionHeader.astro';
+import Arrow from '../../components/record/Arrow.astro';
+import KitsContents from '../../components/kits/KitsContents.astro';
+import KitsEntry from '../../components/kits/KitsEntry.astro';
+import KitsCompare from '../../components/kits/KitsCompare.astro';
+import {
+  KITS,
+  KITS_RANGE,
+  FLOOR_LABEL,
+  project,
+  from
+} from '../../data/prices';
+import { LAMBDA_SCAN_FIXED, AWS_RUNTIMES } from '../../data/deadlines';
+import { briefHref } from '../../data/site';
+import { SHELF, SHELF_CHECKED, FROM_IN, FROM_OUT } from './_shelf';
+
+const SITE = 'https://toledotechnologies.com';
+const eol = project('end-of-life-migration-sprint');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'OfferCatalog',
+    '@id': `${SITE}${KITS.href}#catalog`,
+    name: KITS.name,
+    url: `${SITE}${KITS.href}`,
+    provider: { '@id': `${SITE}/#organization` },
+    itemListElement: SHELF.flatMap((e) =>
+      e.tiers
+        .filter((t) => t.price !== undefined)
+        .map((t) => ({
+          '@type': 'Offer',
+          name: `${e.short}: ${t.name}`,
+          price: t.price,
+          priceCurrency: 'USD',
+          url: new URL(e.host.href, SITE).toString(),
+          itemOffered: { '@type': 'Product', name: t.name, description: t.adds }
+        }))
+    )
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: KITS.name,
+        item: `${SITE}${KITS.href}`
+      }
+    ]
+  }
+];
+---
+
+<RecordLayout
+  title={`${KITS.name}: CRA and PLD kits, podfreeze licences, the Migration Acceptance Kit`}
+  description={`Do it yourself first. CRA and PLD kits, podfreeze licences, the Migration Acceptance Kit and Tessera packs, ${KITS_RANGE}, each with a free check first and paid at its own product's checkout.`}
+  jsonLd={jsonLd}
+  pageClass="kits"
+>
+  <PageIntro
+    title="Do it yourself first."
+    lede={`Kits, licences and evidence packs from the products I build and run, ${KITS_RANGE}. Each starts with a free check, is paid at its own product’s checkout, and ends by naming the project that takes the work off your hands.`}
+    stamp={{ date: SHELF_CHECKED, label: 'Shelf checked' }}
+  >
+    <a class="rec-link" href="#shelf">See the shelf<Arrow dir="down" /></a>
+    <a class="kits-intro__floor" href={`/pricing/?from=${FROM_IN}`}
+      >Rather not? {FLOOR_LABEL}<Arrow /></a
+    >
+  </PageIntro>
+
+  <!-- The shelf ----------------------------------------------------------->
+  <section class="rec-section kits-shelf" aria-labelledby="shelf">
+    <div class="rec-shell">
+      <h2 id="shelf" class="rec-visually-hidden kits-shelf__title">
+        The shelf
+      </h2>
+      <KitsContents entries={SHELF} />
+      <div class="kits-shelf__entries">
+        {SHELF.map((e) => <KitsEntry entry={e} checked={SHELF_CHECKED} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Kit or project ------------------------------------------------------>
+  <section
+    class="rec-section kits-cmp-section"
+    aria-labelledby="kit-or-project"
+  >
+    <div class="rec-shell">
+      <SectionHeader
+        id="kit-or-project"
+        title="A kit, or a project?"
+        lede="Same method either way. A kit hands you the files and the checks; a project is that method with me doing the work, and the last payment waiting on your sign-off."
+      />
+      <KitsCompare />
+    </div>
+  </section>
+
+  <!-- AWS end-of-life ------------------------------------------------------>
+  <section class="rec-section kits-aws" aria-labelledby="aws-title">
+    <div class="rec-shell kits-aws__grid">
+      <h2 id="aws-title">Moving off a dead AWS runtime?</h2>
+      <div class="kits-aws__body">
+        <p>
+          This shelf has no kit for it: the tools are free. The EOLkits scanner
+          reads a SAM, CDK, Terraform or Serverless template in your browser,
+          and nothing is uploaded.
+        </p>
+        <ul class="kits-aws__links">
+          <li>
+            <a
+              href={`https://eolkits.com/scan/?from=${FROM_OUT}`}
+              rel="noopener">Scan a template with EOLkits<Arrow dir="out" /></a
+            >
+            {
+              !LAMBDA_SCAN_FIXED && (
+                <span class="kits-aws__note">
+                  <a href={AWS_RUNTIMES} rel="noopener">
+                    Lambda dates: see AWS’s runtimes table
+                    <Arrow dir="out" />
+                  </a>
+                </span>
+              )
+            }
+          </li>
+          <li>
+            <a
+              href={`https://eolkits.com/amazon-linux-2-eol-checklist/?from=${FROM_OUT}`}
+              rel="noopener"
+              >The Amazon Linux 2 to AL2023 checklist<Arrow dir="out" /></a
+            >
+          </li>
+        </ul>
+        <p class="kits-aws__rather">
+          <span class="kits-aws__q">Rather hand over the whole migration?</span>
+          <a href={`${eol.href}?from=${FROM_IN}`}
+            >The {eol.name}, {from(eol.low)}<Arrow /></a
+          >
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brief ---------------------------------------------------------------->
+  <BriefBand
+    href={briefHref(FROM_IN)}
+    title="Rather not do it yourself?"
+    id="kits-brief-title"
+    body="Name the system and the date you are working against. A fixed scope, its acceptance checks and the price come back in writing within 1 business day. No call needed."
+  >
+    <p class="kits-brief__floor">
+      <a href={`/pricing/?from=${FROM_IN}`}>{FLOOR_LABEL}<Arrow /></a>
+    </p>
+  </BriefBand>
+</RecordLayout>
+
+<script>
+  // Recount the clock lines once, in the visitor's own calendar day, so a page
+  // built weeks ago never shows a stale count. Text only; nothing moves.
+  const label = (d: number) =>
+    d === 0
+      ? 'today'
+      : d === 1
+        ? 'tomorrow'
+        : d > 0
+          ? `in ${d.toLocaleString('en-US')} days`
+          : d === -1
+            ? 'passed yesterday'
+            : `passed ${Math.abs(d).toLocaleString('en-US')} days ago`;
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const t0 = Date.parse(
+    `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T00:00:00Z`
+  );
+  for (const el of document.querySelectorAll<HTMLElement>('[data-kit-count]')) {
+    const d = Math.round(
+      (Date.parse(`${el.dataset.kitCount}T00:00:00Z`) - t0) / 86_400_000
+    );
+    el.textContent = label(d);
+    el.closest('li')?.classList.toggle('kit__clock--passed', d < 0);
+  }
+</script>
+
+<style>
+  /* Intro ------------------------------------------------------------------ */
+  .kits-intro__floor {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+    text-decoration: none;
+  }
+  .kits-intro__floor:hover {
+    color: var(--accent);
+  }
+  .kits-intro__floor :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+  }
+
+  /* Shelf ------------------------------------------------------------------ */
+  .kits-shelf {
+    padding-top: var(--s-7);
+  }
+  .kits-shelf__title {
+    scroll-margin-top: 96px;
+  }
+  .kits-shelf__entries {
+    display: grid;
+    gap: var(--s-9);
+    margin-top: var(--s-8);
+  }
+
+  /* Compare ---------------------------------------------------------------- */
+  .kits-cmp-section {
+    background: var(--bg-deep);
+  }
+
+  /* AWS -------------------------------------------------------------------- */
+  .kits-aws__grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .kits-aws h2 {
+    max-width: 16ch;
+  }
+  .kits-aws__body {
+    display: grid;
+    gap: var(--s-5);
+    max-width: 60ch;
+  }
+  .kits-aws__links {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kits-aws__links li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-4);
+  }
+  .kits-aws__links a {
+    display: inline;
+    padding-block: 3px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .kits-aws__links a :global(.rec-arrow) {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-left: 5px;
+    vertical-align: -1px;
+  }
+  .kits-aws__note a {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+    font-weight: 500;
+  }
+  .kits-aws__note a:hover {
+    color: var(--accent);
+  }
+  .kits-aws__rather {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .kits-aws__q {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.125rem;
+  }
+  .kits-aws__rather a {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .kits-aws__rather a :global(.rec-arrow) {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-left: 6px;
+    vertical-align: -1px;
+  }
+  @media (min-width: 960px) {
+    .kits-aws__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .kits-aws h2 {
+      grid-column: 1 / span 5;
+    }
+    .kits-aws__body {
+      grid-column: 6 / span 7;
+      padding-top: 6px;
+    }
+  }
+
+  /* Brief band floor link ------------------------------------------------- */
+  .kits-brief__floor a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+    text-decoration: none;
+  }
+  .kits-brief__floor a:hover {
+    color: var(--fg);
+  }
+  .kits-brief__floor a :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+  }
+</style>

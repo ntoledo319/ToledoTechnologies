@@ -1,0 +1,419 @@
+---
+/**
+ * /cra-readiness/ — the CRA Readiness Build, labelled "engineering, not legal
+ * advice". Roadmap P1 task "deploy /cra-readiness/": links the free CRA
+ * checker and the kits, states the price range, carries the free-tools-vs-
+ * this-build line and Service/Offer JSON-LD, and ends at /brief/?from=cra-page.
+ *
+ * Order: what it is and costs → the clock it answers → what you get and how
+ * each part is accepted → why not just free tools → what to do before paying
+ * → the dates → access, data and fit → the brief.
+ *
+ * Facts live in ./_data.ts (also read by the .md twin); prices in prices.ts.
+ */
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import OfferHero from '../../components/record/OfferHero.astro';
+import EvidenceSheet from '../../components/record/EvidenceSheet.astro';
+import SectionHeader from '../../components/record/SectionHeader.astro';
+import DeadlineBoard from '../../components/record/DeadlineBoard.astro';
+import AcceptanceStrip from '../../components/record/AcceptanceStrip.astro';
+import FitList from '../../components/record/FitList.astro';
+import Arrow from '../../components/record/Arrow.astro';
+import CraClock from '../../components/cra/CraClock.astro';
+import CraScope from '../../components/cra/CraScope.astro';
+import CraFreeTools from '../../components/cra/CraFreeTools.astro';
+import CraStart from '../../components/cra/CraStart.astro';
+import CraBrief from '../../components/cra/CraBrief.astro';
+import { usd, KITS } from '../../data/prices';
+import { CLOCKS, BOARD_VERIFIED } from '../../data/deadlines';
+import { CONTACT_EMAIL, CRA_ACCEPTANCE, CRA_CHECK } from '../../data/site';
+import { formatDay } from '../../utils/dates';
+import {
+  OFFER,
+  FROM,
+  BRIEF,
+  SCOPE_AS_OF,
+  REPORTING_VERIFIED,
+  REPORTING_SOURCE,
+  KITS_CHECKED,
+  CHECKER,
+  KIT_CRA,
+  KIT_PLD,
+  TITLE,
+  DESCRIPTION,
+  LEDE,
+  STATIONS,
+  CLOCK_FOOT,
+  DELIVERABLES,
+  BASE_SCOPE,
+  OUT_OF_SCOPE,
+  FREE_TOOLS,
+  BUILD_BUYS,
+  GOOD_FIT,
+  NOT_A_FIT,
+  longDay
+} from './_data';
+import { craService, craBreadcrumbs } from './_schema';
+
+const price = usd(OFFER.low);
+const [first, second] = OFFER.split;
+const kitPrices = KITS.skus.craPldKits.prices.map(usd);
+const [starterPrice, kitPrice, consultancyPrice] = kitPrices;
+
+const day = (id: string) => longDay(CLOCKS.find((c) => c.id === id)!.date);
+const reportingDay = day('cra-reporting');
+const reportingShort = formatDay(
+  CLOCKS.find((c) => c.id === 'cra-reporting')!.date
+);
+const mainDay = day('cra-main');
+
+const start = [
+  {
+    n: '0',
+    title: `Run the ${CRA_CHECK}`,
+    meta: 'Free · in your browser · no email',
+    body: 'Paste a lockfile or an SBOM. Known-exploited matches, and the 24-hour, 72-hour and 14-day clocks they start, appear on the page.',
+    links: [{ label: `Run the ${CRA_CHECK}`, href: CHECKER, primary: true }]
+  },
+  {
+    n: '1',
+    title: 'Or write it yourself, from a kit',
+    meta: `Kits · ${kitPrices[0]}–${kitPrices.at(-1)} · PayPal`,
+    body: `The Vulnerability Handling Starter Pack (${starterPrice}), the CRA 24-Hour Reporting Kit or EU PLD Kit (${kitPrice} each), or a Consultancy licence (${consultancyPrice}), with a 14-day refund. For teams who would rather do the paperwork themselves.`,
+    stamp: { date: KITS_CHECKED, label: 'Kit prices checked' },
+    links: [
+      { label: 'CRA 24-Hour Reporting Kit', href: KIT_CRA, primary: true },
+      { label: 'EU PLD Kit', href: KIT_PLD },
+      { label: 'All kits and reports', href: `${KITS.href}?from=${FROM}` }
+    ]
+  },
+  {
+    n: '2',
+    title: 'Get a written scope',
+    meta: 'Free · within 1 business day',
+    body: 'Send the brief: the product line, its repos and the CI system. A fixed scope, its checks and the price come back in writing, labelled engineering, not legal advice.',
+    links: [{ label: 'Describe the job', href: BRIEF, primary: true }]
+  }
+];
+---
+
+<RecordLayout
+  title={TITLE}
+  fullTitle
+  description={DESCRIPTION}
+  jsonLd={[craService(), craBreadcrumbs()]}
+  pageClass="cra"
+  markdown="/cra-readiness/index.md"
+>
+  <OfferHero
+    id="cra-title"
+    title={OFFER.name}
+    lede={LEDE}
+    offer={OFFER}
+    stamp={{ date: SCOPE_AS_OF, label: 'Scope as of' }}
+    note="Engineering, not legal advice"
+  >
+    <a class="rec-btn" href={BRIEF}>Describe the job<Arrow /></a>
+    <a class="rec-link" href={CHECKER} rel="noopener"
+      >Run the {CRA_CHECK} first<Arrow dir="out" /></a
+    >
+    <EvidenceSheet
+      slot="sheet"
+      label="The reporting clock"
+      ref={`Since ${reportingShort}`}
+      rows={STATIONS.map((st) => ({
+        k: `${st.n} ${st.unit === 'hours' ? 'h' : st.unit === 'days after a fix' ? 'd' : st.unit}`,
+        v: st.name,
+        tone: st.focus ? ('signal' as const) : undefined
+      }))}
+      footnote="From becoming aware of an actively exploited vulnerability. Filing stays with you; the build rehearses every step in your repo."
+    />
+  </OfferHero>
+
+  <!-- The clock ----------------------------------------------------------->
+  <section class="rec-section" aria-labelledby="reporting-clock">
+    <div class="rec-shell">
+      <SectionHeader
+        id="reporting-clock"
+        title="The reporting clock, rehearsed."
+        lede={`Since ${reportingDay}, a manufacturer selling in the EU has 24 hours from becoming aware of an actively exploited vulnerability to send an early warning. The build puts every step of that clock into your pipeline, then runs it once with a synthetic CVE.`}
+      />
+      <CraClock
+        stations={STATIONS}
+        source={REPORTING_SOURCE}
+        verified={REPORTING_VERIFIED}
+        foot={CLOCK_FOOT}
+      />
+    </div>
+  </section>
+
+  <!-- Scope --------------------------------------------------------------->
+  <section class="rec-section rec-section--band" aria-labelledby="scope">
+    <div class="rec-shell">
+      <SectionHeader
+        id="scope"
+        layout="stack"
+        title="Six deliverables, six written checks."
+        lede="Fifteen working days from a cleared first payment. Each part of the build has a check you run yourself, and the second payment waits for all six."
+      />
+      <CraScope rows={DELIVERABLES} />
+
+      <dl class="terms">
+        <div class="terms__row">
+          <dt>Day 1</dt>
+          <dd>
+            <span class="terms__fig">{first}% to start</span>
+            Due on receipt. Milestone 1 is delivered inside it and credited.
+          </dd>
+        </div>
+        <div class="terms__row">
+          <dt>Days 13–15</dt>
+          <dd>
+            <span class="terms__fig">{second}% on acceptance</span>
+            Invoiced when the six checks pass, Net 7.
+          </dd>
+        </div>
+        <div class="terms__row">
+          <dt>Base scope</dt>
+          <dd>
+            <span class="terms__fig">{price} {OFFER.unit}</span>
+            {BASE_SCOPE}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="scope__accept"><AcceptanceStrip text={CRA_ACCEPTANCE} /></div>
+
+      <div class="out">
+        <h3 class="out__head">Not in this build</h3>
+        <ul class="out__list">
+          {
+            OUT_OF_SCOPE.map((o) => (
+              <li>
+                {o.text}
+                {o.href && (
+                  <>
+                    {' '}
+                    <a href={o.href}>
+                      {o.linkText}
+                      <Arrow />
+                    </a>
+                  </>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Free tools vs this build ------------------------------------------->
+  <section class="rec-section" aria-labelledby="free-tools">
+    <div class="rec-shell">
+      <SectionHeader
+        id="free-tools"
+        title="What the free tools already do."
+        lede="syft or cdxgen make the SBOM. OSV-Scanner and Dependabot watch dependencies. They are free, and the build uses them where they fit."
+      />
+      <CraFreeTools tools={FREE_TOOLS} buys={BUILD_BUYS} price={price} />
+    </div>
+  </section>
+
+  <!-- Before paying ------------------------------------------------------->
+  <section class="rec-section start" aria-labelledby="before">
+    <div class="rec-shell">
+      <SectionHeader
+        id="before"
+        title={`Before you spend ${price}.`}
+        lede="Run the free check first: it needs no email and no call. If templates are all you need, a kit may be enough. The written scope is free either way."
+      />
+      <CraStart entries={start} />
+    </div>
+  </section>
+
+  <!-- The dates ----------------------------------------------------------->
+  <section class="rec-section" aria-labelledby="eu-dates">
+    <div class="rec-shell">
+      <SectionHeader
+        id="eu-dates"
+        layout="stack"
+        title="The EU dates."
+        lede={`Reporting has applied since ${reportingDay}. The Product Liability Directive covers software placed on the EU market after 8 December 2026. The main obligations apply from ${mainDay}.`}
+        stamp={{ date: BOARD_VERIFIED, label: 'Board verified' }}
+      />
+      <DeadlineBoard
+        ids={['cra-reporting', 'eu-pld', 'cra-main']}
+        from="cra-board"
+        fix="describe"
+        caption="EU Cyber Resilience Act and Product Liability Directive dates, nearest first"
+      />
+    </div>
+  </section>
+
+  <!-- Access, data, fit --------------------------------------------------->
+  <section class="rec-section who" aria-labelledby="access">
+    <div class="rec-shell who__grid">
+      <div class="who__copy">
+        <h2 id="access">Access and data.</h2>
+        <p>
+          Read access to your repos, and CI write access on a branch. No
+          production access at any point.
+        </p>
+        <p>
+          On request: a short data processing agreement with the European
+          Commission’s standard contractual clauses, the subprocessor list, and
+          an NDA.
+        </p>
+        <p class="rec-soft">
+          Which tools see your code, under which terms, and how access ends at
+          handover are written down on <a href="/how-i-work/">How I work</a>.
+        </p>
+      </div>
+      <div class="who__fit">
+        <FitList good={GOOD_FIT} bad={NOT_A_FIT} />
+      </div>
+    </div>
+  </section>
+
+  <CraBrief href={BRIEF} email={CONTACT_EMAIL} />
+</RecordLayout>
+
+<style>
+  /* Payment and scope terms under the register ---------------------------- */
+  .terms {
+    display: grid;
+    margin-top: var(--s-6);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .terms__row {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-4);
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .terms dt {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+  }
+  .terms dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--fg-soft);
+  }
+  .terms__fig {
+    display: block;
+    margin-bottom: var(--s-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  @media (min-width: 900px) {
+    .terms {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      border-bottom: var(--hair) solid var(--rule-faint);
+    }
+    .terms__row {
+      padding-block: var(--s-5);
+      border-bottom: 0;
+    }
+    .terms__row + .terms__row {
+      padding-left: var(--s-6);
+      border-left: var(--hair) solid var(--rule-faint);
+    }
+  }
+
+  .scope__accept {
+    margin-top: var(--s-7);
+  }
+
+  /* Out of scope ---------------------------------------------------------- */
+  .out {
+    margin-top: var(--s-7);
+  }
+  .out__head {
+    padding-bottom: var(--s-3);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    font-family: var(--font-mono) !important;
+    font-size: var(--fs-mono) !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    letter-spacing: var(--track-mono) !important;
+    text-transform: uppercase;
+    color: var(--fg-soft) !important;
+  }
+  .out__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .out__list li {
+    position: relative;
+    padding: var(--s-3) 0 var(--s-3) var(--s-6);
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .out__list li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: calc(var(--s-3) + 0.8em);
+    width: 12px;
+    border-bottom: 1.5px solid var(--fg-soft);
+  }
+  .out__list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .out__list a :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+  }
+  @media (min-width: 900px) {
+    .out__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+  }
+
+  /* Access + fit ---------------------------------------------------------- */
+  .who__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .who__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    max-width: 44ch;
+  }
+  .who__copy h2 {
+    margin-bottom: var(--s-2);
+  }
+  @media (min-width: 960px) {
+    .who__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .who__copy {
+      grid-column: 1 / span 4;
+    }
+    .who__fit {
+      grid-column: 6 / span 7;
+    }
+  }
+</style>

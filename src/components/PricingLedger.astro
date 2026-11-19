@@ -1,0 +1,390 @@
+---
+/**
+ * PricingLedger — the price file as a ruled register. One row per
+ * fixed-scope project, plus the open-ended "other builds" row. Each row draws
+ * its range on one shared linear scale, from $0 to the highest ceiling in
+ * prices.ts, with the project floor ticked in the same place on every row,
+ * so the eye compares the bands before it reads a figure. The figures beside
+ * each bar carry the same values in text; the bars are aria-hidden.
+ *
+ * Every number comes from prices.ts. This component never types one.
+ */
+import Arrow from './record/Arrow.astro';
+import {
+  PROJECTS,
+  PROJECT_FLOOR,
+  usd,
+  range,
+  type ProjectOffer
+} from '../data/prices';
+
+export interface PriceRow {
+  /** A priced project from prices.ts. Omit for the open "other builds" row. */
+  offer?: ProjectOffer;
+  /** Name for the open row (projects use offer.name). */
+  name?: string;
+  href: string;
+  /** The clocks or trigger it answers, short. */
+  answers: string;
+  /** What the floor price buys, in one sentence. */
+  floorBuys: string;
+  /** What moves the quote above the floor. */
+  raises: string;
+}
+export interface Props {
+  rows: PriceRow[];
+  /** ?from= tag on the row links. */
+  from?: string;
+}
+const { rows, from } = Astro.props;
+
+const max = Math.max(...PROJECTS.map((p) => p.high));
+const pct = (v: number) => `${((v / max) * 100).toFixed(3)}%`;
+const floorAt = pct(PROJECT_FLOOR);
+const tag = (href: string) => {
+  if (!from) return href;
+  const [path, hash] = href.split('#');
+  return `${path}?from=${encodeURIComponent(from)}${hash ? `#${hash}` : ''}`;
+};
+---
+
+<div class="pl" style={`--floor-at: ${floorAt}`}>
+  <div class="pl__grid pl__head" aria-hidden="true">
+    <span class="pl__h-name">Project</span>
+    <span class="pl__h-price">Range, gross</span>
+    <span class="pl__h-terms">What sets the figure</span>
+  </div>
+
+  {
+    rows.map((r) => {
+      const name = r.offer?.name ?? r.name ?? '';
+      return (
+        <article
+          class:list={['pl__grid', 'pl__row', !r.offer && 'pl__row--open']}
+        >
+          <div class="pl__name">
+            <h3>
+              <a href={tag(r.href)}>
+                {name}
+                <Arrow class="pl__arrow" />
+              </a>
+            </h3>
+            <p class="pl__answers">{r.answers}</p>
+          </div>
+
+          <div class="pl__price">
+            <p class="pl__figure">
+              {r.offer ? (
+                <span class="pl__range">
+                  {range(r.offer.low, r.offer.high)}
+                </span>
+              ) : (
+                <span class="pl__range">From {usd(PROJECT_FLOOR)}</span>
+              )}
+              <span class="pl__unit">
+                {r.offer ? r.offer.unit : 'quoted from your brief'}
+              </span>
+            </p>
+            <div class="pl__track" aria-hidden="true">
+              <span class="pl__base" />
+              <span class="pl__floor" />
+              {r.offer ? (
+                <span
+                  class="pl__bar"
+                  style={`left: ${pct(r.offer.low)}; width: ${pct(r.offer.high - r.offer.low)}`}
+                />
+              ) : (
+                <span class="pl__open" />
+              )}
+            </div>
+          </div>
+
+          <dl class="pl__terms">
+            <div>
+              <dt>At the floor</dt>
+              <dd>{r.floorBuys}</dd>
+            </div>
+            <div>
+              <dt>Raises it</dt>
+              <dd>{r.raises}</dd>
+            </div>
+          </dl>
+        </article>
+      );
+    })
+  }
+
+  <div class="pl__grid pl__axis" aria-hidden="true">
+    <span class="pl__axis-note">One scale for every bar</span>
+    <span class="pl__scale">
+      <span class="pl__tick pl__tick--zero">{usd(0)}</span>
+      <span class="pl__tick pl__tick--floor">{usd(PROJECT_FLOOR)} floor</span>
+      <span class="pl__tick pl__tick--max">{usd(max)}</span>
+    </span>
+  </div>
+</div>
+
+<style>
+  .pl {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .pl__grid {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .pl__head {
+    display: none;
+  }
+
+  /* Row (phone first: a stacked record) ------------------------------- */
+  .pl__row {
+    position: relative;
+    padding-block: var(--s-6);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .pl__name h3 {
+    font-size: var(--fs-h3);
+  }
+  .pl__name h3 a {
+    text-decoration: none;
+  }
+  .pl__name h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .pl__row:hover h3 a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .pl__answers {
+    margin-top: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    line-height: 1.55;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .pl__figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--s-3);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .pl__range {
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+  .pl__unit {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+
+  /* The track: one linear scale shared by every row */
+  .pl__track {
+    position: relative;
+    height: 18px;
+    margin-top: var(--s-3);
+  }
+  .pl__base {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--rule);
+  }
+  .pl__floor {
+    position: absolute;
+    left: var(--floor-at);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--accent);
+  }
+  .pl__bar {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    background: var(--fg);
+    border-radius: 1px;
+    transition: background-color var(--dur-1) var(--ease-out);
+  }
+  .pl__row:hover .pl__bar {
+    background: var(--accent);
+  }
+  /* Open-ended: starts at the floor, no published ceiling */
+  .pl__open {
+    position: absolute;
+    left: var(--floor-at);
+    right: 0;
+    top: 50%;
+    height: 0;
+    border-top: 2px dashed var(--fg-soft);
+    transform: translateY(-1px);
+  }
+  .pl__open::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .pl__terms {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+  }
+  .pl__terms div {
+    display: grid;
+    gap: 2px;
+  }
+  .pl__terms dt {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .pl__terms dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--fg);
+    max-width: 52ch;
+  }
+  .pl__name :global(.pl__arrow) {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-left: 6px;
+    vertical-align: 1px;
+    color: var(--accent);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .pl__row:hover :global(.pl__arrow) {
+    transform: translateX(3px);
+  }
+
+  /* Axis --------------------------------------------------------------- */
+  .pl__axis {
+    padding-block: var(--s-3) 0;
+  }
+  .pl__axis-note {
+    display: none;
+  }
+  .pl__scale {
+    position: relative;
+    display: block;
+    height: 1.5em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+  }
+  .pl__tick {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+  }
+  .pl__tick--zero {
+    left: 0;
+  }
+  .pl__tick--floor {
+    left: var(--floor-at);
+    padding-left: 6px;
+    color: var(--accent);
+  }
+  .pl__tick--floor::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -6px;
+    width: 1px;
+    height: calc(100% + 6px);
+    background: var(--accent);
+  }
+  .pl__tick--max {
+    right: 0;
+  }
+
+  /* Wide: a real ruled register with a shared column for the scale ----- */
+  @media (min-width: 960px) {
+    .pl__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .pl__head {
+      display: grid;
+      padding-block: var(--s-3);
+      border-bottom: var(--hair) solid var(--rule-strong);
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+    .pl__name,
+    .pl__h-name,
+    .pl__axis-note {
+      grid-column: 1 / span 3;
+    }
+    .pl__price,
+    .pl__h-price,
+    .pl__scale {
+      grid-column: 4 / span 4;
+    }
+    .pl__terms,
+    .pl__h-terms {
+      grid-column: 8 / span 5;
+    }
+    .pl__row {
+      padding-block: var(--s-6);
+      transition: background-color var(--dur-1) var(--ease-out);
+    }
+    .pl__row:hover {
+      background: color-mix(in srgb, var(--bg-deep) 45%, transparent);
+    }
+    .pl__name {
+      padding-left: var(--s-3);
+    }
+    .pl__head .pl__h-name,
+    .pl__axis-note {
+      padding-left: var(--s-3);
+    }
+    .pl__track {
+      margin-top: var(--s-4);
+    }
+    .pl__terms {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--s-5);
+    }
+    .pl__axis-note {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+  }
+</style>

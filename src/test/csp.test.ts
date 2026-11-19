@@ -67,7 +67,7 @@ describe('CSP checker (scripts/csp.mjs)', () => {
 
   it('rejects a policy that arrives after a stylesheet or script', () => {
     const html = page(
-      `<link href="https://fonts.googleapis.com/css2" rel="stylesheet">${meta(BASE)}`
+      `<link href="/_astro/site.css" rel="stylesheet">${meta(BASE)}`
     );
     expect(checkPage(html).join('\n')).toMatch(/comes after/);
     expect(checkPage(moveCspMetaFirst(html)).join('\n')).not.toMatch(
@@ -137,6 +137,12 @@ describe('source rules that keep the policy hash-free across ClientRouter swaps'
     expect(offenders).toEqual([]);
   });
 
+  it('allows fonts and stylesheets from this origin only (fonts are self-hosted)', () => {
+    const config = read('astro.config.mjs');
+    expect(config).toContain(`"font-src 'self'",`);
+    expect(config).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+  });
+
   it('keeps scripts and stylesheets out of the HTML (no inline hashes to drift)', () => {
     const config = read('astro.config.mjs');
     expect(config).toMatch(/inlineStylesheets:\s*'never'/);
@@ -165,7 +171,9 @@ describe('source rules that keep the policy hash-free across ClientRouter swaps'
     expect(directives.get('style-src')).toEqual([`'${sha256(styles[0][1])}'`]);
     expect(report).not.toMatch(/<script\b/i);
     expect(checkPage(report)).toEqual([]);
-    expect(checkPage(report.replace('body{font:', 'body{color:red;font:'))).not.toEqual([]);
+    expect(
+      checkPage(report.replace('body{font:', 'body{color:red;font:'))
+    ).not.toEqual([]);
   });
 });
 
@@ -174,7 +182,30 @@ describe.skipIf(!existsSync(join(dist, 'index.html')))(
   () => {
     const pages = existsSync(dist) ? htmlFiles(dist) : [];
     const rel = (file: string) => relative(dist, file).split('\\').join('/');
-    const astroPages = pages.filter((f) => !STATIC_POLICY_FILES.has(rel(f)));
+    // Astro writes a stub for each retired URL (astro.config.mjs redirects):
+    // a meta refresh under its own policy, default-src 'none'. That is
+    // stricter than the site policy and covers object-src, so the stubs are
+    // checked on their own below.
+    const isRedirectStub = (file: string) =>
+      /<title>Redirecting to: /.test(readFileSync(file, 'utf8'));
+    const nonStatic = pages.filter((f) => !STATIC_POLICY_FILES.has(rel(f)));
+    const stubs = nonStatic.filter(isRedirectStub);
+    const astroPages = nonStatic.filter((f) => !isRedirectStub(f));
+
+    it('locks every redirect stub down to default-src none with no scripts', () => {
+      expect(stubs.length).toBeGreaterThan(0);
+      for (const file of stubs) {
+        const html = readFileSync(file, 'utf8');
+        const [policy] = findPolicies(html);
+        expect(policy, rel(file)).toBeDefined();
+        expect(
+          parsePolicy(policy.content).get('default-src'),
+          rel(file)
+        ).toEqual(["'none'"]);
+        expect(html, rel(file)).not.toMatch(/<script\b/i);
+        expect(html, rel(file)).toMatch(/http-equiv="refresh"/);
+      }
+    });
 
     it('every shipped page passes the checker (hashes recomputed from the HTML)', () => {
       const problems = astroPages.flatMap((file) =>
@@ -211,6 +242,22 @@ describe.skipIf(!existsSync(join(dist, 'index.html')))(
         expect.arrayContaining(['https://r.jina.ai', 'https:'])
       );
       expect(narrow.get('connect-src')).not.toContain('https:');
+    });
+
+    it('loads no font or stylesheet from another origin', () => {
+      for (const file of astroPages) {
+        const html = readFileSync(file, 'utf8');
+        const policy = parsePolicy(findPolicies(html)[0].content);
+        expect(policy.get('font-src'), rel(file)).toEqual(["'self'"]);
+        expect(
+          (policy.get('style-src') ?? []).filter((s: string) => /:/.test(s)),
+          rel(file)
+        ).toEqual([]);
+        // A URL, not the bare host name (/privacy/ names the hosts in text).
+        expect(html, rel(file)).not.toMatch(
+          /\/\/fonts\.(googleapis|gstatic)\.com/
+        );
+      }
     });
 
     it('ships the static proof archive with its own policy untouched', () => {

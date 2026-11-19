@@ -1,0 +1,122 @@
+---
+/**
+ * PageIntro — the top of every inner Record page: the H1, a lede, optional
+ * stamp, optional Price Rail (pass `offer`), and an actions slot. Use once per
+ * page, directly inside <RecordLayout>.
+ *
+ *   <PageIntro title="CRA Readiness Build" lede="..." offer={project('cra-readiness-build')}
+ *     stamp={{ date: '2026-11-08', label: 'Scope as of' }}>
+ *     <a class="rec-btn" href="/brief/?from=cra-page">Describe the job</a>
+ *   </PageIntro>
+ */
+import DateStamp from './DateStamp.astro';
+import PriceRail from './PriceRail.astro';
+import type { ProjectOffer } from '../../data/prices';
+
+export interface Props {
+  title: string;
+  lede?: string;
+  offer?: ProjectOffer;
+  stamp?: {
+    date: string;
+    label?: string;
+    tone?: 'verified' | 'live' | 'passed' | 'plain';
+  };
+  /** Short honest label shown beside the stamp, e.g. "Engineering, not legal advice". */
+  note?: string;
+}
+const { title, lede, offer, stamp, note } = Astro.props;
+---
+
+<section class="rec-intro">
+  <div class="rec-shell rec-intro__grid">
+    <h1>{title}</h1>
+    <div class="rec-intro__aside">
+      {lede && <p class="rec-intro__lede">{lede}</p>}
+      {offer && <PriceRail offer={offer} />}
+      {
+        (stamp || note) && (
+          <p class="rec-intro__meta">
+            {stamp && <DateStamp {...stamp} />}
+            {note && <span class="rec-intro__note">{note}</span>}
+          </p>
+        )
+      }
+      {
+        Astro.slots.has('default') && (
+          <div class="rec-intro__actions">
+            <slot />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .rec-intro {
+    padding-block: var(--s-7) var(--s-8);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .rec-intro__grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .rec-intro h1 {
+    max-width: 16ch;
+  }
+  .rec-intro__aside {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .rec-intro__lede {
+    font-size: var(--fs-lede);
+    line-height: 1.5;
+    color: var(--fg-soft);
+    max-width: 46ch;
+  }
+  .rec-intro__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .rec-intro__note {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg);
+    padding: 3px 7px 2px;
+    background: var(--bg-deep);
+  }
+  .rec-intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-6);
+    margin-top: var(--s-2);
+  }
+  @media (min-width: 960px) {
+    .rec-intro {
+      padding-block: var(--s-8) var(--s-8);
+    }
+    /* The masthead H1 fills its half: set large enough to hold the column,
+       and sat on the same baseline as the actions row at the foot of the aside. */
+    .rec-intro__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: end;
+    }
+    .rec-intro h1 {
+      grid-column: 1 / span 6;
+      font-size: clamp(2.75rem, 1.5rem + 2.6vw, 4.25rem);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .rec-intro__aside {
+      grid-column: 7 / span 6;
+    }
+  }
+</style>

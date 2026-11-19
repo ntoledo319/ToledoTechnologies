@@ -1,0 +1,90 @@
+---
+/**
+ * PriceRail — "From $7,500 · per estate · 50% to start, 50% after written
+ * acceptance". Reads the offer from prices.ts; never takes a typed figure.
+ */
+import { from, type ProjectOffer } from '../../data/prices';
+
+export interface Props {
+  offer: ProjectOffer;
+  /** Show the payment split (default true). */
+  split?: boolean;
+}
+const { offer, split = true } = Astro.props;
+const lead = from(offer.low);
+const label = lead.charAt(0).toUpperCase() + lead.slice(1);
+/* The payment terms read as a sentence; only the figures are set in mono. */
+const [first, ...rest] = offer.split;
+const later = rest.length === 1 ? [] : rest;
+---
+
+<p class="rec-rail">
+  <span class="rec-rail__line">
+    <span class="rec-rail__price">{label}</span>
+    {offer.unit && <span class="rec-rail__unit">{offer.unit}</span>}
+  </span>
+  {
+    split && (
+      <span class="rec-rail__split">
+        <span class="rec-rail__fig">{first}%</span>{' to start, '}
+        {later.length === 0 ? (
+          <>
+            <span class="rec-rail__fig">{rest[0]}%</span>{' after written acceptance'}
+          </>
+        ) : (
+          <>
+            {'then '}
+            {later.map((n, i) => (
+              <><span class="rec-rail__fig">{n}%</span>{i < later.length - 2 ? ', ' : i === later.length - 2 ? ' and ' : ''}</>
+            ))}
+            {' at accepted milestones'}
+          </>
+        )}
+      </span>
+    )
+  }
+</p>
+
+<style>
+  .rec-rail {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+  }
+  .rec-rail__price {
+    color: var(--fg);
+  }
+  .rec-rail__line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
+  }
+  .rec-rail__unit::before {
+    content: '·';
+    margin-right: var(--s-3);
+  }
+  .rec-rail__split {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--fg-soft);
+  }
+  .rec-rail__fig {
+    margin-right: 0.12em;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+</style>

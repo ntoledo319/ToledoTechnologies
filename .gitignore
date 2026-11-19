@@ -30,3 +30,4 @@ pnpm-debug.log*
 # Local Python release verifiers
 __pycache__/
 *.pyc
+dist-preview/

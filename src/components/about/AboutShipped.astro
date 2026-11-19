@@ -1,0 +1,193 @@
+---
+/**
+ * AboutShipped — the products I built and still run, as a ruled ledger: name
+ * and form, what it does, what building it proves, and its live link with the
+ * live mark (the section header carries the day every link answered). Each product keeps its own accent as a short 4px rule
+ * over its name (the same device as the /work/ cards). No counts, no logos.
+ */
+import Arrow from '../record/Arrow.astro';
+import DateStamp from '../record/DateStamp.astro';
+import { withFrom, type Product } from '../../data/products';
+
+export interface Props {
+  products: Product[];
+  from: string;
+}
+const { products, from } = Astro.props;
+const isOut = (href: string) => /^https?:/.test(href);
+---
+
+<ol class="shipped" aria-label="Products I built and run">
+  {
+    products.map((p) => (
+      <li
+        class="shipped__row"
+        style={p.accent ? `--p-accent: ${p.accent}` : undefined}
+      >
+        <div class="shipped__name">
+          <h3>{p.name}</h3>
+          <p class="shipped__form">{p.form}</p>
+        </div>
+        <div class="shipped__what">
+          <p>{p.outcome}</p>
+          {p.note && <p class="shipped__note">{p.note}</p>}
+        </div>
+        <div class="shipped__side">
+          <dl class="shipped__facts">
+            <div>
+              <dt>Proves</dt>
+              <dd>{p.proves}</dd>
+            </div>
+          </dl>
+          <div class="shipped__live">
+            <DateStamp date={p.checked} tone="live" mark />
+            <a
+              href={withFrom(p.href, from)}
+              rel={isOut(p.href) ? 'noopener' : undefined}
+            >
+              {p.host}
+              <Arrow dir={isOut(p.href) ? 'out' : 'right'} />
+            </a>
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .shipped {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .shipped__row {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-5) 0 var(--s-6);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .shipped__name {
+    position: relative;
+    display: grid;
+    gap: var(--s-1);
+    padding-top: var(--s-4);
+  }
+  .shipped__name::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 28px;
+    height: 4px;
+    background: var(--p-accent, var(--rule));
+  }
+  .shipped__name h3 {
+    font-size: var(--fs-h3);
+  }
+  .shipped__form {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .shipped__what {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 52ch;
+  }
+  .shipped__note {
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+  .shipped__side {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .shipped__facts {
+    margin: 0;
+  }
+  .shipped__facts div {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .shipped__facts dt {
+    padding-top: 3px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .shipped__facts dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .shipped__live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    padding-top: var(--s-1);
+  }
+  .shipped__live a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .shipped__live a :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .shipped__live a:hover :global(.rec-arrow--out) {
+    transform: translate(1px, -1px);
+  }
+  .shipped__live a:hover :global(.rec-arrow--right) {
+    transform: translateX(2px);
+  }
+
+  @media (min-width: 960px) {
+    .shipped__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+      padding: var(--s-5) 0;
+    }
+    .shipped__name {
+      grid-column: 1 / span 3;
+    }
+    .shipped__what {
+      grid-column: 4 / span 5;
+      padding-top: var(--s-4);
+    }
+    .shipped__side {
+      grid-column: 9 / span 4;
+      padding-top: var(--s-4);
+      gap: var(--s-4);
+    }
+    .shipped__facts div {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .shipped__live {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-2);
+      padding-top: 0;
+    }
+  }
+</style>

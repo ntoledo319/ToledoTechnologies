@@ -1,0 +1,8 @@
+$ lambda-lifeline audit --path services/label-render
+
+▸ Audit native dependencies · services/label-render/package.json
+  ⚠ sharp                        UPGRADE    declared 0.32.6  →  need ≥ 0.33.0
+     libvips native binding; verify the current release on Node.js 24.
+
+⚠ 1 native dep(s) need action before Node.js 24.
+ℹ Next: bump versions in package.json, run `npm install && npm rebuild`, then `npm test`.

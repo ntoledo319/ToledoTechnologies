@@ -1,5 +1,8 @@
 ---
-import InsertLayout from '../../layouts/InsertLayout.astro';
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import SectionHeader from '../../components/record/SectionHeader.astro';
+import Arrow from '../../components/record/Arrow.astro';
 import { breadcrumbSchema } from '../../utils/jsonld';
 
 const jsonLd = breadcrumbSchema([
@@ -31,83 +34,124 @@ const tools = [
 ];
 ---
 
-<InsertLayout
+<RecordLayout
   title="Tools"
   description="Small working tools from Toledo Technologies. Each one states plainly whether it sends anything anywhere."
   jsonLd={jsonLd}
-  heading="Tools"
-  subheading="Small things that do one job. Each says what it sends, and where."
+  pageClass="tools"
 >
-  <p>
-    These are free and need no account. They exist because the quickest way to
-    show how a practice works is to hand someone something that works.
-  </p>
-  <p>
-    Every tool below states what it sends and where, because with anything that
-    touches your data that is the first question worth asking and it is usually
-    the hardest to get answered. "Sends nothing" describes what happens when you
-    use the tool, and where a third party is involved it is named. Loading any
-    page on this site fetches two webfonts from Google's CDN, which is a request
-    for a font file and carries nothing of yours.
-  </p>
+  <PageIntro
+    title="Tools."
+    lede="Small things that do one job. Free, no account. Each one says what it sends, and where."
+  />
 
-  <dl class="tool-list">
-    {
-      tools.map((tool) => (
-        <div class="tool-item">
-          <dt>
-            <a href={tool.href}>{tool.name}</a>
-          </dt>
-          <dd>
-            <p>{tool.line}</p>
-            <p class="tool-network">{tool.network}</p>
-          </dd>
-        </div>
-      ))
-    }
-  </dl>
+  <section class="rec-section" aria-labelledby="tools-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="tools-title"
+        title="What each tool sends."
+        lede="“Sends nothing” describes what happens when you use the tool. Where a third party is involved, it is named. The fonts come from this site, so loading a page here sends nothing to a font service."
+      />
+      <ul class="tools__register">
+        {
+          tools.map((tool) => (
+            <li class="tools__row">
+              <h3>
+                <a href={tool.href}>
+                  {tool.name}
+                  <Arrow />
+                </a>
+              </h3>
+              <p class="tools__line">{tool.line}</p>
+              <p class="tools__net">
+                <span class="tools__net-k">Sends</span>
+                <span>{tool.network}</span>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
 
-  <h2>Where the paid work is</h2>
-  <p>
-    The <a href="/proofs/">working samples</a> are larger: full source, test records,
-    and a written statement of what is not covered. The
-    <a href="/engagements/">fixed-scope engagements</a> carry published prices and
-    acceptance tests agreed before any work starts.
-  </p>
-</InsertLayout>
+  <section class="rec-section" aria-labelledby="paid-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="paid-title"
+        title="Where the paid work is."
+        lede="The working samples are larger: full source, test records and a written statement of what is not covered. Projects carry published prices and acceptance checks agreed before any work starts."
+      >
+        <a slot="action" class="rec-link" href="/proofs/"
+          >Working samples<Arrow /></a
+        >
+        <a slot="action" class="rec-link" href="/pricing/"
+          >Prices and terms<Arrow /></a
+        >
+      </SectionHeader>
+    </div>
+  </section>
+</RecordLayout>
 
 <style>
-  .tool-list {
-    margin: 2.5rem 0;
+  .tools__register {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
   }
-  .tool-item {
-    padding: 1.75rem 0;
-    border-top: 1px solid rgb(0 0 0 / 12%);
+  .tools__row {
+    display: grid;
+    gap: var(--s-2) var(--s-6);
+    padding: var(--s-5) 0;
+    border-bottom: var(--hair) solid var(--rule);
   }
-  .tool-item:last-child {
-    border-bottom: 1px solid rgb(0 0 0 / 12%);
+  .tools__row h3 a {
+    text-decoration: none;
   }
-  .tool-item dt {
-    margin-bottom: 0.5rem;
-    font: 600 0.78rem/1.6 var(--gf-font-mono, 'JetBrains Mono', monospace);
-    letter-spacing: 0.09em;
+  .tools__row h3 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .tools__row h3 :global(.rec-arrow) {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-left: 8px;
+    color: var(--accent);
+  }
+  .tools__line {
+    max-width: 52ch;
+  }
+  .tools__net {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: var(--s-3);
+    font-size: 0.9375rem;
+    color: var(--fg-soft);
+    max-width: 60ch;
+  }
+  .tools__net-k {
+    padding-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: var(--track-mono);
     text-transform: uppercase;
   }
-  .tool-item dt a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  .tool-item dd {
-    margin: 0;
-  }
-  .tool-item dd p {
-    margin: 0 0 0.5rem;
-    font-size: 1rem;
-    line-height: 1.7;
-  }
-  .tool-network {
-    font: 0.8rem/1.7 var(--gf-font-mono, 'JetBrains Mono', monospace);
-    color: var(--gf-ink-500);
+  @media (min-width: 960px) {
+    .tools__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .tools__row h3 {
+      grid-column: 1 / span 4;
+    }
+    .tools__line {
+      grid-column: 5 / span 4;
+    }
+    .tools__net {
+      grid-column: 9 / span 4;
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
   }
 </style>

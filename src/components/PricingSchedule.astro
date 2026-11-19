@@ -1,0 +1,258 @@
+---
+/**
+ * PricingSchedule — when each payment falls due, per project. The strip is
+ * the payment split from prices.ts drawn to proportion: a solid segment is
+ * paid to start, an outlined segment with a check waits on a written check
+ * the buyer runs. The ordered list under it carries the same facts in text
+ * (and is the only version a screen reader hears).
+ *
+ *   <PricingSchedule items={[{ offer: project('cra-readiness-build'),
+ *     steps: ['To start…', 'When your checks pass…'] }]} />
+ *
+ * `steps` must have one line per split entry; the build fails otherwise, so a
+ * change to the split in the price file can never ship with stale wording.
+ */
+import { type ProjectOffer } from '../data/prices';
+
+export interface ScheduleItem {
+  offer: ProjectOffer;
+  /** One sentence per payment, first payment first. */
+  steps: string[];
+}
+export interface Props {
+  items: ScheduleItem[];
+  from?: string;
+}
+const { items, from } = Astro.props;
+
+for (const it of items) {
+  if (it.steps.length !== it.offer.split.length)
+    throw new Error(
+      `PricingSchedule: ${it.offer.id} has ${it.offer.split.length} payments in prices.ts but ${it.steps.length} step lines`
+    );
+}
+const cols = (split: number[]) =>
+  split.map((s) => `minmax(0, ${s}fr)`).join(' ');
+const tag = (href: string) =>
+  from ? `${href}?from=${encodeURIComponent(from)}` : href;
+---
+
+<div class="ps">
+  <p class="ps__key" aria-hidden="true">
+    <span class="ps__key-item"
+      ><span class="ps__swatch ps__swatch--start"></span>Paid to start</span
+    >
+    <span class="ps__key-item"
+      ><span class="ps__swatch ps__swatch--check"></span>Paid only after a
+      written check passes</span
+    >
+  </p>
+
+  {
+    items.map((it) => (
+      <section class="ps__row" aria-labelledby={`ps-${it.offer.id}`}>
+        <div class="ps__name">
+          <h3 id={`ps-${it.offer.id}`}>
+            <a href={tag(it.offer.href)}>{it.offer.name}</a>
+          </h3>
+          <p class="ps__count">
+            {it.offer.split.length} payments · {it.offer.split.length - 1} after
+            a check
+          </p>
+        </div>
+        <div class="ps__plan" style={`--cols: ${cols(it.offer.split)}`}>
+          <div class="ps__strip" aria-hidden="true">
+            {it.offer.split.map((s, i) => (
+              <span
+                class:list={[
+                  'ps__seg',
+                  i === 0 ? 'ps__seg--start' : 'ps__seg--check'
+                ]}
+              >
+                <span class="ps__pct">{s}%</span>
+                {i > 0 && <span class="ps__tick" />}
+              </span>
+            ))}
+          </div>
+          <ol class="ps__steps">
+            {it.offer.split.map((s, i) => (
+              <li>
+                <span class="ps__step-pct">{s}%</span>
+                <span class="ps__step-text">{it.steps[i]}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .ps {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .ps__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    /* the second key item runs past 30 characters: sentence case */
+    letter-spacing: 0.02em;
+    color: var(--fg-soft);
+  }
+  .ps__key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .ps__swatch {
+    width: 22px;
+    height: 12px;
+    border-radius: 1px;
+  }
+  .ps__swatch--start {
+    background: var(--fg);
+  }
+  .ps__swatch--check {
+    border: 1.5px solid var(--live);
+  }
+
+  .ps__row {
+    display: grid;
+    gap: var(--s-4);
+    padding-block: var(--s-6);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .ps__name h3 {
+    font-size: 1.25rem;
+  }
+  .ps__name h3 a {
+    text-decoration: none;
+  }
+  .ps__name h3 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .ps__count {
+    margin-top: var(--s-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+
+  /* The strip: the split to proportion, 2px paper gap between payments */
+  .ps__strip {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: 2px;
+  }
+  .ps__seg {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--s-3);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ps__seg--start {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .ps__seg--check {
+    border: 1.5px solid var(--live);
+    color: var(--fg);
+  }
+  /* The same drawn check as the Acceptance Strip, small */
+  .ps__tick {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 6px;
+    height: 11px;
+    margin-top: -7px;
+    border-right: 1.5px solid var(--live);
+    border-bottom: 1.5px solid var(--live);
+    transform: rotate(45deg);
+  }
+
+  /* Steps: a vertical list on phones */
+  .ps__steps {
+    margin: var(--s-4) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--s-3);
+  }
+  .ps__steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--s-3);
+    align-items: baseline;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+  }
+  .ps__step-pct {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+
+  @media (max-width: 479px) {
+    /* A 15% segment is too narrow for a figure and a check on a phone */
+    .ps__seg {
+      padding-inline: var(--s-2);
+    }
+    .ps__tick {
+      display: none;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .ps__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .ps__name {
+      grid-column: 1 / span 3;
+      padding-top: var(--s-2);
+    }
+    .ps__plan {
+      grid-column: 4 / span 9;
+    }
+    /* Each step sits under its own payment */
+    .ps__steps {
+      grid-template-columns: var(--cols);
+      gap: 2px;
+    }
+    .ps__steps li {
+      display: block;
+      padding: var(--s-1) var(--s-4) 0 var(--s-3);
+      border-left: var(--hair) solid var(--rule);
+    }
+    .ps__step-pct {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+</style>

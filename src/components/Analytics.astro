@@ -1,39 +1,28 @@
 ---
 /*
  * Cloudflare Web Analytics beacon — single source of truth for every layout.
+ * The token, the beacon URL and the delay live in src/config/analytics.ts.
  *
- * The site tag is a PUBLIC value: it ships in the page source and is visible
- * to every visitor, so it is safe to commit. It is NOT a secret.
- *
- * To switch analytics on, set the token in ONE place — either:
- *   - paste it into CF_BEACON_TOKEN below, or
- *   - set PUBLIC_CF_BEACON_TOKEN in the build environment (.env / CI).
- *
- * This token is the "site_token" of the Cloudflare Web Analytics site created
- * for host toledotechnologies.com (the domain resolves straight to the VPS via
- * Porkbun, so it is not proxied through Cloudflare and needs this manual JS
- * beacon — there is no auto-inject). Manage it at:
- *   dash.cloudflare.com -> Analytics & Logs -> Web Analytics.
+ * The beacon is not in the page HTML. A small bundled script
+ * (AnalyticsBeacon.astro; same origin, so the CSP needs no hash) adds it
+ * CF_BEACON_DELAY_MS after the load event, with
+ * the same src and data-cf-beacon as the old static tag. Bundled module
+ * scripts run once per full page load, so ClientRouter page swaps never add a
+ * second copy; the beacon counts those swaps itself (its default SPA mode).
  *
  * When no token is set, this renders NOTHING. The site never ships a dead
  * third-party request carrying a placeholder token.
+ *
+ * Preview builds (TOLEDO_PREVIEW=1) also render nothing, so a hosted noindex
+ * preview (PageSpeed runs, reviews) never counts in the production analytics.
+ * (Astro still writes the loader's file under /_astro/ in a preview build;
+ * no preview page loads it.)
  */
+import { CF_BEACON_TOKEN } from '../config/analytics';
+import AnalyticsBeacon from './AnalyticsBeacon.astro';
 
-// Public Cloudflare Web Analytics site_token for toledotechnologies.com.
-const CF_BEACON_TOKEN = '995219a111fe4d7e909f31238115e36e';
-
-const token = (
-  import.meta.env.PUBLIC_CF_BEACON_TOKEN ?? CF_BEACON_TOKEN
-).trim();
+const preview = process.env.TOLEDO_PREVIEW === '1';
+const token = preview ? '' : CF_BEACON_TOKEN;
 ---
 
-{
-  token && (
-    <script
-      is:inline
-      type="module"
-      src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon={JSON.stringify({ token })}
-    />
-  )
-}
+{token && <AnalyticsBeacon />}

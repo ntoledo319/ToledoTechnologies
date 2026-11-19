@@ -75,5 +75,5 @@ Buying code can save you months of development time—if you do your homework. A
 
 ---
 
-**Related:** [Describe the code you're evaluating](/contact?service=custom-software&subject=Existing%20code%20evaluation)
+**Related:** [Describe the code you're evaluating](/brief/?service=custom-software&subject=Existing%20code%20evaluation)
 and we'll tell you what a pre-purchase technical audit would check before you pay.

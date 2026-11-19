@@ -1,0 +1,1212 @@
+---
+/**
+ * /end-of-life-migration/sample/ — the labelled End-of-Life sample pack
+ * (roadmap: "Publish the labelled End-of-Life sample pack ... in the week-2
+ * hub release"). DEMO: Quarrytide Logistics is fictional and every file it
+ * ran on was written for this page. The kit output is real and unedited:
+ * lambda-lifeline 1.0.0 and al2023-gate 1.0.0, run offline on 8 Nov 2026
+ * (see ../_sample/runs.json). The runbook and rollback stay "written, not
+ * executed" until a recorded demo exists (roadmap P3 recorded cutover demo).
+ * The acceptance pack is derived from /kit/'s acceptance method.
+ */
+import RecordLayout from '../../../layouts/RecordLayout.astro';
+import PageIntro from '../../../components/record/PageIntro.astro';
+import SectionHeader from '../../../components/record/SectionHeader.astro';
+import EvidenceSheet from '../../../components/record/EvidenceSheet.astro';
+import DateStamp from '../../../components/record/DateStamp.astro';
+import Arrow from '../../../components/record/Arrow.astro';
+import EolTerminal from '../../../components/eol/EolTerminal.astro';
+import EolDemoBadge from '../../../components/eol/EolDemoBadge.astro';
+import EolBrief from '../../../components/eol/EolBrief.astro';
+import { project } from '../../../data/prices';
+import { CLOCKS, BOARD_VERIFIED, AWS_RUNTIMES } from '../../../data/deadlines';
+import { briefHref } from '../../../data/site';
+import { formatDay } from '../../../utils/dates';
+import {
+  ACCOUNT,
+  COMPANY,
+  DEMO_LABEL,
+  ENVIRONMENTS,
+  ESTATE,
+  PATH_LABEL,
+  PROD_QUOTED,
+  REGION,
+  RUN_DAY,
+  RUNNER,
+  SUMMARY,
+  WORK,
+  run
+} from '../_sample/sample';
+
+const FROM = 'eol-sample';
+const SITE = 'https://toledotechnologies.com';
+const offer = project('end-of-life-migration-sprint');
+const offerHref = `${offer.href}?from=${FROM}`;
+const brief = briefHref(FROM, { service: 'migration' });
+const NEXT = CLOCKS.find((c) => c.id === 'lambda-block-create')!.next ?? '';
+const BLOCK_UPDATE = NEXT.charAt(0).toLowerCase() + NEXT.slice(1);
+const fileHref = (p: string) => `/end-of-life-migration/sample/files/${p}`;
+
+const sheets = [
+  { id: 'estate', n: '1', title: 'The estate' },
+  { id: 'inventory', n: '2', title: 'Inventory, to file and line' },
+  { id: 'runbook', n: '3', title: 'Cutover runbook' },
+  { id: 'rollback', n: '4', title: 'Rollback' },
+  { id: 'gate', n: '5', title: 'CI gate' },
+  { id: 'acceptance', n: '6', title: 'Acceptance pack' }
+];
+
+const order = [
+  {
+    env: 'dev',
+    who: 'Me, after the inventory, with dev deploy rights',
+    when: 'Milestone 1, days 1–3'
+  },
+  {
+    env: 'staging',
+    who: 'Me, with staging deploy rights. Rollback rehearsed here',
+    when: 'Days 4–10'
+  },
+  {
+    env: 'prod',
+    who: 'Quarrytide’s engineer, under their own MFA identity, from this runbook. I watch',
+    when: 'Days 13–15, in their window'
+  }
+];
+
+const rollbacks = [
+  {
+    kind: 'Lambda function',
+    how: 'Point the live alias back at the last stable version. The deploy plan does this on its own if an alarm trips at any traffic step.',
+    cmd: 'lambda-lifeline rollback --function <name> --alias live --apply',
+    src: 'Exhibit 3.1, step 8'
+  },
+  {
+    kind: 'Dispatch host group',
+    how: 'Set the Auto Scaling group back to the previous launch template version, then start an instance refresh.',
+    cmd: 'aws autoscaling update-auto-scaling-group … Version=<previous-version>',
+    src: 'Exhibit 3.2, Rollback'
+  },
+  {
+    kind: 'ECS container instances',
+    how: 'The same launch template swap on the workers’ Auto Scaling group, draining tasks before each instance is replaced.',
+    cmd: 'aws autoscaling start-instance-refresh …',
+    src: 'Exhibit 3.2, Rollback'
+  }
+];
+
+const checks = [
+  { id: 'A1', text: `A re-run of exhibits 2.1 and 2.5 against the account shows 0 of the ${PROD_QUOTED.length} quoted production resources on a deprecated runtime.` },
+  { id: 'A2', text: 'Quarrytide’s existing tests and the agreed smoke checks pass on staging, then on production.' },
+  { id: 'A3', text: 'One rollback from sheet 4 was executed on staging, and service came back the way the runbook says.' },
+  { id: 'A4', text: 'The CI gate on sheet 5 fails a test commit that adds a deprecated runtime.' },
+  { id: 'A5', text: 'Quarrytide signs this pack.' }
+];
+
+const buckets = [
+  { name: 'Migrated', rule: 'On a supported runtime at the re-run' },
+  { name: 'Excluded', rule: 'Left out by a written rule, with its reason, agreed before work started' },
+  { name: 'Still deprecated', rule: 'Quoted, found, still on the old runtime. Must be 0' },
+  { name: 'Missing', rule: 'Quoted, not found at the re-run. Must be 0, or explained' },
+  { name: 'New', rule: 'Found at the re-run, not in the quote. Each one explained in writing' }
+];
+
+const notChecked = [
+  'Performance beyond parity',
+  'Database engines',
+  'Anything outside the AWS account named on the quote',
+  'Security certification of any kind',
+  'Whether the free browser scan is clean. It is not the test'
+];
+
+const description = `${DEMO_LABEL}: real lambda-lifeline and al2023-gate output on a fictional AWS estate, the cutover and rollback runbook (written, not executed) and the acceptance pack.`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+    { '@type': 'ListItem', position: 2, name: offer.name, item: `${SITE}${offer.href}` },
+    { '@type': 'ListItem', position: 3, name: 'Sample acceptance pack', item: `${SITE}${offer.href}sample/` }
+  ]
+};
+---
+
+<RecordLayout
+  title="Sample acceptance pack (demo): End-of-Life Migration Sprint"
+  description={description}
+  jsonLd={jsonLd}
+  pageClass="eol-sample-page"
+>
+  <EolDemoBadge variant="band">
+    <span>
+      {COMPANY} does not exist. The kit output on this page is real; the files it ran on were written
+      for it.
+    </span>
+  </EolDemoBadge>
+
+  <PageIntro
+    title="Sample acceptance pack"
+    lede={`What an ${offer.name} hands over, shown on ${COMPANY}, a fictional company: the inventory as the kits printed it, the cutover and rollback runbook, the CI gate and the pack you would sign.`}
+    stamp={{ date: RUN_DAY, label: 'Kits run' }}
+    note="Runbook: written, not executed"
+  >
+    <a class="rec-btn rec-btn--quiet" href={offerHref}>Read the sprint scope<Arrow /></a>
+    <a class="rec-link" href={brief}>Describe your estate<Arrow /></a>
+  </PageIntro>
+
+  <div class="rec-shell smp">
+    <nav class="smp-toc" aria-label="Sheets in this pack">
+      <p class="smp-toc__label">In this pack</p>
+      <ol>
+        {
+          sheets.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>
+                <span class="smp-toc__n">{s.n}</span>
+                {s.title}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="smp-toc__demo">{DEMO_LABEL}</p>
+    </nav>
+
+    <div class="smp-body">
+      <!-- 1. Estate ---------------------------------------------------------->
+      <section class="smp-sheet" aria-labelledby="estate">
+        <SectionHeader
+          id="estate"
+          title="1 · The estate"
+          layout="stack"
+          lede={`One AWS account, three environments, five functions per environment, one Amazon Linux 2 host group and ECS workers. Account ${ACCOUNT} is the example ID AWS uses in its own documentation.`}
+        />
+        <div class="smp-estate">
+          <EvidenceSheet
+            label="Estate record"
+            ref="Demo"
+            rows={[
+              { k: 'Company', v: COMPANY, lead: true },
+              { k: 'Status', v: 'Fictional company, synthetic data', tone: 'soft' },
+              { k: 'Account', v: ACCOUNT },
+              { k: 'Region', v: REGION },
+              { k: 'Stages', v: ENVIRONMENTS.join(' · ') },
+              { k: 'Lambda', v: `${SUMMARY.perEnvironment} functions per stage, one SAM template` },
+              { k: 'Hosts', v: 'Dispatch API on an Auto Scaling group; ECS workers' },
+              { k: 'IaC', v: 'SAM and Terraform' }
+            ]}
+          />
+          <div class="smp-files">
+            <table class="smp-table">
+              <caption>
+                <span class="smp-cap"><span>The files the kits ran on</span><span>SHA-256</span></span>
+              </caption>
+              <thead class="rec-visually-hidden">
+                <tr><th scope="col">File</th><th scope="col">What it is</th><th scope="col">SHA-256</th></tr>
+              </thead>
+              <tbody>
+                {
+                  ESTATE.map((f) => (
+                    <tr>
+                      <th scope="row" class="smp-files__path">
+                        <a href={fileHref(f.path)}>{f.path}</a>
+                      </th>
+                      <td class="smp-files__role">{f.role}</td>
+                      <td class="smp-files__sha"><code>{f.sha256}</code></td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+            <p class="smp-note">
+              Download any file and hash it; the bytes match. In a real sprint the two
+              <code>aws/</code> inventories come from a read-only role in your account. Here they are
+              written by hand in the same shape, so the kits ran offline with no AWS credentials
+              (Node {RUNNER.node.replace(/^v/, '')}, Python {RUNNER.python}).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Inventory ------------------------------------------------------->
+      <section class="smp-sheet" aria-labelledby="inventory">
+        <SectionHeader
+          id="inventory"
+          title="2 · Inventory, to file and line"
+          layout="stack"
+          lede="Milestone 1. Every exhibit is the kit’s own output, unedited, with the time it ran and its exit code. The work list under them is what a quote would price."
+        />
+        <div class="smp-exhibits">
+          <EolTerminal
+            id="ex-2-1"
+            run={run('01-lambda-scan')}
+            ref="2.1"
+            title="Lambda functions"
+            note={`Severity and Days count to the kit’s own block-update date, 3 Mar 2027. That date is out of date: AWS’s runtimes table, verified ${formatDay(BOARD_VERIFIED)}, says ${BLOCK_UPDATE}. Fixed in the next kit release.`}
+          />
+          <p class="smp-aws">
+            <a href={AWS_RUNTIMES} rel="noopener">Lambda dates: see AWS’s runtimes table<Arrow dir="out" class="smp-arrow" /></a>
+          </p>
+          <EolTerminal
+            run={run('02-lambda-iac')}
+            ref="2.2"
+            title="IaC preview, Node.js references"
+            note="Preview only: nothing was written. This kit patches Node.js runtimes; the Python and provided.al2 lines are on the work list below."
+          />
+          <div class="smp-pair">
+            <EolTerminal run={run('03-lambda-audit')} ref="2.3" title="Native modules, label-render" />
+            <EolTerminal run={run('04-lambda-audit2')} ref="2.4" title="Native modules, quote-api" />
+          </div>
+          <EolTerminal
+            run={run('06-al2-scan')}
+            ref="2.5"
+            title="Amazon Linux 2 resources"
+            note="The day count runs from AWS’s published end of support, 30 Jun 2026. One dev host was already moved by hand, so it reads ok."
+          />
+          <EolTerminal
+            run={run('07-al2-cloudinit')}
+            ref="2.6"
+            title="Host user data"
+            note={`Line numbers refer to hosts/user-data.sh, linked on sheet 1.`}
+          />
+          <EolTerminal run={run('08-al2-remap')} ref="2.7" title="Host packages" />
+        </div>
+
+        <h3 class="smp-h3" id="work-list">The work list</h3>
+        <p class="smp-intro">
+          Read from the exhibits and the files. Each row is one change, where it lives, and how it gets
+          made. Line numbers are looked up in the files when this page is built.
+        </p>
+        <div class="smp-work" role="table" aria-labelledby="work-list">
+          <div class="smp-work__head" role="row">
+            <span role="columnheader">File and line</span>
+            <span role="columnheader">Change</span>
+            <span role="columnheader">From → to</span>
+            <span role="columnheader">How</span>
+          </div>
+          {
+            WORK.map((w) => (
+              <div class="smp-work__row" role="row">
+                <span class="smp-work__loc" role="cell">
+                  <a href={fileHref(w.file)}>{w.file}</a><span class="smp-work__line">:{w.line}</span>
+                </span>
+                <span class="smp-work__what" role="cell">
+                  {w.what}
+                  <span class="smp-work__found">{w.foundBy}</span>
+                </span>
+                <span class="smp-work__delta" role="cell">
+                  <code>{w.now}</code>
+                  <span aria-label="to"> → </span>
+                  <code>{w.target}</code>
+                </span>
+                <span class:list={['smp-work__how', `smp-work__how--${w.path}`]} role="cell">
+                  {PATH_LABEL[w.path]}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 3. Runbook --------------------------------------------------------->
+      <section class="smp-sheet" aria-labelledby="runbook">
+        <SectionHeader
+          id="runbook"
+          title="3 · Cutover runbook"
+          layout="stack"
+          lede="One environment at a time, in this order. Production is run by the client’s engineer, never by me: I hold no production credentials."
+        />
+        <p class="smp-status">
+          <span class="smp-status__stamp">Written, not executed</span>
+          <span>
+            No cutover has been run on this estate. This line changes only when a recorded demo cutover
+            and rollback exist.
+          </span>
+        </p>
+        <table class="smp-table smp-order">
+          <caption><span class="smp-cap"><span>Order of cutover</span><span>Who runs it</span></span></caption>
+          <thead class="rec-visually-hidden">
+            <tr><th scope="col">Environment</th><th scope="col">Who runs it</th><th scope="col">When</th></tr>
+          </thead>
+          <tbody>
+            {
+              order.map((o) => (
+                <tr>
+                  <th scope="row" class="smp-order__env">{o.env}</th>
+                  <td>{o.who}</td>
+                  <td class="smp-order__when">{o.when}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <div class="smp-exhibits">
+          <EolTerminal
+            run={run('05-lambda-plan')}
+            ref="3.1"
+            title="Lambda: weighted traffic shift"
+            note="Staging first. Production uses the same plan with Quarrytide’s CloudWatch alarm as the guard."
+          />
+          <EolTerminal
+            run={run('09-al2-runbook')}
+            ref="3.2"
+            title="Dispatch hosts: launch template swap"
+            note="Generated by the kit for the staging group; ami-xxxxxxxx is filled in once the AL2023 image is built and tested."
+          />
+        </div>
+      </section>
+
+      <!-- 4. Rollback -------------------------------------------------------->
+      <section class="smp-sheet" aria-labelledby="rollback">
+        <SectionHeader
+          id="rollback"
+          title="4 · Rollback"
+          layout="stack"
+          lede="Every change on sheet 3 has a way back, written before the change is made. In a sprint one of these is executed on staging, and that run is acceptance check A3."
+        />
+        <p class="smp-status">
+          <span class="smp-status__stamp">Not rehearsed · demo</span>
+          <span>Written, not executed, like the runbook.</span>
+        </p>
+        <div class="smp-roll">
+          {
+            rollbacks.map((r) => (
+              <article class="smp-roll__row">
+                <h3 class="smp-roll__kind">{r.kind}</h3>
+                <p class="smp-roll__how">{r.how}</p>
+                <p class="smp-roll__cmd"><code>{r.cmd}</code></p>
+                <p class="smp-roll__src">{r.src}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 5. Gate ------------------------------------------------------------>
+      <section class="smp-sheet" aria-labelledby="gate">
+        <SectionHeader
+          id="gate"
+          title="5 · CI gate"
+          layout="stack"
+          lede={`The same scan with --strict exits ${SUMMARY.gateExit} while any Amazon Linux 2 resource remains, so a pipeline stops on it. In a sprint the gate runs on every commit, and check A4 proves it trips.`}
+        />
+        <EolTerminal run={run('10-al2-gate')} ref="5.1" title="Gate run, before migration" />
+      </section>
+
+      <!-- 6. Acceptance ------------------------------------------------------>
+      <section class="smp-sheet" aria-labelledby="acceptance">
+        <SectionHeader
+          id="acceptance"
+          title="6 · Acceptance pack"
+          layout="stack"
+          lede="One per environment; production is shown. The method comes from the Migration Acceptance Kit: agree the pass condition before work starts, account for every quoted item, and write down what the pack does not check."
+        />
+
+        <div class="smp-pack">
+          <header class="smp-pack__head">
+            <span>Acceptance pack · {COMPANY} · prod</span>
+            <span>Prepared by Toledo Technologies</span>
+          </header>
+
+          <div class="smp-pack__block">
+            <h3 class="smp-pack__h">Pass condition</h3>
+            <p class="smp-pack__cond">
+              Production is accepted when every quoted resource is migrated or excluded by a written
+              rule, none is still deprecated or missing, every new one is explained, and checks A1 to A5
+              pass.
+            </p>
+            <p class="smp-pack__meta">Agreed in the quote, before work starts</p>
+          </div>
+
+          <div class="smp-pack__block">
+            <h3 class="smp-pack__h">Every quoted resource</h3>
+            <table class="smp-table smp-quoted">
+              <thead>
+                <tr>
+                  <th scope="col">Resource</th>
+                  <th scope="col">Kind</th>
+                  <th scope="col">From → to</th>
+                  <th scope="col">At the re-run</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  PROD_QUOTED.map((q) => (
+                    <tr>
+                      <th scope="row"><code>{q.id}</code></th>
+                      <td>{q.kind}</td>
+                      <td class="smp-quoted__delta">{q.now} → {q.target}</td>
+                      <td class="smp-quoted__run">Not run · demo</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+            <dl class="smp-buckets">
+              {
+                buckets.map((b) => (
+                  <div>
+                    <dt>{b.name}</dt>
+                    <dd>{b.rule}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+
+          <div class="smp-pack__block">
+            <h3 class="smp-pack__h">Checks</h3>
+            <ol class="smp-checks">
+              {
+                checks.map((c) => (
+                  <li>
+                    <span class="smp-checks__box" aria-hidden="true" />
+                    <span class="smp-checks__id">{c.id}</span>
+                    <span class="smp-checks__text">{c.text}</span>
+                    <span class="smp-checks__res">Not run · demo</span>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+
+          <div class="smp-pack__block">
+            <h3 class="smp-pack__h">Not checked by this pack</h3>
+            <ul class="smp-not">{notChecked.map((n) => <li>{n}</li>)}</ul>
+          </div>
+
+          <div class="smp-sign">
+            <div class="smp-sign__line">
+              <span class="smp-sign__blank" aria-hidden="true" />
+              <span>Accepted for {COMPANY}: name, role, date</span>
+            </div>
+            <div class="smp-sign__line">
+              <span class="smp-sign__blank" aria-hidden="true" />
+              <span>Prepared by Toledo Technologies: name, date</span>
+            </div>
+            <p class="smp-sign__state">Unsigned · {DEMO_LABEL}</p>
+          </div>
+        </div>
+        <p class="smp-note smp-note--after">
+          The data-migration version of this method is free to read:
+          <a href="/kit/acceptance-checklist/">the acceptance checklist<Arrow class="smp-arrow" /></a>
+        </p>
+      </section>
+
+      <p class="smp-end">
+        <DateStamp date={RUN_DAY} label="Kits run" />
+        <span>This output stays as printed. A re-run on a later day changes the day counts, not the findings.</span>
+      </p>
+    </div>
+  </div>
+
+  <EolBrief
+    href={brief}
+    title="Get this for your estate."
+    body="Describe the AWS account, the environments and what is still on a dead runtime. A fixed scope and price come back in writing within 1 business day, with these checks written in."
+    secondary={{ href: offerHref, label: `Read the ${offer.name} scope` }}
+  />
+</RecordLayout>
+
+<style>
+  /* Layout: a contents rail beside the sheets on wide screens. ------------- */
+  .smp {
+    display: grid;
+    gap: var(--s-6);
+    padding-block: var(--s-7) var(--s-9);
+  }
+  .smp-toc {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding-bottom: var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .smp-toc__label,
+  .smp-toc__demo {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .smp-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .smp-toc li {
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .smp-toc a {
+    display: flex;
+    gap: var(--s-3);
+    align-items: baseline;
+    min-height: 40px;
+    padding-block: var(--s-2);
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .smp-toc a:hover {
+    color: var(--accent);
+  }
+  .smp-toc__n {
+    min-width: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .smp-toc__demo {
+    display: none;
+  }
+  .smp-body {
+    min-width: 0;
+  }
+  @media (min-width: 1000px) {
+    .smp {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .smp-toc {
+      grid-column: 1 / span 3;
+      position: sticky;
+      top: 96px; /* clears the sticky site header, like SectionHeader's scroll margin */
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .smp-toc__demo {
+      display: block;
+      padding-top: var(--s-2);
+    }
+    .smp-body {
+      grid-column: 4 / span 9;
+    }
+  }
+
+  /* Sheets ----------------------------------------------------------------- */
+  .smp-sheet {
+    padding-block: var(--s-8) 0;
+  }
+  .smp-sheet:first-child {
+    padding-top: var(--s-2);
+  }
+  .smp-sheet + .smp-sheet {
+    margin-top: var(--s-8);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .smp-sheet :global(.rec-sh) {
+    margin-bottom: var(--s-6);
+  }
+  .smp-sheet :global(.rec-sh__title) {
+    max-width: none;
+  }
+  .smp-h3 {
+    margin-top: var(--s-8);
+    margin-bottom: var(--s-3);
+    font-size: var(--fs-h3);
+  }
+  .smp-intro {
+    max-width: 62ch;
+    margin-bottom: var(--s-5);
+    color: var(--fg-soft);
+  }
+  .smp-note {
+    margin-top: var(--s-4);
+    max-width: 68ch;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--fg-soft);
+  }
+  .smp-note code,
+  .smp-files code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .smp-note--after a {
+    color: var(--accent);
+  }
+  .smp-arrow,
+  :global(.smp-arrow) {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-left: 4px;
+  }
+
+  /* Shared table look ------------------------------------------------------- */
+  .smp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .smp-table caption {
+    caption-side: top;
+    text-align: left;
+  }
+  .smp-cap {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-bottom: var(--s-3);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    caption-side: top;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .smp-table tr {
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .smp-table :is(th, td) {
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
+    vertical-align: top;
+    text-align: left;
+    font-weight: 400;
+  }
+  .smp-table :is(th, td):last-child {
+    padding-right: 0;
+  }
+
+  /* 1. Estate --------------------------------------------------------------- */
+  .smp-estate {
+    display: grid;
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .smp-files__path a {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .smp-files__role {
+    color: var(--fg-soft);
+  }
+  .smp-files__sha code {
+    display: block;
+    font-size: 0.6875rem !important;
+    line-height: 1.45;
+    letter-spacing: 0.02em;
+    color: var(--fg-soft);
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  @media (max-width: 719px) {
+    .smp-files tr {
+      display: grid;
+      gap: var(--s-1);
+      padding-block: var(--s-3);
+    }
+    .smp-files :is(th, td) {
+      padding: 0 !important;
+    }
+  }
+  @media (min-width: 720px) {
+    .smp-files__path {
+      width: 34%;
+    }
+    .smp-files__sha {
+      width: 30%;
+    }
+  }
+  @media (min-width: 1200px) {
+    .smp-estate {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--s-6);
+    }
+    .smp-files__role {
+      display: none;
+    }
+    .smp-files__path {
+      width: 52%;
+    }
+    .smp-files__sha {
+      width: auto;
+    }
+  }
+
+  /* 2. Exhibits -------------------------------------------------------------- */
+  .smp-exhibits {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .smp-pair {
+    display: grid;
+    gap: var(--s-6);
+  }
+  @media (min-width: 1200px) {
+    .smp-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .smp-aws {
+    margin-top: calc(-1 * var(--s-4));
+    font-size: 0.875rem;
+  }
+  .smp-aws a {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .smp-work {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .smp-work__head {
+    display: none;
+  }
+  .smp-work__row {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .smp-work__loc {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .smp-work__loc a {
+    color: var(--fg);
+    text-decoration-color: var(--rule);
+  }
+  .smp-work__line {
+    color: var(--accent);
+  }
+  .smp-work__found {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .smp-work__delta code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .smp-work__delta code:first-child {
+    color: var(--fg-soft);
+  }
+  .smp-work__delta span {
+    color: var(--fg-soft);
+  }
+  .smp-work__how {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+  .smp-work__how--transform {
+    color: var(--fg-soft);
+  }
+  @media (min-width: 1100px) {
+    .smp-work__head,
+    .smp-work__row {
+      display: grid;
+      grid-template-columns: minmax(0, 3.2fr) minmax(0, 3fr) minmax(0, 3.2fr) minmax(0, 2.4fr);
+      column-gap: var(--s-5);
+      align-items: baseline;
+    }
+    .smp-work__head {
+      padding-block: var(--s-3);
+      border-bottom: var(--hair) solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+  }
+
+  /* 3. Runbook status --------------------------------------------------------- */
+  .smp-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    margin-bottom: var(--s-6);
+    padding: var(--s-4);
+    border: var(--hair) solid var(--rule);
+    background: var(--bg-deep);
+    font-size: 0.9375rem;
+    color: var(--fg-soft);
+  }
+  .smp-status__stamp {
+    padding: 4px 9px 3px;
+    border: 1.5px solid var(--passed);
+    border-radius: 1px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 600;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--passed);
+    transform: rotate(-1.5deg);
+  }
+  .smp-order {
+    margin-bottom: var(--s-6);
+  }
+  .smp-order__env {
+    width: 6rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono) !important;
+    font-weight: 500 !important;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+  .smp-order__when {
+    width: 12rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  @media (max-width: 719px) {
+    .smp-order tr {
+      display: grid;
+      grid-template-columns: 5rem 1fr;
+      padding-block: var(--s-3);
+      row-gap: var(--s-1);
+    }
+    .smp-order :is(th, td) {
+      padding: 0 !important;
+      width: auto !important;
+    }
+    .smp-order__when {
+      grid-column: 2;
+    }
+  }
+
+  /* 4. Rollback --------------------------------------------------------------- */
+  .smp-roll {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .smp-roll__row {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .smp-roll__kind {
+    font-size: 1.25rem;
+  }
+  .smp-roll__how {
+    max-width: 60ch;
+    color: var(--fg-soft);
+  }
+  .smp-roll__cmd code {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 8px;
+    background: var(--bg-raised);
+    border: var(--hair) solid var(--rule);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .smp-roll__src {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .smp-roll__row {
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: baseline;
+    }
+    .smp-roll__kind {
+      grid-column: 1 / span 3;
+    }
+    .smp-roll__how,
+    .smp-roll__cmd,
+    .smp-roll__src {
+      grid-column: 4 / span 6;
+    }
+  }
+
+  /* 6. The pack --------------------------------------------------------------- */
+  .smp-pack {
+    background: var(--bg-raised);
+    border: var(--hair) solid var(--rule);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--sheet-shadow);
+  }
+  .smp-pack__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding: var(--s-3) var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .smp-pack__block {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .smp-pack__h {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .smp-pack__cond {
+    max-width: 52ch;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .smp-pack__meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .smp-quoted thead th {
+    padding-block: 0 var(--s-2);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .smp-quoted tbody th code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .smp-quoted__delta {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--fg-soft);
+  }
+  .smp-quoted__run {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--fg-soft);
+    white-space: nowrap;
+  }
+  @media (max-width: 719px) {
+    .smp-quoted thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .smp-quoted tr {
+      display: grid;
+      grid-template-columns: 1fr;
+      row-gap: 2px;
+      padding-block: var(--s-3);
+    }
+    .smp-quoted :is(th, td) {
+      padding: 0 !important;
+    }
+    .smp-quoted td:nth-child(2) {
+      color: var(--fg-soft);
+      font-size: 0.875rem;
+    }
+  }
+  .smp-buckets {
+    display: grid;
+    gap: 0 var(--s-6);
+    margin-top: var(--s-2);
+  }
+  .smp-buckets div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: var(--s-3);
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-faint);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .smp-buckets dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    padding-top: 2px;
+  }
+  .smp-buckets dd {
+    margin: 0;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .smp-buckets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .smp-checks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .smp-checks li {
+    display: grid;
+    grid-template-columns: 16px 2.25rem 1fr;
+    column-gap: var(--s-3);
+    row-gap: var(--s-1);
+    align-items: baseline;
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule-faint);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .smp-checks__box {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--fg);
+    border-radius: 1px;
+    align-self: start;
+    margin-top: 0.3em;
+  }
+  .smp-checks__id {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .smp-checks__res {
+    grid-column: 3;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .smp-checks li {
+      grid-template-columns: 16px 2.5rem minmax(0, 1fr) 9rem;
+    }
+    .smp-checks__res {
+      grid-column: 4;
+      text-align: right;
+    }
+  }
+  .smp-not {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0 var(--s-6);
+  }
+  .smp-not li {
+    position: relative;
+    padding: var(--s-2) 0 var(--s-2) var(--s-5);
+    border-bottom: var(--hair) solid var(--rule-faint);
+    font-size: 0.9375rem;
+    color: var(--fg-soft);
+  }
+  .smp-not li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--s-2) + 0.8em);
+    width: 10px;
+    border-top: 1.5px solid var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .smp-not {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .smp-sign {
+    display: grid;
+    gap: var(--s-6);
+    padding: var(--s-7) var(--s-5) var(--s-5);
+  }
+  .smp-sign__line {
+    display: grid;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .smp-sign__blank {
+    height: 1px;
+    background: var(--rule-strong);
+  }
+  .smp-sign__state {
+    justify-self: start;
+    padding: 3px 8px 2px;
+    border: 1px dashed var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+  @media (min-width: 900px) {
+    .smp-sign {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-7);
+    }
+    .smp-sign__state {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .smp-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+    padding-top: var(--s-5);
+    border-top: var(--hair) solid var(--rule);
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+</style>

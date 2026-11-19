@@ -1,0 +1,161 @@
+---
+/**
+ * KitsCompare — a kit against a project, row by row: who does the work, what
+ * it costs, how it is paid, and what "done" means. A ruled table on wide
+ * screens; on phones each row becomes a short labelled record.
+ */
+import { KITS_RANGE, FLOOR_LABEL } from '../../data/prices';
+import { ACCEPTANCE_SENTENCE } from '../../data/site';
+
+const rows: { k: string; kit: string; project: string }[] = [
+  {
+    k: 'Who does the work',
+    kit: 'You, with the kit’s files, tools and checks.',
+    project: 'I do, against a written scope.'
+  },
+  {
+    k: 'Price',
+    kit: `${KITS_RANGE} per kit or licence, fixed at checkout.`,
+    project: `${FLOOR_LABEL}, quoted in writing before anything starts.`
+  },
+  {
+    k: 'How you pay',
+    kit: 'Once, at the product’s own checkout.',
+    project:
+      'In stages, by invoice. The first payment buys Milestone 1, credited to the project.'
+  },
+  {
+    k: 'Done when',
+    kit: 'The files or the key arrive and the product’s own checks pass.',
+    project: ACCEPTANCE_SENTENCE
+  },
+  {
+    k: 'First step',
+    kit: 'The free check on the product’s page. No email, no account.',
+    project: 'The same free check, then a written scope within 1 business day.'
+  }
+];
+---
+
+<div class="kits-cmp">
+  <table>
+    <caption class="rec-visually-hidden">A kit compared with a project</caption>
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col">A kit</th>
+        <th scope="col">A project</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr>
+            <th scope="row">{r.k}</th>
+            <td data-label="Kit">{r.kit}</td>
+            <td data-label="Project">{r.project}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .kits-cmp {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .kits-cmp table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .kits-cmp thead {
+    display: none;
+  }
+  .kits-cmp tbody,
+  .kits-cmp tr,
+  .kits-cmp th,
+  .kits-cmp td {
+    display: block;
+  }
+  .kits-cmp tr {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4) 0 var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .kits-cmp tbody th {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--fg-soft);
+    padding-bottom: var(--s-1);
+  }
+  .kits-cmp td {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: var(--s-3);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .kits-cmp td::before {
+    content: attr(data-label);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .kits-cmp thead {
+      display: table-header-group;
+    }
+    .kits-cmp table {
+      display: table;
+      table-layout: fixed;
+    }
+    .kits-cmp tbody {
+      display: table-row-group;
+    }
+    .kits-cmp tr {
+      display: table-row;
+      padding: 0;
+    }
+    .kits-cmp th,
+    .kits-cmp td {
+      display: table-cell;
+      vertical-align: top;
+      padding: var(--s-4) var(--s-5) var(--s-4) 0;
+      border-bottom: var(--hair) solid var(--rule);
+    }
+    .kits-cmp thead th {
+      padding-block: var(--s-4);
+      font-family: var(--font-display);
+      font-size: var(--fs-h3);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-align: left;
+      color: var(--fg);
+      border-bottom: var(--hair) solid var(--rule-strong);
+    }
+    .kits-cmp thead td {
+      width: 26%;
+      border-bottom: var(--hair) solid var(--rule-strong);
+    }
+    .kits-cmp tbody th {
+      padding-top: calc(var(--s-4) + 4px);
+    }
+    .kits-cmp td {
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+    .kits-cmp td::before {
+      content: none;
+    }
+    .kits-cmp tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+  }
+</style>

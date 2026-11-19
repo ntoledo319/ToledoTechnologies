@@ -1,0 +1,12 @@
+$ lambda-lifeline plan --function qt-staging-quote-api
+
+▸ Deploy plan for qt-staging-quote-api
+   1. Verify alias "live" has one stable version and every alarm is OK
+   2. Update function runtime → nodejs24.x
+   3. Publish new version (N+1)
+   4. Shift 5% of traffic to N+1 with weighted routing · hold 10 min · check alarms
+   5. Shift 25% of traffic to N+1 with weighted routing · hold 10 min · check alarms
+   6. Shift 50% of traffic to N+1 with weighted routing · hold 10 min · check alarms
+   7. Cut alias to N+1 · hold 10 min · check alarms
+   8. On any alarm trip: auto-rollback alias to LATEST_STABLE and halt
+ℹ Run with `deploy --apply` to execute.

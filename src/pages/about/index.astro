@@ -1,0 +1,435 @@
+---
+/**
+ * /about/ — Nick Toledo by name: where he works, what the studio does, what he
+ * has shipped (the live products, each with the day it last answered), how he
+ * works, and the questions a stranger asks before writing.
+ *
+ * Plan of record: out/1.3.3 microsites.json (toledo-technologies, pages[]
+ * /about/: "Nick Toledo by name, what he has shipped, Fairfield County CT,
+ * hello@"), roadmap P1.61 (AboutPage/Person schema ported from Toledo Apps).
+ * The AI disclosure sits only in the questions block and on /how-i-work/,
+ * never in a heading, the title or the description.
+ */
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import BriefBand from '../../components/record/BriefBand.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import SectionHeader from '../../components/record/SectionHeader.astro';
+import EvidenceSheet from '../../components/record/EvidenceSheet.astro';
+import Arrow from '../../components/record/Arrow.astro';
+import AboutShipped from '../../components/about/AboutShipped.astro';
+import AboutRules from '../../components/about/AboutRules.astro';
+import AboutQuestions from '../../components/about/AboutQuestions.astro';
+import { PRODUCTS } from '../../data/products';
+import {
+  project,
+  from,
+  usd,
+  KITS,
+  KITS_RANGE,
+  FLOOR_LABEL,
+  PROJECT_FLOOR
+} from '../../data/prices';
+import {
+  CONTACT_EMAIL,
+  LOCATION,
+  LOCATION_SHORT,
+  OWNER,
+  LEGAL_NAME,
+  ACCEPTANCE_SENTENCE,
+  briefHref
+} from '../../data/site';
+import { formatDay } from '../../utils/dates';
+
+const FROM = 'about';
+const SITE = 'https://toledotechnologies.com';
+/** The day the studio facts on this page were last read against the plan. */
+const ABOUT_CHECKED = '2026-11-08';
+const PRODUCTS_CHECKED = PRODUCTS.map((p) => p.checked).sort()[0];
+
+const WORDS = [
+  'no',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten'
+];
+const count = PRODUCTS.length;
+const countWord = WORDS[count] ?? String(count);
+
+const eol = project('end-of-life-migration-sprint');
+const cra = project('cra-readiness-build');
+const p2p = project('prototype-to-product');
+
+const byId = (id: string) => PRODUCTS.find((p) => p.id === id)?.name ?? id;
+const backing = [
+  { offer: eol, on: [byId('eolkits')] },
+  { offer: cra, on: [byId('cra-kit')] },
+  { offer: p2p, on: [byId('acceptance-kit'), byId('nofo'), byId('tessera')] }
+];
+const list = (xs: string[]) =>
+  xs.length < 2
+    ? xs.join('')
+    : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+
+const rules = [
+  {
+    title: 'In writing.',
+    body: 'The brief, the scope, the price, the acceptance checks and the handover are documents you keep. Nothing that matters lives only in a call.'
+  },
+  {
+    title: 'Accepted by you.',
+    body: `Fixed scope and price, agreed before work starts. ${ACCEPTANCE_SENTENCE}`
+  },
+  {
+    title: 'Your accounts, your repo.',
+    body: 'I work through a least-privilege role in your own account, staging first. The repo is yours from day one, and my access is deleted at handover.'
+  },
+  {
+    title: 'One project at a time.',
+    body: 'A quoted date is a real date, because nothing else competes for it. If your clock cannot wait for the next slot, I say so in writing and point you to the matching kit.'
+  }
+];
+
+const mail = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+const questions = [
+  {
+    q: 'Is it really one person?',
+    a: `Yes. ${LEGAL_NAME} is me, ${OWNER}.`
+  },
+  {
+    q: 'Do you use AI tools?',
+    a: `Yes. I run a supervised fleet of coding agents. They draft code, tests and documents on branches; they never deploy to production, send email or touch payments. Every change has to pass the tests and your acceptance checks before it counts. Which tools see your code, and under which provider terms, is listed on <a href="/how-i-work/?from=${FROM}">How I work</a>.`
+  },
+  {
+    q: 'Where are you based?',
+    a: `${LOCATION}. The work runs in writing, so it does not depend on where you are. Quotes and invoices are in US dollars.`
+  },
+  {
+    q: 'What won’t you take on?',
+    a: `Work under ${usd(PROJECT_FLOOR)} or billed by the hour; legal advice, conformity assessment or certification; on-call or emergency response; migrations on clouds other than AWS. For a smaller job, <a href="${KITS.href}?from=${FROM}">the kits</a> are the honest answer.`
+  },
+  {
+    q: 'How fast do you reply?',
+    a: `Every brief gets a written reply within 1 business day, from ${mail}. A quote names the price, what is out of scope, and the checks that decide when the work is accepted.`
+  }
+];
+
+const person = {
+  '@type': 'Person',
+  '@id': `${SITE}/about/#person`,
+  name: OWNER,
+  alternateName: 'Nicholas Toledo',
+  jobTitle: 'Principal',
+  email: CONTACT_EMAIL,
+  url: `${SITE}/about/`,
+  worksFor: {
+    '@type': 'Organization',
+    '@id': `${SITE}/#organization`,
+    name: 'Toledo Technologies',
+    legalName: LEGAL_NAME,
+    url: SITE
+  },
+  workLocation: {
+    '@type': 'Place',
+    name: LOCATION,
+    address: {
+      '@type': 'PostalAddress',
+      addressRegion: 'CT',
+      addressCountry: 'US'
+    }
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressRegion: 'CT',
+    addressCountry: 'US'
+  },
+  knowsAbout: [
+    'AWS Lambda runtime migration',
+    'Amazon Linux 2 to Amazon Linux 2023 migration',
+    'EU Cyber Resilience Act vulnerability reporting',
+    'EU Product Liability Directive',
+    'CocoaPods trunk freeze',
+    'Data migration acceptance testing',
+    'PCI DSS payment-page script evidence'
+  ]
+};
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': `${SITE}/about/#page`,
+    name: `About ${OWNER}`,
+    url: `${SITE}/about/`,
+    isPartOf: { '@id': `${SITE}/#website` },
+    dateModified: ABOUT_CHECKED,
+    mainEntity: person
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'About',
+        item: `${SITE}/about/`
+      }
+    ]
+  }
+];
+---
+
+<RecordLayout
+  title={`About ${OWNER}`}
+  description={`${OWNER} runs Toledo Technologies, a one-person software studio in ${LOCATION}: fixed-scope fixes for platform and regulatory deadlines, and ${countWord} live products he built and still runs.`}
+  jsonLd={jsonLd}
+  pageClass="about"
+>
+  <PageIntro
+    title={`${OWNER}.`}
+    lede={`I run Toledo Technologies, a one-person software studio in ${LOCATION}. When a platform or a regulator sets the date, I ship the fix. I also build products of my own and keep them running: ${countWord} are live today.`}
+    stamp={{ date: PRODUCTS_CHECKED, label: 'Products checked' }}
+  >
+    <a class="rec-btn" href={briefHref(FROM)}>Describe the job<Arrow /></a>
+    <a class="rec-link" href="#shipped">What I’ve shipped<Arrow dir="down" /></a
+    >
+  </PageIntro>
+
+  <!-- The studio ----------------------------------------------------------->
+  <section class="rec-section studio" aria-labelledby="studio-title">
+    <div class="rec-shell studio__grid">
+      <div class="studio__copy">
+        <h2 id="studio-title">What the studio does.</h2>
+        <p class="studio__lede">
+          Fixed-scope projects for teams with a date on the calendar: AWS Lambda
+          runtimes and Amazon Linux 2 reaching end of life, the EU Cyber
+          Resilience Act and Product Liability Directive, and prototypes that
+          paying users have outgrown.
+        </p>
+        <p>
+          Every project is built on a product I already run, so you can test the
+          method before you pay for it.
+        </p>
+        <ul
+          class="studio__backing"
+          aria-label="Each project and the products it is built on"
+        >
+          {
+            backing.map((b) => (
+              <li>
+                <a href={`${b.offer.href}?from=${FROM}`}>{b.offer.name}</a>
+                <span class="studio__on">
+                  <span class="studio__on-k">Built on</span> {list(b.on)}
+                </span>
+                <span class="studio__from">{from(b.offer.low)}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="rec-soft">
+          A smaller job has an honest answer too: <a
+            href={`${KITS.href}?from=${FROM}`}>kits and licences on the shelf</a
+          >, {KITS_RANGE} per kit.
+        </p>
+      </div>
+
+      <EvidenceSheet
+        class="studio__sheet"
+        label="Studio record"
+        ref={formatDay(ABOUT_CHECKED)}
+        rows={[
+          { k: 'Name', v: OWNER, lead: true },
+          { k: 'Studio', v: LEGAL_NAME },
+          { k: 'Based', v: LOCATION_SHORT },
+          {
+            k: 'Code',
+            v: 'github.com/ntoledo319',
+            href: 'https://github.com/ntoledo319'
+          },
+          { k: 'Works', v: 'In writing. No call needed' },
+          { k: 'Takes on', v: 'One project at a time' },
+          { k: 'Replies', v: 'In writing, within 1 business day' },
+          { k: 'Price', v: FLOOR_LABEL, href: `/pricing/?from=${FROM}` },
+          { k: 'Live', v: `${count} products`, href: '#shipped' }
+        ]}
+      >
+        <a class="studio__sheet-mail" href={`mailto:${CONTACT_EMAIL}`}>
+          <span>{CONTACT_EMAIL}</span>
+          <Arrow />
+        </a>
+      </EvidenceSheet>
+    </div>
+  </section>
+
+  <!-- Shipped -------------------------------------------------------------->
+  <section class="rec-section shipped-section" aria-labelledby="shipped">
+    <div class="rec-shell">
+      <SectionHeader
+        id="shipped"
+        title="What I’ve shipped."
+        lede="My own products, not client work. Open one and judge the work."
+        stamp={{ date: PRODUCTS_CHECKED, label: 'Every link answered' }}
+      >
+        <a slot="action" class="rec-link" href={`/work/?from=${FROM}`}
+          >Stacks and labelled demos: all the work<Arrow /></a
+        >
+      </SectionHeader>
+      <AboutShipped products={PRODUCTS} from={FROM} />
+    </div>
+  </section>
+
+  <!-- How I work ----------------------------------------------------------->
+  <section class="rec-section" aria-labelledby="how-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="how-title"
+        title="How I work."
+        lede="The same terms on every project. The written scope repeats them, so nothing here is a promise the contract leaves out."
+      >
+        <a slot="action" class="rec-link" href={`/how-i-work/?from=${FROM}`}
+          >Tools, access and data: How I work<Arrow /></a
+        >
+      </SectionHeader>
+      <AboutRules rules={rules} />
+    </div>
+  </section>
+
+  <!-- Questions ------------------------------------------------------------>
+  <section class="rec-section" aria-labelledby="questions-title">
+    <div class="rec-shell">
+      <SectionHeader id="questions-title" title="Before you write." />
+      <AboutQuestions items={questions} />
+    </div>
+  </section>
+
+  <!-- Brief ---------------------------------------------------------------->
+  <BriefBand
+    href={briefHref(FROM)}
+    title="Have a date to hit?"
+    id="about-brief-title"
+    body="Name the system and the date you are working against. A fixed scope and price come back in writing within 1 business day, from me."
+  />
+</RecordLayout>
+
+<style>
+  /* Studio ----------------------------------------------------------------- */
+  .studio__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .studio__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    max-width: 60ch;
+  }
+  .studio__copy h2 {
+    margin-bottom: var(--s-2);
+  }
+  .studio__lede {
+    font-size: var(--fs-lede);
+    line-height: 1.5;
+  }
+  .studio__copy a {
+    color: var(--accent);
+  }
+  .studio__backing {
+    margin: var(--s-2) 0 var(--s-3);
+    padding: 0;
+    list-style: none;
+    border-top: var(--hair) solid var(--rule-strong);
+  }
+  .studio__backing li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .studio__backing a {
+    font-weight: 500;
+  }
+  .studio__on {
+    grid-column: 1;
+    font-size: 0.9375rem;
+    color: var(--fg-soft);
+  }
+  .studio__on-k {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+  .studio__from {
+    grid-column: 2;
+    grid-row: 1;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+    white-space: nowrap;
+    padding-top: 3px;
+  }
+  .studio__sheet-mail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 48px;
+    padding: var(--s-3) var(--s-5);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--accent) !important;
+    text-decoration: none !important;
+    overflow-wrap: anywhere;
+  }
+  .studio__sheet-mail span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  .studio__sheet-mail:hover span {
+    text-decoration-color: currentColor;
+  }
+  .studio__sheet-mail :global(.rec-arrow) {
+    width: 12px;
+    height: 12px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .studio__sheet-mail:hover :global(.rec-arrow) {
+    transform: translateX(2px);
+  }
+  @media (min-width: 960px) {
+    .studio__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .studio__copy {
+      grid-column: 1 / span 7;
+    }
+    .studio :global(.studio__sheet) {
+      grid-column: 8 / span 5;
+    }
+  }
+
+  /* Shipped ---------------------------------------------------------------- */
+  .shipped-section {
+    background: var(--bg-deep);
+  }
+</style>

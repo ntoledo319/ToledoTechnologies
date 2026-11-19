@@ -1,0 +1,31 @@
+$ al2023-gate cloudinit hosts/user-data.sh
+
+▸ cloud-init diff · 1 file(s)
+
+hosts/user-data.sh
+  [medium] line 5: yum-to-dnf
+    yum update -y
+    → `yum` still works as a compat alias on AL2023 but is deprecated.
+    ✎ Replace `yum` with `dnf` for forward compatibility.
+  [medium] line 7: yum-to-dnf
+    yum install -y python3 jq
+    → `yum` still works as a compat alias on AL2023 but is deprecated.
+    ✎ Replace `yum` with `dnf` for forward compatibility.
+  [critical] line 6: amazon-linux-extras
+    amazon-linux-extras install nginx1 -y
+    → `amazon-linux-extras` does NOT exist on AL2023.
+    ✎ Move the packages to mainline dnf install commands (see `al2023-gate remap`).
+  [critical] line 13: python2-shebang
+    #!/usr/bin/python
+    → Python 2 is removed. `#!/usr/bin/python` will 404 on AL2023.
+    ✎ Use `#!/usr/bin/env python3` or `#!/usr/bin/python3.11`.
+  [high] line 9: ntp-service
+    systemctl enable ntpd
+    → `ntpd` is not installed by default on AL2023 (chrony replaces it).
+    ✎ Use `systemctl enable --now chronyd` and remove ntpd package references.
+  [high] line 10: ntp-service
+    systemctl start ntpd
+    → `ntpd` is not installed by default on AL2023 (chrony replaces it).
+    ✎ Use `systemctl enable --now chronyd` and remove ntpd package references.
+
+⚠ 6 finding(s) across 1 file(s).

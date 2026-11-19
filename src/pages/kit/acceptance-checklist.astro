@@ -8,14 +8,16 @@ const jsonLd = breadcrumbSchema([
   { name: 'Migration Acceptance Kit', url: '/kit/' },
   { name: 'Acceptance checklist', url: '/kit/acceptance-checklist/' }
 ]);
+import { KITS } from '../../data/prices';
+const [KIT_SINGLE, KIT_CONSULTANCY] = KITS.skus.migrationAcceptanceKit.prices;
 ---
 
 <InsertLayout
-  title="Data migration acceptance checklist"
-  description="Twelve steps for accepting a data migration: nominate and prove the key, decide what 'the same' means field by field, declare exclusions before you migrate, account for every row on both sides, and publish the limits with the number. Free and complete."
+  title="A 12-point acceptance checklist for a data migration"
+  description="A 12-point acceptance checklist for a data migration: nominate and prove the key, decide what 'the same' means field by field, declare exclusions before you migrate, account for every row on both sides, and publish the limits with the number. Free and complete."
   jsonLd={jsonLd}
-  heading="Data migration acceptance checklist"
-  subheading="Twelve steps. The first five happen before anyone migrates anything."
+  heading="A 12-point acceptance checklist for a data migration"
+  subheading="Twelve points. The first five happen before anyone migrates anything."
 >
   <p class="kit-kicker">Free &middot; complete &middot; nothing held back</p>
 
@@ -215,8 +217,7 @@ C-1006,merged into C-1001 in legacy system - excluded by agreed rule R7</div>
     The <a href="/kit/">Migration Acceptance Kit</a> makes step 7 one command
     and step 10 a byte-stable report with a content hash, and ships the
     sign-off memo for step 11. It is one standard-library Python file with 74
-    tests and full source. Per licence: US$240 for a single organisation,
-    US$600 for consultancy use on client work — each licence perpetual.
+    tests, a perpetual licence and full source, at US${KIT_SINGLE} for a single-organisation licence or US${KIT_CONSULTANCY} for a consultancy licence on client work.
   </p>
   <p>
     Everything above stays here, free, regardless. It is the part that is worth

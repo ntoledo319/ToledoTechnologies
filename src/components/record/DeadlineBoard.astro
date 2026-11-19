@@ -1,0 +1,918 @@
+---
+/**
+ * DeadlineBoard — the hub's flagship demo. A dated ledger of public clocks,
+ * opened at today: the Today rule first, then every upcoming clock sorted by
+ * days left, then the passed clocks that are still open, set compact.
+ *
+ * Each row: the date (and who set it), the clock with its source, the count
+ * (a number set large, its unit small), the free check that answers "am I
+ * hit?", and the project that fixes it.
+ *
+ * Days are computed at build time so the table is complete without
+ * JavaScript, then recounted once in the visitor's own calendar day. The
+ * recount re-sorts rows across the Today rule if a date has crossed it, and
+ * the Today stamp presses in when it has run (the one signature motion).
+ *
+ *   <DeadlineBoard from="deadline-board" />                     every clock
+ *   <DeadlineBoard ids={[...]} fix="describe" from="eol-board" /> offer pages:
+ *     no self-link to the page the visitor is on; "Describe this clock" opens
+ *     the brief tagged with the clock instead.
+ *
+ * A row's Verified stamp shows only when it differs from the board's own
+ * stamp (BOARD_VERIFIED), which the section header carries.
+ */
+import Arrow from './Arrow.astro';
+import {
+  CLOCKS,
+  BOARD_VERIFIED,
+  daysBetween,
+  buildDay,
+  type Clock,
+  type OfferKey
+} from '../../data/deadlines';
+import { project, from as fromPrice } from '../../data/prices';
+import { briefHref } from '../../data/site';
+import { formatDay } from '../../utils/dates';
+
+export interface Props {
+  ids?: string[];
+  /** ?from= tag on the offer and brief links (free checks always carry from=hub-board). */
+  from?: string;
+  caption?: string;
+  /** 'offer' (default) links each row's project; 'describe' links the brief for that clock. */
+  fix?: 'offer' | 'describe';
+}
+const {
+  ids,
+  from = 'deadline-board',
+  caption = 'Public deadlines, nearest first',
+  fix = 'offer'
+} = Astro.props;
+
+const today = buildDay();
+const all = (ids ? CLOCKS.filter((c) => ids.includes(c.id)) : CLOCKS).map(
+  (c) => ({
+    c,
+    d: daysBetween(today, c.date)
+  })
+);
+const upcoming = all.filter((r) => r.d >= 0).sort((a, b) => a.d - b.d);
+const passed = all.filter((r) => r.d < 0).sort((a, b) => b.d - a.d);
+
+const COCOAPODS_LINE =
+  'Send your Podfile.lock: every pod inventoried and a written fixed-scope migration quote.';
+
+const fixFor = (c: Clock, key: OfferKey) => {
+  if (fix === 'describe')
+    return {
+      href: briefHref(from, {
+        service: key === 'cra' ? 'custom' : 'migration',
+        clock: c.id
+      }),
+      name: 'Describe this clock',
+      note: 'Quoted in writing within 1 business day'
+    };
+  if (key === 'brief-cocoapods')
+    return {
+      href: briefHref('podfreeze', { context: 'cocoapods' }),
+      name: 'Moving off CocoaPods?',
+      note: COCOAPODS_LINE
+    };
+  const p = project(
+    key === 'eol' ? 'end-of-life-migration-sprint' : 'cra-readiness-build'
+  );
+  return {
+    href: `${p.href}?from=${from}`,
+    name: p.name,
+    note: fromPrice(p.low)
+  };
+};
+
+const state = (d: number) => (d < 0 ? 'passed' : d <= 30 ? 'soon' : 'later');
+/** On its own day a clock reads "Today", not "0 today". */
+const count = (d: number) => ({
+  n: d === 0 ? 'Today' : Math.abs(d).toLocaleString('en-US'),
+  unit:
+    d < 0
+      ? d === -1
+        ? 'day ago'
+        : 'days ago'
+      : d === 0
+        ? ''
+        : d === 1
+          ? 'day left'
+          : 'days left'
+});
+const spoken = (d: number) =>
+  d === 0
+    ? 'today'
+    : d > 0
+      ? `${d} ${d === 1 ? 'day' : 'days'} left`
+      : `passed ${-d} ${d === -1 ? 'day' : 'days'} ago`;
+
+/** Keep the last word and its arrow together: no orphaned ↗ at a line end. */
+const split = (label: string) => {
+  const i = label.lastIndexOf(' ');
+  return i < 0 ? ['', label] : [label.slice(0, i + 1), label.slice(i + 1)];
+};
+---
+
+<div class="rec-board" data-board data-built={today}>
+  <table>
+    <caption class="rec-visually-hidden">{caption}</caption>
+    <colgroup>
+      <col class="rec-board__c-date" />
+      <col />
+      <col class="rec-board__c-count" />
+      <col class="rec-board__c-check" />
+      <col class="rec-board__c-fix" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Clock</th>
+        <th scope="col">Count</th>
+        <th scope="col">Am I hit?</th>
+        <th scope="col">{fix === 'describe' ? 'Your clock' : 'Get it fixed'}</th
+        >
+      </tr>
+    </thead>
+    {
+      [
+        { key: 'upcoming', rows: upcoming },
+        { key: 'passed', rows: passed }
+      ].map((group) => (
+        <tbody data-group={group.key}>
+          {group.key === 'upcoming' && (
+            <tr class="rec-board__today" data-today>
+              <td colspan="5" class="rec-board__today-line">
+                <span class="rec-board__today-date">
+                  <span class="rec-board__today-word">Today</span>
+                  <span class="rec-board__today-sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <time datetime={today} data-today-date>
+                    {formatDay(today)}
+                  </time>
+                </span>
+                <span class="rec-board__today-note">
+                  <span class="rec-board__today-sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <span data-today-note>
+                    Counted on the day this page was built
+                  </span>
+                </span>
+              </td>
+            </tr>
+          )}
+          {group.key === 'passed' && (
+            <tr
+              class="rec-board__group"
+              data-passed-head
+              hidden={group.rows.length === 0}
+            >
+              <th colspan="5" scope="colgroup">
+                Passed, still open{' '}
+                <span data-passed-n>({group.rows.length})</span>
+              </th>
+            </tr>
+          )}
+          {group.rows.map(({ c, d }) => {
+            const f = fixFor(c, c.offer);
+            const k = count(d);
+            const [checkHead, checkTail] = split(c.check.label);
+            const [fixHead, fixTail] = split(f.name);
+            const [srcHead, srcTail] = split(c.source.label);
+            const ownStamp = c.verified !== BOARD_VERIFIED;
+            return (
+              <tr
+                id={`clock-${c.id}`}
+                data-clock
+                data-date={c.date}
+                data-state={state(d)}
+              >
+                <td class="rec-board__date">
+                  <time datetime={c.date}>{formatDay(c.date)}</time>
+                  <span class="rec-board__setter">{c.setter}</span>
+                </td>
+                <th scope="row" class="rec-board__clock">
+                  <span class="rec-board__title">{c.title}</span>
+                  <span class="rec-board__detail">{c.detail}</span>
+                  {c.next && (
+                    <span class="rec-board__next">Next: {c.next}</span>
+                  )}
+                  <span class="rec-board__source">
+                    <a href={c.source.href} rel="noopener">
+                      {srcHead}
+                      <span class="rec-nowrap">
+                        {srcTail}
+                        <Arrow dir="out" />
+                      </span>
+                    </a>
+                    {ownStamp && (
+                      <span class="rec-board__verified">
+                        Verified {formatDay(c.verified)}
+                      </span>
+                    )}
+                  </span>
+                  <details class="rec-board__more">
+                    <summary>
+                      <span class="rec-visually-hidden">
+                        Check and fix: {c.title}
+                      </span>
+                      <Arrow dir="down" />
+                    </summary>
+                    <div class="rec-board__more-body">
+                      <p class="rec-board__detail">{c.detail}</p>
+                      {c.next && <p class="rec-board__next">Next: {c.next}</p>}
+                      <p class="rec-board__source">
+                        <a href={c.source.href} rel="noopener">
+                          {srcHead}
+                          <span class="rec-nowrap">
+                            {srcTail}
+                            <Arrow dir="out" />
+                          </span>
+                        </a>
+                      </p>
+                      <p class="rec-board__more-act">
+                        <span class="rec-board__act-label">Am I hit?</span>
+                        <a class="rec-link" href={c.check.href} rel="noopener">
+                          {checkHead}
+                          <span class="rec-nowrap">
+                            {checkTail}
+                            <Arrow dir="out" />
+                          </span>
+                        </a>
+                      </p>
+                      <p class="rec-board__more-act">
+                        <span class="rec-board__act-label">
+                          {fix === 'describe' ? 'Your clock' : 'Get it fixed'}
+                        </span>
+                        <a class="rec-link" href={f.href}>
+                          {fixHead}
+                          <span class="rec-nowrap">
+                            {fixTail}
+                            <Arrow />
+                          </span>
+                        </a>
+                        <span class="rec-board__price">{f.note}</span>
+                      </p>
+                    </div>
+                  </details>
+                </th>
+                <td
+                  class="rec-board__count"
+                  aria-label={spoken(d)}
+                  data-count-cell
+                >
+                  <span class="rec-board__n" data-count aria-hidden="true">
+                    {k.n}
+                  </span>
+                  <span class="rec-board__unit" data-unit aria-hidden="true">
+                    {k.unit}
+                  </span>
+                </td>
+                <td class="rec-board__act">
+                  <a class="rec-link" href={c.check.href} rel="noopener">
+                    {checkHead}
+                    <span class="rec-nowrap">
+                      {checkTail}
+                      <Arrow dir="out" />
+                    </span>
+                  </a>
+                </td>
+                <td class="rec-board__act">
+                  <a class="rec-link rec-board__fix" href={f.href}>
+                    {fixHead}
+                    <span class="rec-nowrap">
+                      {fixTail}
+                      <Arrow />
+                    </span>
+                  </a>
+                  <span class="rec-board__price">{f.note}</span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      ))
+    }
+  </table>
+</div>
+
+<script>
+  // Recount once in the visitor's own calendar day, re-sort across the Today
+  // rule, then press the Today stamp to show the count ran.
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const MONTHS = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
+  const unitFor = (d: number) =>
+    d < 0
+      ? d === -1
+        ? 'day ago'
+        : 'days ago'
+      : d === 0
+        ? ''
+        : d === 1
+          ? 'day left'
+          : 'days left';
+  const spoken = (d: number) =>
+    d === 0
+      ? 'today'
+      : d > 0
+        ? `${d} ${d === 1 ? 'day' : 'days'} left`
+        : `passed ${-d} ${d === -1 ? 'day' : 'days'} ago`;
+
+  const now = new Date();
+  const iso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const t0 = Date.parse(`${iso}T00:00:00Z`);
+  const daysTo = (date: string) =>
+    Math.round((Date.parse(`${date}T00:00:00Z`) - t0) / 86_400_000);
+
+  for (const board of document.querySelectorAll<HTMLElement>('[data-board]')) {
+    const up = board.querySelector<HTMLElement>('[data-group="upcoming"]');
+    const past = board.querySelector<HTMLElement>('[data-group="passed"]');
+    const today = board.querySelector<HTMLElement>('[data-today]');
+    const head = board.querySelector<HTMLElement>('[data-passed-head]');
+    if (!up || !past || !today || !head) continue;
+    const rows = [...board.querySelectorAll<HTMLElement>('[data-clock]')].map(
+      (row) => ({
+        row,
+        d: daysTo(row.dataset.date || iso)
+      })
+    );
+    for (const { row, d } of rows) {
+      const n = row.querySelector('[data-count]');
+      const u = row.querySelector('[data-unit]');
+      const cell = row.querySelector('[data-count-cell]');
+      if (n)
+        n.textContent = d === 0 ? 'Today' : Math.abs(d).toLocaleString('en-US');
+      if (u) u.textContent = unitFor(d);
+      if (cell) cell.setAttribute('aria-label', spoken(d));
+      row.dataset.state = d < 0 ? 'passed' : d <= 30 ? 'soon' : 'later';
+    }
+    const ahead = rows.filter((r) => r.d >= 0).sort((a, b) => a.d - b.d);
+    const behind = rows.filter((r) => r.d < 0).sort((a, b) => b.d - a.d);
+    up.append(today, ...ahead.map((r) => r.row));
+    past.append(head, ...behind.map((r) => r.row));
+    head.hidden = behind.length === 0;
+    const pn = head.querySelector('[data-passed-n]');
+    if (pn) pn.textContent = `(${behind.length})`;
+
+    const time = today.querySelector<HTMLTimeElement>('[data-today-date]');
+    if (time && time.dateTime !== iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      time.dateTime = iso;
+      time.textContent = `${d} ${MONTHS[m - 1]} ${y}`;
+    }
+    const note = today.querySelector('[data-today-note]');
+    if (note) note.textContent = 'Counted in your browser';
+    requestAnimationFrame(() => today.setAttribute('data-pressed', ''));
+  }
+</script>
+
+<style>
+  .rec-board {
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .rec-board table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .rec-board thead {
+    display: none;
+  }
+  .rec-board tbody,
+  .rec-board tr,
+  .rec-board td,
+  .rec-board th {
+    display: block;
+  }
+  .rec-board tr[hidden] {
+    display: none;
+  }
+  .rec-board th,
+  .rec-board td {
+    text-align: left;
+    font-weight: inherit;
+    padding: 0;
+  }
+  .rec-board a {
+    line-height: 1.35;
+  }
+  .rec-nowrap {
+    white-space: nowrap;
+  }
+
+  /* ---- Row, phone first: a stacked record ------------------------------ */
+  .rec-board [data-clock] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-5) 0;
+    border-top: var(--hair) solid var(--rule);
+  }
+  .rec-board td.rec-board__date {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--s-3);
+  }
+  .rec-board__date time {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--fg);
+  }
+  .rec-board__setter {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+
+  /* The count: the loudest thing in the row. Number large, unit small. */
+  .rec-board__count {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid !important;
+    justify-items: end;
+    align-content: start;
+    gap: 2px;
+    min-width: 5.5rem;
+  }
+  .rec-board__n {
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--fg);
+  }
+  .rec-board__unit:empty {
+    display: none;
+  }
+  .rec-board__unit {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--fg-soft);
+  }
+  [data-state='soon'] .rec-board__n {
+    color: var(--signal);
+    font-weight: 600;
+  }
+  [data-state='soon'] .rec-board__unit {
+    color: var(--signal);
+  }
+  [data-state='later'] .rec-board__n {
+    font-weight: 600;
+  }
+  [data-state='passed'] .rec-board__n {
+    color: var(--fg-soft);
+    font-weight: 500;
+  }
+  [data-state='passed'] .rec-board__date time {
+    color: var(--fg-soft);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--fg-soft);
+  }
+
+  .rec-board__clock {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid !important;
+    gap: var(--s-2);
+    align-content: start;
+  }
+  .rec-board__title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .rec-board__detail {
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    max-width: 58ch;
+  }
+  .rec-board__next,
+  .rec-board__source,
+  .rec-board__verified {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--fg-soft);
+  }
+  .rec-board__source {
+    display: block;
+  }
+  .rec-board__source a {
+    color: var(--fg-soft);
+  }
+  .rec-board__source a:hover {
+    color: var(--fg);
+  }
+  .rec-board__verified {
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: var(--track-mono);
+  }
+  .rec-board :global(.rec-arrow) {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-left: 4px;
+    vertical-align: 0;
+  }
+  .rec-board__act {
+    display: grid !important;
+    gap: var(--s-1);
+    align-content: start;
+  }
+  .rec-board__act .rec-link {
+    font-size: 0.9375rem;
+  }
+  .rec-board__price {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--fg-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Phone (<640): date, count and title. The whole row is the disclosure:
+     its summary stretches over the row, and only an arrow under the count
+     marks it, so "Check and fix" is not repeated on every clock. */
+  .rec-board__more {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    .rec-board__clock > .rec-board__detail,
+    .rec-board__clock > .rec-board__next,
+    .rec-board__clock > .rec-board__source,
+    .rec-board [data-clock] > .rec-board__act {
+      display: none !important;
+    }
+    .rec-board [data-clock] {
+      position: relative;
+      padding-block: var(--s-4);
+    }
+    .rec-board__more {
+      display: block;
+    }
+    .rec-board__more summary {
+      list-style: none;
+      cursor: pointer;
+      outline: none;
+    }
+    .rec-board__more summary::-webkit-details-marker {
+      display: none;
+    }
+    .rec-board__more summary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+    .rec-board__more summary:focus-visible::after {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+    .rec-board [data-clock]:has(summary:hover) .rec-board__title {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+    .rec-board__more summary :global(.rec-arrow) {
+      position: absolute;
+      right: 0;
+      bottom: var(--s-4);
+      width: 12px !important;
+      height: 12px !important;
+      color: var(--accent);
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+    .rec-board__more-body {
+      position: relative;
+      z-index: 1;
+      margin-top: var(--s-2);
+    }
+    .rec-board__more[open] summary :global(.rec-arrow) {
+      transform: rotate(180deg);
+    }
+    .rec-board__more[open] .rec-board__more-body {
+      animation: rec-board-open var(--dur-2) var(--ease-out);
+    }
+    .rec-board__more-body {
+      display: grid;
+      gap: var(--s-2);
+      padding-bottom: var(--s-2);
+    }
+    .rec-board__more-act {
+      display: grid;
+      gap: 2px;
+      padding-top: var(--s-2);
+      border-top: var(--hair) solid var(--rule-faint);
+    }
+    .rec-board__act-label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+  }
+  @keyframes rec-board-open {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* 640–899: stacked record with the act lines under the clock. */
+  @media (min-width: 640px) and (max-width: 899px) {
+    .rec-board [data-clock] > .rec-board__act {
+      grid-column: 1 / -1;
+      grid-template-columns: 7.5rem 1fr;
+      padding-top: var(--s-2);
+      border-top: var(--hair) dashed var(--rule-faint);
+    }
+    .rec-board [data-clock] > .rec-board__act::before {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+      padding-top: 3px;
+    }
+    .rec-board [data-clock] > .rec-board__act:nth-of-type(3)::before {
+      content: 'Am I hit?';
+    }
+    .rec-board [data-clock] > .rec-board__act:nth-of-type(4)::before {
+      content: 'Get it fixed';
+      grid-row: span 2;
+    }
+    .rec-board [data-clock] > .rec-board__act .rec-board__price {
+      grid-column: 2;
+    }
+  }
+
+  /* ---- Today rule: a thin "you are here" line, one mono baseline ------- */
+  .rec-board__today {
+    display: block !important;
+    border-bottom: var(--rule-heavy) solid var(--signal);
+  }
+  .rec-board__today-line {
+    padding: var(--s-2) 0 !important;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+  }
+  .rec-board__today-date {
+    display: inline-block;
+    color: var(--fg);
+    transform-origin: left center;
+  }
+  .rec-board__today-word {
+    color: var(--signal);
+    font-weight: 600;
+  }
+  .rec-board__today-sep {
+    margin-inline: 0.3em;
+    color: var(--fg-soft);
+  }
+  @media (max-width: 639px) {
+    .rec-board__today-note {
+      display: block;
+    }
+    .rec-board__today-note .rec-board__today-sep {
+      display: none;
+    }
+  }
+  .rec-board__today[data-pressed] .rec-board__today-date {
+    animation: rec-board-press var(--dur-3) var(--ease-out) both;
+  }
+  @keyframes rec-board-press {
+    from {
+      transform: scale(1.06);
+      opacity: 0.5;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  .rec-board__today + [data-clock] {
+    border-top: 0;
+  }
+
+  /* ---- Passed, still open: compact single lines ------------------------- */
+  .rec-board__group th {
+    display: block;
+    padding: var(--s-7) 0 var(--s-3) !important;
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+  .rec-board__group th span {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    color: var(--fg-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-board__group + [data-clock] {
+    border-top: 0;
+  }
+  [data-group='passed'] [data-clock] {
+    padding-block: var(--s-4);
+  }
+  [data-group='passed'] .rec-board__title {
+    font-size: 1.0625rem;
+  }
+  [data-group='passed'] .rec-board__clock > .rec-board__detail,
+  [data-group='passed'] .rec-board__clock > .rec-board__next {
+    display: none !important;
+  }
+  [data-group='passed'] .rec-board__n {
+    font-size: 1.25rem;
+  }
+
+  /* ---- Wide: a real ruled table ----------------------------------------- */
+  @media (min-width: 900px) {
+    .rec-board table {
+      display: table;
+      table-layout: fixed;
+    }
+    .rec-board thead {
+      display: table-header-group;
+    }
+    .rec-board tbody {
+      display: table-row-group;
+    }
+    .rec-board tr,
+    .rec-board [data-clock],
+    .rec-board__today {
+      display: table-row !important;
+    }
+    .rec-board th,
+    .rec-board td,
+    .rec-board__clock,
+    .rec-board__act,
+    .rec-board__count,
+    .rec-board__date {
+      display: table-cell !important;
+      vertical-align: top;
+      padding: var(--s-5) var(--s-5) var(--s-5) 0 !important;
+      border-top: var(--hair) solid var(--rule);
+    }
+    .rec-board td:last-child,
+    .rec-board th:last-child {
+      padding-right: 0 !important;
+    }
+    .rec-board thead th {
+      padding-block: var(--s-3) !important;
+      border-top: 0;
+      border-bottom: var(--hair) solid var(--rule-strong);
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+    .rec-board__c-date {
+      width: 8.25rem;
+    }
+    .rec-board__c-count {
+      width: 8.75rem;
+    }
+    .rec-board__c-check {
+      width: 12rem;
+    }
+    .rec-board__c-fix {
+      width: 14.5rem;
+    }
+    .rec-board__date time,
+    .rec-board__setter {
+      display: block;
+    }
+    .rec-board__setter {
+      margin-top: 4px;
+    }
+    .rec-board__clock > span {
+      display: block;
+    }
+    .rec-board__clock > * + * {
+      margin-top: var(--s-2);
+    }
+    .rec-board__count {
+      text-align: left !important;
+    }
+    .rec-board__count > span {
+      display: block;
+    }
+    .rec-board__unit {
+      margin-top: 6px;
+    }
+    .rec-board__price {
+      display: block;
+      margin-top: var(--s-1);
+    }
+
+    /* Today rule: one thin cell across the table, 2px signal rule under it */
+    .rec-board__today > .rec-board__today-line {
+      padding-block: var(--s-2) !important;
+      border-top: 0;
+      border-bottom: var(--rule-heavy) solid var(--signal);
+    }
+    .rec-board__today + [data-clock] > * {
+      border-top: 0 !important;
+    }
+
+    /* Passed group */
+    .rec-board__group th {
+      display: table-cell !important;
+      padding: var(--s-7) 0 var(--s-3) var(--s-3) !important;
+      border-top: 0;
+    }
+    .rec-board__group + [data-clock] > * {
+      border-top: 0 !important;
+    }
+    [data-group='passed'] [data-clock] > * {
+      padding-block: var(--s-4) !important;
+    }
+    [data-group='passed'] .rec-board__count {
+      padding-top: calc(var(--s-4) - 2px) !important;
+    }
+    [data-group='passed'] .rec-board__unit {
+      margin-top: 2px;
+    }
+
+    /* Row hover and the inset on the first column */
+    .rec-board [data-clock] > * {
+      transition: background-color var(--dur-1) var(--ease-out);
+    }
+    .rec-board [data-clock]:hover > * {
+      background: color-mix(in srgb, var(--bg-deep) 55%, transparent);
+    }
+    .rec-board [data-clock]:target > * {
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+    .rec-board [data-clock] > :first-child,
+    .rec-board thead th:first-child,
+    .rec-board__today > :first-child {
+      padding-left: var(--s-3) !important;
+    }
+    .rec-board__count {
+      padding-top: calc(var(--s-5) - 4px) !important;
+    }
+  }
+  .rec-board [data-clock] {
+    scroll-margin-top: 96px;
+  }
+</style>

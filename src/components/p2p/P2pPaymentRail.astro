@@ -1,0 +1,224 @@
+---
+/**
+ * P2pPaymentRail — the milestone split drawn to scale. One bar, one segment
+ * per payment, each as wide as its share. The same encoding as /pricing/'s
+ * PricingSchedule: solid ink for the payment due at the start; an outlined
+ * segment with the drawn tick for every payment that waits on a written check. The legend under
+ * each segment names what unlocks it. Percentages come from prices.ts.
+ *
+ *   <P2pPaymentRail offer={P2P} payments={PAYMENTS} of="of $18,000" />
+ */
+import type { ProjectOffer } from '../../data/prices';
+import type { Payment } from './P2pData';
+
+export interface Props {
+  offer: ProjectOffer;
+  payments: Payment[];
+  /** Optional amount the shares are of, e.g. "of $18,000": "70% of $18,000 waits…". */
+  of?: string;
+}
+const { offer, payments, of } = Astro.props;
+if (payments.length !== offer.split.length) {
+  throw new Error(`P2pPaymentRail: ${payments.length} payments for a ${offer.split.length}-part split`);
+}
+const waiting = offer.split.reduce((sum, pct, i) => (payments[i].checked ? sum + pct : sum), 0);
+const rows = offer.split.map((pct, i) => ({ pct, ...payments[i], n: i + 1 }));
+---
+
+<figure class="p2p-rail" style={`--cols: ${offer.split.map((p) => `${p}fr`).join(' ')}`}>
+  <figcaption class="p2p-rail__cap">
+    <span class="p2p-rail__lead"><strong>{waiting}%</strong>{of ? ` ${of}` : ''} waits on a written check.</span>
+    <span class="p2p-rail__key" aria-hidden="true">
+      <span class="p2p-rail__keyitem"><span class="p2p-rail__swatch"></span>Due at the start</span>
+      <span class="p2p-rail__keyitem"
+        ><span class="p2p-rail__swatch p2p-rail__swatch--check"></span>After a written check</span
+      >
+    </span>
+  </figcaption>
+  <div class="p2p-rail__bar" aria-hidden="true">
+    {rows.map((r) => <span class:list={['p2p-rail__seg', r.checked && 'is-checked']}>{r.checked && <span class="p2p-rail__tick" />}</span>)}
+  </div>
+  <ol class="p2p-rail__list">
+    {
+      rows.map((r) => (
+        <li class:list={['p2p-rail__item', r.checked && 'is-checked']}>
+          <span class="p2p-rail__pct">{r.pct}<span class="p2p-rail__pctsign">%</span></span>
+          <span class="p2p-rail__when">
+            {r.when.split(' · ').map((part, j) => (
+              <span class="p2p-rail__whenpart">{j > 0 ? `· ${part}` : part}</span>
+            ))}
+          </span>
+          <span class="p2p-rail__unlock">{r.unlock}</span>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<style>
+  .p2p-rail {
+    margin: 0;
+    display: grid;
+    gap: var(--s-4);
+  }
+  .p2p-rail__cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+  }
+  .p2p-rail__lead {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  /* The figure keeps its emphasis in both modes: moss in Paper, and in Carbon
+     (where --live is bone) the 2px underline carries it. */
+  .p2p-rail__lead strong {
+    font-weight: 600;
+    color: var(--live);
+    font-variant-numeric: lining-nums tabular-nums;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+    text-decoration-color: var(--live);
+  }
+  .p2p-rail__key {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .p2p-rail__keyitem {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    white-space: nowrap;
+  }
+  /* One encoding site-wide (PricingSchedule): solid ink = paid to start;
+     outlined in --live with the drawn tick = waits on a written check. Shape,
+     not just hue, so it reads the same in Paper and Carbon. */
+  .p2p-rail__swatch {
+    display: inline-block;
+    width: 22px;
+    height: 12px;
+    border-radius: 1px;
+    background: var(--fg);
+  }
+  .p2p-rail__swatch--check {
+    background: none;
+    border: 1.5px solid var(--live);
+  }
+  .p2p-rail__bar {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: 2px;
+    height: 20px;
+  }
+  .p2p-rail__seg {
+    position: relative;
+    border-radius: var(--radius);
+    background: var(--fg);
+  }
+  .p2p-rail__seg.is-checked {
+    background: none;
+    border: 1.5px solid var(--live);
+  }
+  .p2p-rail__tick {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 5px;
+    height: 9px;
+    margin-top: -6px;
+    border-right: 1.5px solid var(--live);
+    border-bottom: 1.5px solid var(--live);
+    transform: rotate(45deg);
+  }
+  .p2p-rail__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    border-top: var(--hair) solid var(--rule);
+  }
+  .p2p-rail__item {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    column-gap: var(--s-4);
+    row-gap: 2px;
+    padding: var(--s-4) 0;
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .p2p-rail__pct {
+    grid-row: span 2;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--fg);
+  }
+  .p2p-rail__item.is-checked .p2p-rail__pct {
+    color: var(--live);
+  }
+  .p2p-rail__pctsign {
+    font-size: 0.5em;
+    margin-left: 2px;
+    vertical-align: 0.62em;
+  }
+  .p2p-rail__when {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .p2p-rail__whenpart {
+    white-space: nowrap;
+  }
+  .p2p-rail__unlock {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  @media (min-width: 900px) {
+    .p2p-rail__list {
+      grid-template-columns: var(--cols);
+      column-gap: 3px;
+      border-top: 0;
+    }
+    .p2p-rail__item {
+      grid-template-columns: 1fr;
+      align-content: start;
+      padding: var(--s-4) var(--s-5) 0 0;
+      border-bottom: 0;
+    }
+    .p2p-rail__item + .p2p-rail__item {
+      padding-left: var(--s-4);
+      border-left: var(--hair) solid var(--rule);
+    }
+    .p2p-rail__pct {
+      grid-row: auto;
+      font-size: 2.4375rem;
+      margin-bottom: var(--s-3);
+    }
+    .p2p-rail__when {
+      margin-bottom: var(--s-1);
+    }
+  }
+</style>

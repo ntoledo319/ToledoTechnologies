@@ -12,18 +12,47 @@ export function resolveBriefRouting(
 ): BriefRoutingDefaults {
   const params = new URLSearchParams(search);
   const requestedService = params.get('service');
+  const clock = (params.get('clock') || '')
+    .replace(/[^a-z0-9-]/gi, '')
+    .slice(0, 40);
+  const context = [
+    params.get('context') || defaults.context,
+    clock && `clock:${clock}`
+  ]
+    .filter(Boolean)
+    .join('; ');
   return {
     service: isBriefService(requestedService)
       ? requestedService
       : defaults.service,
-    // `from` is the public attribution tag used by pages and campaigns;
-    // `source` remains the full brief-form parameter.
-    source: (params.get('source') || params.get('from') || defaults.source).slice(
-      0,
-      80
-    ),
-    context: (params.get('context') || defaults.context).slice(0, 200)
+    source: (
+      params.get('source') ||
+      params.get('from') ||
+      defaults.source
+    ).slice(0, 80),
+    context: context.slice(0, 200)
   };
+}
+
+/** ?from= tags that name a project, matched by prefix. */
+const FROM_CHOICE: [RegExp, string][] = [
+  [/^(eol|hub-eol)/, 'eol'],
+  [/^cra/, 'cra'],
+  [/^p2p/, 'p2p'],
+  [/^(other-build|podfreeze)/, 'other']
+];
+
+/** The /brief/ menu choice for a query string: ?service= first, then ?from=. */
+export function choiceFor(search: string): string {
+  const params = new URLSearchParams(search);
+  const service = params.get('service');
+  const from = (params.get('from') || params.get('source') || '').toLowerCase();
+  const byFrom = FROM_CHOICE.find(([re]) => re.test(from))?.[1];
+  if (service === 'care') return 'care';
+  if (service === 'migration') return 'eol';
+  if (service === 'custom')
+    return byFrom && byFrom !== 'eol' ? byFrom : 'other';
+  return byFrom || 'unsure';
 }
 
 export function createUuidV4(

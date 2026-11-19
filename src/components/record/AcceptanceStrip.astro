@@ -1,0 +1,52 @@
+---
+/**
+ * AcceptanceStrip — the one acceptance sentence, set large between two rules.
+ * Default text comes from data/site.ts so every page says it the same way.
+ */
+import { ACCEPTANCE_SENTENCE } from '../../data/site';
+export interface Props {
+  text?: string;
+}
+const { text = ACCEPTANCE_SENTENCE } = Astro.props;
+---
+
+<p class="rec-accept">
+  <span class="rec-accept__mark" aria-hidden="true"></span>{text}
+</p>
+
+<style>
+  .rec-accept {
+    position: relative;
+    margin: 0;
+    padding: var(--s-6) 0 var(--s-6) var(--s-7);
+    border-top: var(--hair) solid var(--rule);
+    border-bottom: var(--hair) solid var(--rule);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    max-width: none;
+    text-wrap: balance;
+  }
+  .rec-accept__mark {
+    position: absolute;
+    left: 0;
+    top: calc(var(--s-6) + 0.32em);
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--live);
+    border-radius: 50%;
+  }
+  .rec-accept__mark::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 3px;
+    width: 6px;
+    height: 11px;
+    border-right: 1.5px solid var(--live);
+    border-bottom: 1.5px solid var(--live);
+    transform: rotate(45deg);
+  }
+</style>

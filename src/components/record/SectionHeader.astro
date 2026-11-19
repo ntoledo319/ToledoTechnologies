@@ -1,0 +1,139 @@
+---
+/**
+ * SectionHeader — the one heading pattern for a page section. The title sits
+ * left; the lede, an optional stamp and an optional action sit right, on the
+ * same baseline grid. No eyebrow labels above titles: the title speaks.
+ *
+ *   <SectionHeader id="deadline-board" title="Find your deadline."
+ *     lede="..." stamp={{ date: '2026-11-08', label: 'Verified' }}>
+ *     <a slot="action" href="...">...</a>
+ *   </SectionHeader>
+ */
+import DateStamp from './DateStamp.astro';
+
+export interface Props {
+  title: string;
+  lede?: string;
+  id?: string;
+  level?: 2 | 3;
+  stamp?: {
+    date: string;
+    label?: string;
+    tone?: 'verified' | 'live' | 'passed' | 'plain';
+  };
+  /**
+   * 'split' (title left, lede right), 'stack' (lede under title) or
+   * 'masthead' (a table's masthead: title and lede left, stamp right, sitting
+   * on the 2px ink rule that opens the table below it).
+   */
+  layout?: 'split' | 'stack' | 'masthead';
+}
+const { title, lede, id, level = 2, stamp, layout = 'split' } = Astro.props;
+const Tag = `h${level}` as 'h2' | 'h3';
+const hasAction = Astro.slots.has('action');
+---
+
+{
+  layout === 'masthead' ? (
+    <div class="rec-sh rec-sh--masthead">
+      <div class="rec-sh__mast">
+        <Tag id={id} class="rec-sh__title">
+          {title}
+        </Tag>
+        {lede && <p class="rec-sh__lede">{lede}</p>}
+      </div>
+      {(stamp || hasAction) && (
+        <div class="rec-sh__meta">
+          {stamp && <DateStamp {...stamp} />}
+          <slot name="action" />
+        </div>
+      )}
+    </div>
+  ) : (
+    <div class:list={['rec-sh', `rec-sh--${layout}`]}>
+      <Tag id={id} class="rec-sh__title">
+        {title}
+      </Tag>
+      {(lede || stamp || hasAction) && (
+        <div class="rec-sh__aside">
+          {lede && <p class="rec-sh__lede">{lede}</p>}
+          {(stamp || hasAction) && (
+            <div class="rec-sh__meta">
+              {stamp && <DateStamp {...stamp} />}
+              <slot name="action" />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+<style>
+  .rec-sh {
+    display: grid;
+    gap: var(--s-4);
+    margin-bottom: var(--s-7);
+  }
+  .rec-sh__title {
+    max-width: 22ch;
+    scroll-margin-top: 96px;
+  }
+  .rec-sh__aside {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .rec-sh__lede {
+    color: var(--fg-soft);
+    max-width: 52ch;
+  }
+  .rec-sh__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+  }
+  /* Stack: the lede under the title, for sections whose content is a
+     full-width table or register. Split stays for two-column content. */
+  .rec-sh--stack .rec-sh__lede {
+    max-width: 60ch;
+  }
+  .rec-sh--masthead {
+    margin-bottom: 0;
+    padding-bottom: var(--s-4);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .rec-sh__mast {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .rec-sh--masthead .rec-sh__title {
+    max-width: none;
+  }
+  .rec-sh--masthead .rec-sh__lede {
+    max-width: 64ch;
+  }
+  @media (min-width: 900px) {
+    .rec-sh--masthead {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--s-6);
+      align-items: end;
+    }
+    .rec-sh--split {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    /* Optical: the H2's cap height meets the first line of the lede. */
+    .rec-sh--split .rec-sh__lede {
+      padding-top: 0.35em;
+    }
+    .rec-sh--split .rec-sh__title {
+      grid-column: 1 / span 5;
+    }
+    .rec-sh--split .rec-sh__aside {
+      grid-column: 7 / span 6;
+    }
+  }
+</style>

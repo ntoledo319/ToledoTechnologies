@@ -1,0 +1,373 @@
+---
+/**
+ * CraClock — the CRA Article 14 reporting clock as a ruled timeline: what the
+ * Act asks at hour 0, 24, 72 and the final report, and what the build has
+ * ready at each point. The axis is drawn from rules, not an illustration; the
+ * dashed last segment marks the change of scale from hours to days.
+ *
+ * Desktop: a label column plus four stations on one subgrid, so "The Act asks"
+ * and "The build has ready" line up across all four. Phone: a vertical rail,
+ * one station per stop, labels inline.
+ *
+ *   <CraClock stations={STATIONS} source={REPORTING_SOURCE}
+ *     verified="2026-11-08" foot="Filing stays with you..." />
+ */
+import Arrow from '../record/Arrow.astro';
+import DateStamp from '../record/DateStamp.astro';
+
+export interface Station {
+  n: string;
+  unit: string;
+  name: string;
+  ask: string;
+  ready: string;
+  focus?: boolean;
+}
+export interface Props {
+  stations: Station[];
+  source: { label: string; href: string };
+  verified: string;
+  foot?: string;
+  label?: string;
+}
+const {
+  stations,
+  source,
+  verified,
+  foot,
+  label = 'Cyber Resilience Act · Article 14 reporting'
+} = Astro.props;
+---
+
+<figure class="cra-clock" style={`--stations: ${stations.length}`}>
+  <figcaption class="cra-clock__head">
+    <span class="cra-clock__label">{label}</span>
+    <span class="cra-clock__src">
+      <a href={source.href} rel="noopener">{source.label}<Arrow dir="out" /></a>
+      <DateStamp date={verified} label="Verified" tone="plain" />
+    </span>
+  </figcaption>
+
+  <div class="cra-clock__body">
+    <div class="cra-clock__keys" aria-hidden="true">
+      <span class="cra-clock__key cra-clock__key--mark">Clock</span>
+      <span class="cra-clock__key cra-clock__key--name"></span>
+      <span class="cra-clock__key">The Act asks</span>
+      <span class="cra-clock__key cra-clock__key--ready"
+        >The build has ready</span
+      >
+    </div>
+    <ol class="cra-clock__stations">
+      {
+        stations.map((s, i) => (
+          <li
+            class:list={[
+              'cra-clock__station',
+              s.focus && 'is-focus',
+              i === stations.length - 2 && 'is-break',
+              i === stations.length - 1 && 'is-last'
+            ]}
+          >
+            <p class="cra-clock__mark">
+              <span class="cra-clock__n">{s.n}</span>
+              <span class="cra-clock__unit">{s.unit}</span>
+            </p>
+            <h3 class="cra-clock__name">{s.name}</h3>
+            <div class="cra-clock__ask">
+              <p class="cra-clock__k">The Act asks</p>
+              <p>{s.ask}</p>
+            </div>
+            <div class="cra-clock__ready">
+              <p class="cra-clock__k">The build has ready</p>
+              <p>{s.ready}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  {foot && <p class="cra-clock__foot">{foot}</p>}
+</figure>
+
+<style>
+  .cra-clock {
+    margin: 0;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+
+  /* Caption line: what the figure is, and where it came from. */
+  .cra-clock__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .cra-clock__src {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+  }
+  .cra-clock__src a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg-soft);
+  }
+  .cra-clock__src a:hover {
+    color: var(--fg);
+  }
+  .cra-clock__src :global(.rec-arrow) {
+    width: 10px;
+    height: 10px;
+  }
+
+  .cra-clock__stations {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cra-clock__keys {
+    display: none;
+  }
+
+  /* Shared type ------------------------------------------------------------ */
+  .cra-clock__mark {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    margin: 0;
+  }
+  .cra-clock__n {
+    font-family: var(--font-display);
+    font-size: 2.4375rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--fg);
+  }
+  .is-focus .cra-clock__n {
+    color: var(--signal);
+    font-style: italic;
+  }
+  .cra-clock__unit {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .cra-clock__name {
+    font-size: 1.25rem !important;
+    line-height: 1.2;
+  }
+  .cra-clock__k {
+    margin-bottom: var(--s-1) !important;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .cra-clock__ask p:last-child {
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .cra-clock__ready p:last-child {
+    color: var(--fg);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .cra-clock__foot {
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.125rem;
+    line-height: 1.45;
+    color: var(--fg);
+    max-width: 60ch;
+    text-wrap: balance;
+  }
+
+  /* Phone and tablet: a vertical rail ------------------------------------- */
+  @media (max-width: 959.98px) {
+    .cra-clock__station {
+      position: relative;
+      display: grid;
+      gap: var(--s-2);
+      padding: var(--s-5) 0 var(--s-6) var(--s-6);
+    }
+    /* The rail: solid between stops, dashed into the last one (days, not hours). */
+    .cra-clock__station::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: calc(var(--s-5) + 1.2rem);
+      bottom: calc(-1 * (var(--s-5) + 0.4rem));
+      border-left: var(--rule-heavy) solid var(--rule-strong);
+    }
+    .cra-clock__station.is-break::before {
+      border-left-style: dashed;
+    }
+    .cra-clock__station.is-last::before {
+      display: none;
+    }
+    /* The stop. */
+    .cra-clock__station::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: calc(var(--s-5) + 0.85rem);
+      width: 12px;
+      height: 12px;
+      border: var(--rule-heavy) solid var(--rule-strong);
+      border-radius: 50%;
+      background: var(--bg);
+    }
+    .cra-clock__station.is-focus::after {
+      border-color: var(--signal);
+      background: var(--signal);
+    }
+    .cra-clock__name {
+      margin-bottom: var(--s-2) !important;
+    }
+    .cra-clock__ask,
+    .cra-clock__ready {
+      padding-top: var(--s-2);
+    }
+    .cra-clock__ready {
+      padding-top: var(--s-3);
+      border-top: var(--hair) solid var(--rule-faint);
+    }
+    .cra-clock__foot {
+      margin-top: var(--s-2);
+    }
+  }
+
+  /* Desktop: one subgrid, a label column and four stations ---------------- */
+  @media (min-width: 960px) {
+    .cra-clock__body {
+      display: grid;
+      grid-template-columns: 9.5rem repeat(var(--stations), minmax(0, 1fr));
+      grid-template-rows: auto auto auto auto;
+      column-gap: var(--s-6);
+    }
+    .cra-clock__keys {
+      display: grid;
+      grid-column: 1;
+      grid-row: 1 / span 4;
+      grid-template-rows: subgrid;
+    }
+    .cra-clock__stations {
+      display: grid;
+      grid-column: 2 / -1;
+      grid-row: 1 / span 4;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+    .cra-clock__station {
+      position: relative;
+      display: grid;
+      grid-row: 1 / span 4;
+      grid-template-rows: subgrid;
+    }
+
+    /* Row 1: the axis. Each station draws its own segment and stop. */
+    .cra-clock__key--mark,
+    .cra-clock__mark {
+      padding-top: calc(var(--s-6) + 6px);
+      padding-bottom: var(--s-4);
+    }
+    .cra-clock__station::before {
+      content: '';
+      position: absolute;
+      top: var(--s-5);
+      left: 0;
+      right: calc(-1 * var(--s-6));
+      border-top: var(--rule-heavy) solid var(--rule-strong);
+    }
+    .cra-clock__station.is-break::before {
+      border-top-style: dashed;
+    }
+    .cra-clock__station.is-last::before {
+      right: 0;
+      border-top-color: var(--rule);
+      border-top-style: solid;
+    }
+    .cra-clock__station::after {
+      content: '';
+      position: absolute;
+      top: calc(var(--s-5) - 6px);
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border: var(--rule-heavy) solid var(--rule-strong);
+      border-radius: 50%;
+      background: var(--bg);
+    }
+    .cra-clock__station.is-focus::after {
+      border-color: var(--signal);
+      background: var(--signal);
+    }
+    .cra-clock__n {
+      font-size: 3.0625rem;
+    }
+
+    /* Row 2: the station name. */
+    .cra-clock__name {
+      padding-bottom: var(--s-5);
+    }
+
+    /* Rows 3 and 4: ruled like a register. Labels live in the key column. */
+    .cra-clock__k {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      margin: -1px !important;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .cra-clock__ask,
+    .cra-clock__ready,
+    .cra-clock__key:not(.cra-clock__key--mark):not(.cra-clock__key--name) {
+      padding-block: var(--s-4) var(--s-5);
+      border-top: var(--hair) solid var(--rule);
+    }
+    .cra-clock__key {
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+      line-height: 1.5;
+    }
+    .cra-clock__key--mark {
+      align-self: start;
+    }
+    .cra-clock__key--ready {
+      color: var(--fg);
+    }
+    .cra-clock__foot {
+      margin-left: calc(9.5rem + var(--s-6));
+      max-width: none;
+    }
+  }
+</style>

@@ -1,0 +1,252 @@
+---
+/**
+ * WorkContents — the right-hand sheet in the /work/ intro: the index of this
+ * record. One ruled line per product, keyed by its own accent (the same 4px
+ * rule its plate carries), with what it proves; then the study, the demos and
+ * the notes. Every line jumps down the page. Styled as an Evidence Sheet.
+ * Below 960px it folds to one line ("07 products · jump to") so a phone
+ * reaches the first product without scrolling past ten rows.
+ */
+import Arrow from '../record/Arrow.astro';
+import DateStamp from '../record/DateStamp.astro';
+import type { WorkProduct } from './WorkData';
+
+export interface Props {
+  products: WorkProduct[];
+  more: { href: string; label: string; note: string }[];
+  checked: string;
+  class?: string;
+}
+const { products, more, checked, class: className = '' } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<nav
+  class:list={['work-contents', className]}
+  aria-labelledby="work-contents-label"
+>
+  <details class="work-contents__fold" open data-work-fold>
+    <summary class="work-contents__head">
+      <span id="work-contents-label" class="work-contents__wide"
+        >In this record</span
+      >
+      <span class="work-contents__ref work-contents__wide"
+        >{pad(products.length)} products</span
+      >
+      <span class="work-contents__narrow">
+        {pad(products.length)} products · jump to
+        <Arrow dir="down" />
+      </span>
+    </summary>
+    <ol class="work-contents__list">
+      {
+        products.map((p) => (
+          <li style={p.accent ? `--tick: ${p.accent}` : undefined}>
+            <a href={`#${p.id}`}>
+              <span class="work-contents__tick" aria-hidden="true" />
+              <span class="work-contents__name">{p.name}</span>
+              <span class="work-contents__proves">{p.proves}</span>
+              <Arrow dir="down" />
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <ul class="work-contents__more">
+      {
+        more.map((m) => (
+          <li>
+            <a href={m.href}>
+              <span class="work-contents__name">{m.label}</span>
+              <span class="work-contents__proves">{m.note}</span>
+              <Arrow dir="down" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+  <p class="work-contents__foot">
+    <DateStamp
+      date={checked}
+      label="Every product link answered"
+      tone="plain"
+    />
+  </p>
+</nav>
+
+<script>
+  // Open from 960px (the sheet sits beside the intro), folded below it.
+  const mq = window.matchMedia('(min-width: 960px)');
+  for (const fold of document.querySelectorAll<HTMLDetailsElement>(
+    '[data-work-fold]'
+  )) {
+    const set = () => {
+      fold.open = mq.matches;
+    };
+    set();
+    mq.addEventListener('change', set);
+    fold.querySelector('summary')?.addEventListener('click', (e) => {
+      if (mq.matches) e.preventDefault();
+    });
+  }
+</script>
+
+<style>
+  .work-contents {
+    background: var(--bg-raised);
+    border: var(--hair) solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--sheet-shadow);
+    color: var(--fg);
+  }
+  .work-contents__head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-3) var(--s-5);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .work-contents__ref {
+    font-variant-numeric: tabular-nums;
+  }
+  summary.work-contents__head {
+    list-style: none;
+  }
+  summary.work-contents__head::-webkit-details-marker {
+    display: none;
+  }
+  .work-contents__narrow {
+    display: none;
+  }
+  @media (max-width: 959px) {
+    summary.work-contents__head {
+      align-items: center;
+      min-height: 48px;
+      cursor: pointer;
+      border-bottom: 0;
+    }
+    .work-contents__fold[open] summary.work-contents__head {
+      border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    }
+    .work-contents__wide {
+      display: none;
+    }
+    .work-contents__narrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+    }
+    .work-contents__narrow :global(.rec-arrow) {
+      width: 11px;
+      height: 11px;
+      color: var(--accent);
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+    .work-contents__fold[open] .work-contents__narrow :global(.rec-arrow) {
+      transform: rotate(180deg);
+    }
+    .work-contents__foot {
+      display: none;
+    }
+  }
+  .work-contents__list,
+  .work-contents__more {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .work-contents__more {
+    border-top: var(--hair) solid var(--rule);
+  }
+  .work-contents li + li {
+    border-top: var(--hair) solid var(--rule-faint);
+  }
+  .work-contents a {
+    display: grid;
+    grid-template-columns: 4px minmax(0, 1fr) auto;
+    grid-template-areas: 'tick name arrow' 'tick proves arrow';
+    column-gap: var(--s-4);
+    row-gap: 1px;
+    align-items: center;
+    min-height: 48px;
+    padding: var(--s-2) var(--s-5);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color var(--dur-1) var(--ease-out);
+  }
+  .work-contents__more a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'name arrow' 'proves arrow';
+  }
+  .work-contents a:hover {
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
+  }
+  .work-contents__tick {
+    grid-area: tick;
+    align-self: stretch;
+    width: 4px;
+    background: var(--tick, var(--fg));
+  }
+  .work-contents__name {
+    grid-area: name;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .work-contents a:hover .work-contents__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--accent);
+  }
+  .work-contents__proves {
+    grid-area: proves;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--fg-soft);
+  }
+  .work-contents a :global(.rec-arrow) {
+    grid-area: arrow;
+    width: 12px;
+    height: 12px;
+    color: var(--fg-soft);
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out);
+  }
+  .work-contents a:hover :global(.rec-arrow) {
+    color: var(--accent);
+    transform: translateY(2px);
+  }
+  /* On a phone the index stays a quick jump list: names only. */
+  @media (max-width: 599px) {
+    .work-contents__proves {
+      display: none;
+    }
+    .work-contents a {
+      min-height: 44px;
+      padding-block: var(--s-1);
+    }
+  }
+  .work-contents__foot {
+    padding: var(--s-3) var(--s-5) var(--s-4);
+    border-top: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    color: var(--fg-soft);
+  }
+  .work-contents__foot :global(.rec-stamp) {
+    font-size: 0.75rem;
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+</style>

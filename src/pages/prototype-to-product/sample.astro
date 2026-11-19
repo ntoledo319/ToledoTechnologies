@@ -1,0 +1,624 @@
+---
+/**
+ * /prototype-to-product/sample/ — the labelled sample scope receipt (roadmap
+ * P2.27): a fictional product at the floor price, with the story list (the
+ * scope cap), in and out of scope, the acceptance checks and the milestone
+ * billing. Labelled "Demo — fictional company, synthetic data" at the top, in
+ * the receipt's head and at its foot. Linked from /prototype-to-product/.
+ *
+ * Payments show as shares of the quoted price, never as instalment figures:
+ * the price itself comes from prices.ts. Proposed terms P1, P8 and P9 are left
+ * out until Nick rules on them.
+ */
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import Arrow from '../../components/record/Arrow.astro';
+import P2pScope from '../../components/p2p/P2pScope.astro';
+import P2pPaymentRail from '../../components/p2p/P2pPaymentRail.astro';
+import P2pLedger from '../../components/p2p/P2pLedger.astro';
+import P2pChecks from '../../components/p2p/P2pChecks.astro';
+import P2pBrief from '../../components/p2p/P2pBrief.astro';
+import P2pDemoBadge from '../../components/p2p/P2pDemoBadge.astro';
+import {
+  P2P,
+  TERMS_AS_OF,
+  CAP,
+  PAYMENTS,
+  LEDGER,
+  DEMO,
+  DEMO_LABEL,
+  STORIES,
+  PARKED,
+  DEMO_IN,
+  DEMO_OUT,
+  DEMO_CHECKS
+} from '../../components/p2p/P2pData';
+import { usd } from '../../data/prices';
+import { briefHref, CONTACT_EMAIL, LEGAL_NAME, OWNER } from '../../data/site';
+
+const offer = P2P;
+const SITE = 'https://toledotechnologies.com';
+const price = usd(offer.low);
+const lastStory = STORIES[STORIES.length - 1].id;
+const storyRange = `${STORIES[0].id}–${lastStory}`;
+const ledger = LEDGER.map((r, i) =>
+  i === 0
+    ? {
+        ...r,
+        title: 'Brief, then this receipt',
+        body: 'Free, in writing, within 1 business day of the brief.'
+      }
+    : r
+);
+const briefUrl = briefHref('p2p-sample', { service: 'custom' });
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: offer.name,
+        item: `${SITE}${offer.href}`
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: 'Sample scope receipt',
+        item: `${SITE}${offer.href}sample/`
+      }
+    ]
+  }
+];
+---
+
+<RecordLayout
+  title={`Sample scope receipt · ${offer.name}`}
+  description={`${DEMO_LABEL}. A sample ${offer.name} scope receipt: ${STORIES.length} named stories, what is out, the checks that decide acceptance and when each payment falls due.`}
+  jsonLd={jsonLd}
+  pageClass="p2p-sample"
+>
+  <div class="demo-band" role="note" aria-label="Demo notice">
+    <div class="rec-shell demo-band__inner">
+      <P2pDemoBadge size="large" />
+      <p>
+        {DEMO.company} does not exist. Every name, story and detail on this page is
+        made up to show the format.
+      </p>
+    </div>
+  </div>
+
+  <PageIntro
+    title="Sample scope receipt"
+    lede={`What comes back within 1 business day of a ${offer.name} brief: the named story list, what is out, the checks that decide acceptance and when each payment falls due. This one is for a fictional company, at the floor price.`}
+    stamp={{ date: TERMS_AS_OF, label: 'Terms as of' }}
+  >
+    <a class="rec-btn" href={briefUrl}>Get your own receipt<Arrow /></a>
+    <a class="rec-link" href={offer.href}>{offer.name}<Arrow /></a>
+  </PageIntro>
+
+  <section class="rec-section paper" aria-label="The sample receipt">
+    <div class="rec-shell">
+      <article class="receipt" aria-labelledby="receipt-title">
+        <!-- Head --------------------------------------------------------->
+        <header class="receipt__head">
+          <div class="receipt__top">
+            <span class="receipt__kind">Scope receipt</span>
+            <span class="receipt__ref">{DEMO.ref}</span>
+            <P2pDemoBadge class="receipt__badge" />
+          </div>
+          <h2 id="receipt-title">
+            {DEMO.company}<span class="receipt__title-sep">:</span>
+            <span class="receipt__title-sub">{DEMO.workflow.toLowerCase()}</span
+            >
+          </h2>
+          <dl class="receipt__meta">
+            <div>
+              <dt>From</dt>
+              <dd>
+                {LEGAL_NAME}<br />{OWNER}<br /><a
+                  href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a
+                >
+              </dd>
+            </div>
+            <div>
+              <dt>For</dt>
+              <dd>
+                The founder, {DEMO.company} (fictional)<br /><span
+                  class="receipt__mono">{DEMO.domain}</span
+                >
+              </dd>
+            </div>
+            <div>
+              <dt>Offer</dt>
+              <dd>{offer.name}</dd>
+            </div>
+            <div>
+              <dt>Fixed price</dt>
+              <dd class="receipt__price">{price}</dd>
+            </div>
+          </dl>
+        </header>
+
+        <!-- The brief ----------------------------------------------------->
+        <section class="receipt__part" aria-labelledby="r-brief">
+          <h3 id="r-brief">The brief, as received</h3>
+          <dl class="receipt__kv">
+            <div><dt>Product</dt><dd>{DEMO.product}</dd></div>
+            <div><dt>Today</dt><dd>{DEMO.prototype}</dd></div>
+            <div><dt>What broke</dt><dd>{DEMO.broke}</dd></div>
+            <div>
+              <dt>Asked for</dt>
+              <dd>
+                The {STORIES.length} stories below, plus {PARKED.length} ideas that
+                sit outside the cap
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Scope cap ----------------------------------------------------->
+        <section class="receipt__part" aria-labelledby="r-cap">
+          <h3 id="r-cap">The scope cap</h3>
+          <ul class="receipt__cap" aria-label="The cap at this price">
+            <li>
+              <span class="receipt__cap-k">Workflow</span><span
+                >{DEMO.workflow}</span
+              >
+            </li>
+            <li>
+              <span class="receipt__cap-k">Roles</span><span
+                >{DEMO.roles.join(' and ')}</span
+              >
+            </li>
+            <li>
+              <span class="receipt__cap-k">Payment flow</span><span
+                >{DEMO.paymentFlow}</span
+              >
+            </li>
+          </ul>
+          <p class="receipt__note">
+            At {price}: {CAP.workflows.toLowerCase()}, {
+              CAP.roles.toLowerCase()
+            }, {CAP.payments.toLowerCase()}.
+          </p>
+
+          <ol class="stories" aria-label="The story list">
+            {
+              STORIES.map((s) => (
+                <li class="stories__row" id={`story-${s.id.toLowerCase()}`}>
+                  <span class="stories__id">{s.id}</span>
+                  <span class="stories__role">{s.role}</span>
+                  <span class="stories__body">
+                    <span class="stories__title">{s.title}</span>
+                    <span class="stories__text">{s.text}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="receipt__clause">
+            This receipt covers {storyRange} at the fixed price. Any other story is
+            a change order or a later phase.
+          </p>
+        </section>
+
+        <!-- In and out ---------------------------------------------------->
+        <section class="receipt__part" aria-labelledby="r-scope">
+          <h3 id="r-scope">In and out of scope</h3>
+          <P2pScope
+            inLines={DEMO_IN}
+            outLines={DEMO_OUT}
+            parked={PARKED}
+            headingLevel={4}
+            idPrefix="r-scope"
+            parkedTitle="Raised in the brief, outside the cap"
+          />
+        </section>
+
+        <!-- Checks -------------------------------------------------------->
+        <section class="receipt__part" aria-labelledby="r-checks">
+          <h3 id="r-checks">Acceptance checks</h3>
+          <p class="receipt__lede">
+            Agreed in writing at Milestone 1. The founder runs them on staging;
+            the {offer.split[2]}% payment falls due only when all six pass.
+          </p>
+          <P2pChecks
+            checks={DEMO_CHECKS}
+            label="The six acceptance checks for this receipt"
+          />
+        </section>
+
+        <!-- Billing ------------------------------------------------------->
+        <section class="receipt__part" aria-labelledby="r-billing">
+          <h3 id="r-billing">Milestones and billing</h3>
+          <p class="receipt__lede">
+            Shares of the {price} fixed price. Milestone 1 is delivered inside the
+            first payment and credited to the project. Working days count from the
+            cleared first payment.
+          </p>
+          <P2pPaymentRail
+            offer={offer}
+            payments={PAYMENTS}
+            of={`of ${price}`}
+          />
+          <div class="receipt__ledger">
+            <P2pLedger
+              offer={offer}
+              rows={ledger}
+              label="Milestones and billing, by working day"
+              payHead="Share"
+            />
+          </div>
+        </section>
+
+        <!-- Access -------------------------------------------------------->
+        <section class="receipt__part" aria-labelledby="r-access">
+          <h3 id="r-access">Access and ownership</h3>
+          <dl class="receipt__kv">
+            <div><dt>Repo</dt><dd>{DEMO.short}’s, from day 1</dd></div>
+            <div>
+              <dt>Accounts</dt><dd>
+                Staging and production run on {DEMO.short}’s own accounts
+              </dd>
+            </div>
+            <div>
+              <dt>Production</dt><dd>
+                A role {DEMO.short} grants for the launch window only
+              </dd>
+            </div>
+            <div>
+              <dt>Rights</dt><dd>Full rights pass on the final payment</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Signatures ---------------------------------------------------->
+        <footer class="receipt__foot" aria-labelledby="r-sign">
+          <h3 id="r-sign" class="rec-visually-hidden">Signatures</h3>
+          <div class="receipt__sigs">
+            <div class="receipt__sig">
+              <span class="receipt__line" aria-hidden="true"></span>
+              <span class="receipt__sig-k">Issued for {LEGAL_NAME}</span>
+              <span class="receipt__sig-v">Not signed: demo</span>
+            </div>
+            <div class="receipt__sig">
+              <span class="receipt__line" aria-hidden="true"></span>
+              <span class="receipt__sig-k">Accepted for {DEMO.company}</span>
+              <span class="receipt__sig-v">Not signed: demo</span>
+            </div>
+          </div>
+          <p class="receipt__demo">
+            <P2pDemoBadge />
+            <span
+              >Synthetic data. {DEMO.company} is not a client and does not exist.</span
+            >
+          </p>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <P2pBrief
+    title="Get your own receipt."
+    body="Send the brief: the workflow, who uses it and how money moves through it. A receipt like this one, with your stories, your checks and your price, comes back in writing within 1 business day."
+    href={briefUrl}
+    label="Describe the job"
+  >
+    <a class="sample-back" href={offer.href}>Back to {offer.name}<Arrow /></a>
+  </P2pBrief>
+</RecordLayout>
+
+<style>
+  /* Demo band: the first thing on the page ------------------------------- */
+  .demo-band {
+    border-bottom: var(--hair) solid var(--rule);
+    background: var(--bg-deep);
+  }
+  .demo-band__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    padding-block: var(--s-4);
+  }
+  .demo-band p {
+    font-size: 0.9375rem;
+    color: var(--fg);
+  }
+
+  /* The paper the receipt sits on --------------------------------------- */
+  .paper {
+    background: var(--bg-deep);
+  }
+  .receipt {
+    max-width: 1040px;
+    margin-inline: auto;
+    padding: var(--s-5) var(--s-4) var(--s-6);
+    background: var(--bg-raised);
+    border: var(--hair) solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--sheet-shadow);
+  }
+  @media (min-width: 720px) {
+    .receipt {
+      padding: var(--s-7) var(--s-7) var(--s-7);
+    }
+  }
+
+  /* Head */
+  .receipt__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    padding-bottom: var(--s-3);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .receipt__kind {
+    color: var(--fg);
+  }
+  .receipt__ref {
+    font-variant-numeric: tabular-nums;
+  }
+  .receipt__top :global(.receipt__badge) {
+    margin-left: auto;
+  }
+  .receipt__head h2 {
+    margin-top: var(--s-6);
+    font-size: var(--fs-h1);
+    line-height: 1.08;
+    letter-spacing: var(--track-display);
+    max-width: 20ch;
+  }
+  .receipt__title-sep {
+    color: var(--fg-soft);
+  }
+  .receipt__title-sub {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .receipt__meta {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: var(--s-6) 0 0;
+    border-top: var(--hair) solid var(--rule);
+  }
+  .receipt__meta > div {
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .receipt__meta dt,
+  .receipt__kv dt,
+  .receipt__cap-k,
+  .receipt__sig-k {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .receipt__meta dd {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .receipt__mono {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+  }
+  .receipt__meta .receipt__price {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 720px) {
+    .receipt__meta {
+      grid-template-columns: 1.4fr 1.4fr 1fr 0.8fr;
+      column-gap: var(--s-5);
+    }
+  }
+
+  /* Parts */
+  .receipt__part {
+    margin-top: var(--s-8);
+  }
+  .receipt__part > h3 {
+    margin-bottom: var(--s-5);
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .receipt__lede {
+    margin-bottom: var(--s-5);
+    color: var(--fg-soft);
+    max-width: 62ch;
+  }
+  .receipt__kv {
+    margin: 0;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .receipt__kv > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .receipt__kv dt {
+    padding-top: 4px;
+  }
+  .receipt__kv dd {
+    margin: 0;
+  }
+
+  /* Scope cap */
+  .receipt__cap {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .receipt__cap li {
+    display: grid;
+    gap: 2px;
+    padding: var(--s-4) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .receipt__cap li > span:last-child {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .receipt__note {
+    margin-top: var(--s-3);
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 720px) {
+    .receipt__cap {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s-5);
+    }
+  }
+
+  /* Story list */
+  .stories {
+    margin: var(--s-7) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .stories__row {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: var(--s-3);
+    row-gap: 2px;
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule-faint);
+    scroll-margin-top: 96px;
+  }
+  .stories__id {
+    grid-row: span 2;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    padding-top: 2px;
+  }
+  .stories__role {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .stories__body {
+    display: grid;
+    gap: 2px;
+  }
+  .stories__title {
+    font-weight: 600;
+  }
+  .stories__text {
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .receipt__clause {
+    margin-top: var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-raised));
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  @media (min-width: 720px) {
+    .stories__row {
+      grid-template-columns: 3.5rem 6.5rem 12rem minmax(0, 1fr);
+      column-gap: var(--s-5);
+      align-items: baseline;
+    }
+    .stories__id {
+      grid-row: auto;
+    }
+    .stories__body {
+      display: contents;
+    }
+  }
+
+  .receipt__ledger {
+    margin-top: var(--s-7);
+  }
+
+  /* Signatures */
+  .receipt__foot {
+    margin-top: var(--s-8);
+    padding-top: var(--s-6);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .receipt__sigs {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .receipt__sig {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .receipt__line {
+    display: block;
+    height: var(--s-8);
+    border-bottom: var(--hair) solid var(--rule-strong);
+  }
+  .receipt__sig-v {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--fg-soft);
+  }
+  .receipt__demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    margin-top: var(--s-7);
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 720px) {
+    .receipt__sigs {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--s-8);
+    }
+  }
+
+  .sample-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+  }
+  .sample-back :global(.rec-arrow) {
+    width: 12px;
+    height: 12px;
+  }
+</style>

@@ -1,0 +1,82 @@
+{
+  "_demo": "DEMO - fictional company, synthetic data (Quarrytide Logistics). Shape of the al2023-gate offline inventory.",
+  "findings": [
+    {
+      "resource_type": "launch_template",
+      "resource_id": "lt-0c7a1e9f3b5d20481",
+      "region": "us-east-1",
+      "account_id": "111122223333",
+      "ami_id": "ami-0a1c3e5f7b9d11223",
+      "ami_description": "amzn2-ami-kernel-5.10-hvm-2.0.20250929.0-x86_64-gp2",
+      "notes": [
+        "used by ASG qt-prod-dispatch-asg"
+      ]
+    },
+    {
+      "resource_type": "ec2_instance",
+      "resource_id": "i-0d4f6a8c0e2b41357",
+      "region": "us-east-1",
+      "account_id": "111122223333",
+      "ami_id": "ami-0a1c3e5f7b9d11223",
+      "ami_description": "amzn2-ami-kernel-5.10-hvm-2.0.20250929.0-x86_64-gp2",
+      "notes": [
+        "qt-prod-dispatch-asg"
+      ]
+    },
+    {
+      "resource_type": "ec2_instance",
+      "resource_id": "i-0e5a7b9c1d3f52468",
+      "region": "us-east-1",
+      "account_id": "111122223333",
+      "ami_id": "ami-0a1c3e5f7b9d11223",
+      "ami_description": "amzn2-ami-kernel-5.10-hvm-2.0.20250929.0-x86_64-gp2",
+      "notes": [
+        "qt-prod-dispatch-asg"
+      ]
+    },
+    {
+      "resource_type": "launch_template",
+      "resource_id": "lt-03b5d7f9a1c360592",
+      "region": "us-east-1",
+      "account_id": "111122223333",
+      "ami_id": "ami-0a1c3e5f7b9d11223",
+      "ami_description": "amzn2-ami-kernel-5.10-hvm-2.0.20250929.0-x86_64-gp2",
+      "notes": [
+        "used by ASG qt-staging-dispatch-asg"
+      ]
+    },
+    {
+      "resource_type": "ec2_instance",
+      "resource_id": "i-0f6b8c0d2e4a63579",
+      "region": "us-east-1",
+      "account_id": "111122223333",
+      "ami_id": "ami-0a1c3e5f7b9d11223",
+      "ami_description": "amzn2-ami-kernel-5.10-hvm-2.0.20250929.0-x86_64-gp2",
+      "notes": [
+        "qt-staging-dispatch-asg"
+      ]
+    },
+    {
+      "resource_type": "ec2_instance",
+      "resource_id": "i-07c9d1e3f5a274680",
+      "region": "us-east-1",
+      "account_id": "111122223333",
+      "ami_id": "ami-0b2d4f6a8c0e33445",
+      "ami_description": "amzn2-ami-ecs-hvm-2.0.20250925-x86_64-ebs",
+      "notes": [
+        "ECS container instance, cluster qt-prod-workers"
+      ]
+    },
+    {
+      "resource_type": "ec2_instance",
+      "resource_id": "i-01a3c5e7f9b285791",
+      "region": "us-east-1",
+      "account_id": "111122223333",
+      "ami_id": "ami-0c3e5a7b9d1f44556",
+      "ami_description": "Amazon Linux 2023 AMI 2023.9.20251027.0 x86_64 HVM kernel-6.1",
+      "notes": [
+        "qt-dev-dispatch-asg, moved by hand in October"
+      ]
+    }
+  ]
+}

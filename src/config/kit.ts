@@ -1,4 +1,9 @@
 import release from '../data/kit-release.json';
+import { KITS } from '../data/prices';
+
+// Prices come from the one price file (scripts/gen-prices.mjs).
+const [KIT_SINGLE_PRICE, KIT_CONSULTANCY_PRICE] =
+  KITS.skus.migrationAcceptanceKit.prices;
 
 /**
  * Migration Acceptance Kit — the single place the product's facts live.
@@ -55,7 +60,7 @@ export const KIT_OFFERS: KitOffer[] = [
   {
     id: 'single',
     name: 'Single-organisation licence',
-    price: 240,
+    price: KIT_SINGLE_PRICE,
     currency: 'USD',
     who: 'One company, migrating its own data.',
     grants: [
@@ -69,7 +74,7 @@ export const KIT_OFFERS: KitOffer[] = [
   {
     id: 'consultancy',
     name: 'Consultancy licence',
-    price: 600,
+    price: KIT_CONSULTANCY_PRICE,
     currency: 'USD',
     who: 'An agency or consultancy migrating data for clients.',
     grants: [

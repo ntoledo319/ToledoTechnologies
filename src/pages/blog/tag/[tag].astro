@@ -50,6 +50,7 @@ function formatDate(date: Date): string {
   title={`${displayTag} — Blog`}
   description={`Articles about ${tag.toLowerCase()} from Toledo Technologies. Practical insights on software development, debugging, and shipping code.`}
   jsonLd={jsonLd}
+  noindex
   realmGlow="0.58 0.12 210"
   realmBg="0.985 0.008 45"
   realmText="0.11 0.03 45"
@@ -136,7 +137,7 @@ function formatDate(date: Date): string {
         </p>
         <div class="flex flex-wrap gap-4">
           <a href="/blog" class="btn-secondary">All Posts</a>
-          <a href="/services" class="btn-primary shadow-engine-glow"
+          <a href="/pricing/" class="btn-primary shadow-engine-glow"
             >View Services</a
           >
         </div>

@@ -1,0 +1,31 @@
+---
+/*
+ * The browser half of Analytics.astro, which renders this only when a token
+ * is set and the build is not a preview. A bundled module script: it runs
+ * once per full page load (ClientRouter swaps do not re-run it) and adds the
+ * Cloudflare beacon CF_BEACON_DELAY_MS after the load event.
+ */
+---
+
+<script>
+  import {
+    CF_BEACON_DELAY_MS,
+    CF_BEACON_SRC,
+    CF_BEACON_TOKEN
+  } from '../config/analytics';
+
+  const addBeacon = () => {
+    if (document.querySelector('script[data-cf-beacon]')) return;
+    const tag = document.createElement('script');
+    tag.defer = true;
+    tag.src = CF_BEACON_SRC;
+    tag.setAttribute(
+      'data-cf-beacon',
+      JSON.stringify({ token: CF_BEACON_TOKEN })
+    );
+    document.body.appendChild(tag);
+  };
+  const later = () => window.setTimeout(addBeacon, CF_BEACON_DELAY_MS);
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
+</script>

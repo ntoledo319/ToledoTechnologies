@@ -1,0 +1,133 @@
+---
+/**
+ * OfferHero — the one opening for every offer page. Left 7 columns: the H1,
+ * a one-sentence lede, the Price Rail and two actions. Right 5 columns: the
+ * offer's Evidence Sheet (slot "sheet"), the artifact a buyer reads first.
+ *
+ *   <OfferHero title={offer.name} lede="…" offer={offer}
+ *     stamp={{ date: '2026-11-08', label: 'Scope as of' }} note="Engineering, not legal advice">
+ *     <a class="rec-btn" href="…">Describe the job<Arrow /></a>
+ *     <a class="rec-link" href="…">Run the free check first<Arrow dir="out" /></a>
+ *     <p slot="after">…</p>
+ *     <EvidenceSheet slot="sheet" … />
+ *   </OfferHero>
+ */
+import DateStamp from './DateStamp.astro';
+import PriceRail from './PriceRail.astro';
+import type { ProjectOffer } from '../../data/prices';
+
+export interface Props {
+  title: string;
+  lede: string;
+  offer: ProjectOffer;
+  stamp?: {
+    date: string;
+    label?: string;
+    tone?: 'verified' | 'live' | 'passed' | 'plain';
+  };
+  note?: string;
+  id?: string;
+}
+const { title, lede, offer, stamp, note, id = 'offer-title' } = Astro.props;
+---
+
+<section class="rec-ohero" aria-labelledby={id}>
+  <div class="rec-shell rec-ohero__grid">
+    <div class="rec-ohero__copy">
+      <h1 id={id}>{title}</h1>
+      <p class="rec-ohero__lede">{lede}</p>
+      <div class="rec-ohero__rail"><PriceRail offer={offer} /></div>
+      <div class="rec-ohero__actions"><slot /></div>
+      <slot name="after" />
+      {
+        (stamp || note) && (
+          <p class="rec-ohero__meta">
+            {stamp && <DateStamp {...stamp} />}
+            {note && <span class="rec-ohero__note">{note}</span>}
+          </p>
+        )
+      }
+    </div>
+    <div class="rec-ohero__sheet">
+      <slot name="sheet" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .rec-ohero {
+    padding-block: var(--s-7) var(--s-8);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .rec-ohero__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .rec-ohero__copy {
+    display: grid;
+    align-content: start;
+    gap: var(--s-5);
+  }
+  .rec-ohero h1 {
+    max-width: 16ch;
+    font-size: var(--fs-h1);
+  }
+  .rec-ohero__lede {
+    max-width: 34ch;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+    color: var(--fg);
+    text-wrap: pretty;
+  }
+  .rec-ohero__rail {
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule);
+    max-width: 44ch;
+  }
+  .rec-ohero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-6);
+  }
+  .rec-ohero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .rec-ohero__note {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg);
+    padding: 3px 7px 2px;
+    background: var(--bg-deep);
+  }
+  @media (min-width: 720px) {
+    .rec-ohero__lede {
+      font-size: 1.375rem;
+    }
+  }
+  @media (min-width: 960px) {
+    .rec-ohero {
+      padding-block: var(--s-8);
+    }
+    .rec-ohero__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .rec-ohero__copy {
+      grid-column: 1 / span 7;
+    }
+    .rec-ohero__sheet {
+      grid-column: 8 / span 5;
+      padding-top: var(--s-2);
+    }
+  }
+</style>

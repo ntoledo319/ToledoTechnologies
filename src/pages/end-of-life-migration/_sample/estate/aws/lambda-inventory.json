@@ -1,0 +1,200 @@
+{
+  "_demo": "DEMO - fictional company, synthetic data (Quarrytide Logistics). Shape of lambda:ListFunctions, as the read-only role would export it.",
+  "Functions": [
+    {
+      "FunctionName": "qt-dev-quote-api",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-dev-quote-api",
+      "Runtime": "nodejs20.x",
+      "Handler": "src/index.handler",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-dev-label-render",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-dev-label-render",
+      "Runtime": "nodejs20.x",
+      "Handler": "src/render.handler",
+      "MemorySize": 1024,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-dev-manifest-import",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-dev-manifest-import",
+      "Runtime": "python3.10",
+      "Handler": "app.handler",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-dev-rate-sync",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-dev-rate-sync",
+      "Runtime": "python3.11",
+      "Handler": "sync.handler",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-dev-scan-ingest",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-dev-scan-ingest",
+      "Runtime": "provided.al2",
+      "Handler": "bootstrap",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "arm64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-staging-quote-api",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-staging-quote-api",
+      "Runtime": "nodejs20.x",
+      "Handler": "src/index.handler",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-staging-label-render",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-staging-label-render",
+      "Runtime": "nodejs20.x",
+      "Handler": "src/render.handler",
+      "MemorySize": 1024,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-staging-manifest-import",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-staging-manifest-import",
+      "Runtime": "python3.10",
+      "Handler": "app.handler",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-staging-rate-sync",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-staging-rate-sync",
+      "Runtime": "python3.11",
+      "Handler": "sync.handler",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-staging-scan-ingest",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-staging-scan-ingest",
+      "Runtime": "provided.al2",
+      "Handler": "bootstrap",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "arm64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-prod-quote-api",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-prod-quote-api",
+      "Runtime": "nodejs20.x",
+      "Handler": "src/index.handler",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-prod-label-render",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-prod-label-render",
+      "Runtime": "nodejs20.x",
+      "Handler": "src/render.handler",
+      "MemorySize": 1024,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-prod-manifest-import",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-prod-manifest-import",
+      "Runtime": "python3.10",
+      "Handler": "app.handler",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-prod-rate-sync",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-prod-rate-sync",
+      "Runtime": "python3.11",
+      "Handler": "sync.handler",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "x86_64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    },
+    {
+      "FunctionName": "qt-prod-scan-ingest",
+      "FunctionArn": "arn:aws:lambda:us-east-1:111122223333:function:qt-prod-scan-ingest",
+      "Runtime": "provided.al2",
+      "Handler": "bootstrap",
+      "MemorySize": 512,
+      "PackageType": "Zip",
+      "Architectures": [
+        "arm64"
+      ],
+      "Region": "us-east-1",
+      "AccountId": "111122223333"
+    }
+  ]
+}

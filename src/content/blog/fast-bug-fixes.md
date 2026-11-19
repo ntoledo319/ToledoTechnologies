@@ -73,10 +73,10 @@ When you hire us to fix a bug, you get:
 
 No mystery. No drama. Just clean fixes.
 
-The same evidence discipline applies to public research: the [Field Notes](/case-studies/)
+The same evidence discipline applies to public research: the [Field Notes](/work/)
 separate observed measurements, working hypotheses, and unknowns instead of
 turning a debugging story into a client claim.
 
 ---
 
-**Need something fixed?** [Tell us what's broken](/contact?subject=Bug%20Fix) and we'll take it from there. You can also [explore our full service list](/services) to see how we help.
+**Need something fixed?** [Tell us what's broken](/brief/?subject=Bug%20Fix) and we'll take it from there. You can also [explore our full service list](/pricing/) to see how we help.

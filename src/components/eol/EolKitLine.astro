@@ -1,0 +1,43 @@
+---
+/**
+ * EolKitLine — the one line on /kit/ under the price (roadmap P1.68):
+ * "Need the migration itself done? Fixed-scope projects from US$7,500",
+ * linking /end-of-life-migration/?from=kit. The figure comes from prices.ts.
+ * Set from the Record tokens: /kit/ is a RecordLayout page.
+ */
+import { project, usd } from '../../data/prices';
+
+const eol = project('end-of-life-migration-sprint');
+const href = `${eol.href}?from=kit`;
+---
+
+<p class="eol-kit-line">
+  <span class="eol-kit-line__q">Need the migration itself done?</span>
+  <a href={href}
+    >Fixed-scope projects from US{usd(eol.low)}<span aria-hidden="true">
+      →</span
+    ></a
+  >
+</p>
+
+<style>
+  .eol-kit-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1rem;
+    border-top: var(--hair, 1px) solid var(--rule, rgba(24, 22, 19, 0.22));
+  }
+  .eol-kit-line__q {
+    font-family: 'Lora', 'Lora Fallback', 'Lora Fallback Noto', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+  }
+  .eol-kit-line a {
+    color: var(--accent, inherit);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

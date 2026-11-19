@@ -1,0 +1,488 @@
+/*
+ * TOLEDO RECORD — the hub's one token set.
+ *
+ * Every page is a dated record a stranger can check. Two modes share one set of
+ * semantic tokens:
+ *   Paper  — the hub's warm paper and ink (default, light).
+ *   Carbon — Toledo Web's dark editorial ground, bone text, champagne accent.
+ * Hex values are the live ones from main/src/styles (--commercial-*) and
+ * satellites/web/css/base.css; contrast ratios are in FOUNDATION.md.
+ *
+ * Theming only switches on pages whose <html> carries .rec-themed (RecordLayout).
+ * Legacy layouts keep Paper, so the shared header and footer never sit dark on
+ * a light page.
+ *
+ * Import order: this file first, then component styles. No Tailwind here.
+ */
+
+:root {
+  /* ---- Raw palette (never use these in components; use semantic tokens) ---- */
+  --paper: #f2eadb;
+  --paper-deep: #e5d8c2;
+  --paper-raised: #f8f3e9;
+  --ink: #181613;
+  --ink-soft: #514c44;
+  --oxide: #a2382b;
+  --oxide-dark: #70271f;
+  --moss: #315c46;
+  --carbon: #0a0a0a;
+  --carbon-raised: #141414;
+  --carbon-deep: #151412;
+  --bone: #d4cfc7;
+  --bone-muted: #9b9289;
+  --champagne: #e3d5bf;
+  --champagne-strong: #f1e6d3;
+  --rose: #d899a7; /* Toledo Web study only */
+
+  /* ---- Semantic tokens: Paper (default) ---- */
+  --bg: var(--paper);
+  --bg-deep: var(--paper-deep);
+  --bg-raised: var(--paper-raised);
+  --fg: var(--ink);
+  --fg-soft: var(--ink-soft);
+  --accent: var(--oxide);
+  --accent-strong: var(--oxide-dark);
+  --on-accent: #fbf6ec;
+  --live: var(--moss);
+  /* The one meaning colour: urgency, today, the date. Oxide on Paper, a warm
+     signal red on Carbon, so the meaning survives the switch (--accent turns
+     champagne there and stays the action colour). */
+  --signal: var(--oxide);
+  --passed: var(--oxide-dark);
+  --rule: rgba(24, 22, 19, 0.22);
+  --rule-faint: rgba(24, 22, 19, 0.1);
+  --rule-strong: var(--ink);
+  --focus: #c14b38;
+  --selection-bg: var(--oxide);
+  --selection-fg: #fbf6ec;
+  --inverse-bg: var(--ink);
+  --inverse-fg: #ece4d6;
+  --inverse-soft: #b9b0a2;
+  --inverse-accent: var(--champagne);
+  --inverse-accent-strong: var(--champagne-strong);
+  --inverse-rule: rgba(236, 228, 214, 0.18);
+  --sheet-shadow: none; /* a printed record: rules, not shadows */
+  --inverse-on-accent: var(--carbon);
+  --inverse-focus: var(--champagne);
+  --inverse-edge: var(
+    --inverse-bg
+  ); /* the brief band's top rule: invisible on Paper */
+  color-scheme: light;
+
+  /* ---- Type ---- */
+  --font-display:
+    'Lora', 'Lora Fallback', 'Lora Fallback Noto', 'Iowan Old Style', Georgia,
+    serif;
+  --font-body:
+    'Outfit', 'Outfit Fallback', 'Outfit Fallback Roboto',
+    'Outfit Fallback Noto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* 1.25 scale: 13 · 16 · 20 · 25 · 31 · 39 · 49. Fluid between 390 and 1440px. */
+  --fs-mono: 0.8125rem; /* 13 */
+  --fs-small: 0.9375rem; /* 15, captions under 390px only */
+  --fs-body: clamp(1rem, 0.9768rem + 0.0952vw, 1.0625rem); /* 16 → 17 */
+  --fs-lede: 1.25rem; /* 20 */
+  --fs-h3: clamp(1.25rem, 1.1339rem + 0.4762vw, 1.5625rem); /* 20 → 25 */
+  --fs-h2: clamp(1.5625rem, 1.4232rem + 0.5714vw, 1.9375rem); /* 25 → 31 */
+  --fs-h1: clamp(2.125rem, 1.7768rem + 1.4286vw, 3.0625rem); /* 34 → 49 */
+  --fs-display: clamp(
+    2.5rem,
+    1.6rem + 3.2vw,
+    5.25rem
+  ); /* 40 → 84, the homepage headline only */
+  --fs-sign: 1.25rem; /* 20, signature italic */
+  --lh-tight: 1.05;
+  --lh-head: 1.18;
+  --lh-body: 1.6;
+  --track-mono: 0.06em;
+  --track-display: -0.022em;
+  --measure: 68ch;
+
+  /* ---- Space: 4-pt base ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --gutter: 16px;
+  --page-max: 1200px;
+  --section-y: clamp(var(--s-8), 5vw + 2rem, var(--s-9) + var(--s-5));
+
+  /* ---- Lines ---- */
+  --hair: 1px;
+  --rule-heavy: 2px;
+  --radius: 2px;
+
+  /* ---- Motion ---- */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (min-width: 720px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+/* ---- Carbon: system preference, unless the visitor chose Paper ---- */
+@media (prefers-color-scheme: dark) {
+  :root.rec-themed:not([data-theme='light']) {
+    --bg: var(--carbon);
+    --bg-deep: var(--carbon-deep);
+    --bg-raised: var(--carbon-raised);
+    --fg: var(--bone);
+    --fg-soft: var(--bone-muted);
+    --accent: var(--champagne);
+    --accent-strong: #f1e6d3;
+    --on-accent: var(--carbon);
+    --live: var(--bone);
+    --passed: var(--champagne);
+    --rule: #2a2a2a;
+    --rule-faint: #1f1f1f;
+    --rule-strong: rgba(232, 224, 216, 0.55);
+    --focus: var(--champagne);
+    --selection-bg: var(--champagne);
+    --selection-fg: var(--carbon);
+    --inverse-bg: var(--carbon-raised);
+    --inverse-fg: var(--bone);
+    --inverse-soft: var(--bone-muted);
+    --inverse-accent: var(--champagne);
+    --inverse-accent-strong: var(--champagne-strong);
+    --inverse-on-accent: var(--carbon);
+    --inverse-focus: var(--champagne);
+    --inverse-rule: #2a2a2a;
+    --inverse-edge: var(--champagne);
+    --signal: #e0846f;
+    --sheet-shadow: none;
+    color-scheme: dark;
+  }
+}
+/* ---- Carbon: explicit choice ---- */
+:root.rec-themed[data-theme='dark'] {
+  --bg: var(--carbon);
+  --bg-deep: var(--carbon-deep);
+  --bg-raised: var(--carbon-raised);
+  --fg: var(--bone);
+  --fg-soft: var(--bone-muted);
+  --accent: var(--champagne);
+  --accent-strong: #f1e6d3;
+  --on-accent: var(--carbon);
+  --live: var(--bone);
+  --passed: var(--champagne);
+  --rule: #2a2a2a;
+  --rule-faint: #1f1f1f;
+  --rule-strong: rgba(232, 224, 216, 0.55);
+  --focus: var(--champagne);
+  --selection-bg: var(--champagne);
+  --selection-fg: var(--carbon);
+  --inverse-bg: var(--carbon-raised);
+  --inverse-fg: var(--bone);
+  --inverse-soft: var(--bone-muted);
+  --inverse-accent: var(--champagne);
+  --inverse-accent-strong: var(--champagne-strong);
+  --inverse-on-accent: var(--carbon);
+  --inverse-focus: var(--champagne);
+  --inverse-rule: #2a2a2a;
+  --inverse-edge: var(--champagne);
+  --signal: #e0846f;
+  --sheet-shadow: none;
+  color-scheme: dark;
+}
+
+/* =========================================================================
+   Base: only on RecordLayout pages (body.rec)
+   ========================================================================= */
+html.rec-themed {
+  background: var(--bg);
+  scrollbar-color: color-mix(in srgb, var(--fg-soft) 55%, transparent) var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.rec-themed {
+    scroll-behavior: smooth;
+  }
+}
+body.rec {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 400;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--accent);
+  accent-color: var(--accent);
+  overflow-x: clip;
+}
+body.rec main {
+  flex: 1 0 auto;
+}
+:where(.rec) *,
+:where(.rec) *::before,
+:where(.rec) *::after {
+  box-sizing: border-box;
+}
+:where(.rec) ::selection {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}
+:where(.rec) :focus {
+  outline: none;
+}
+:where(.rec) :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+:where(.rec) :is(h1, h2, h3, h4) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--fg);
+  text-wrap: balance;
+  font-optical-sizing: auto;
+}
+:where(.rec) h1 {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-display);
+}
+:where(.rec) h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-head);
+  letter-spacing: -0.015em;
+}
+:where(.rec) h3 {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-head);
+  letter-spacing: -0.01em;
+}
+:where(.rec) :is(p, ul, ol, dl, figure) {
+  margin: 0;
+}
+:where(.rec) p {
+  text-wrap: pretty;
+}
+:where(.rec) a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    text-decoration-color var(--dur-1) var(--ease-out);
+}
+:where(.rec) a:hover {
+  text-decoration-color: currentColor;
+}
+:where(.rec) :is(img, svg) {
+  display: block;
+  max-width: 100%;
+}
+:where(.rec) svg {
+  flex: none;
+}
+:where(.rec) :is(time, .tabular) {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* =========================================================================
+   Layout primitives
+   ========================================================================= */
+.rec-shell {
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.rec-section {
+  padding-block: var(--section-y);
+}
+.rec-section + .rec-section {
+  border-top: var(--hair) solid var(--rule);
+}
+/* One full-bleed band per page, at most: the section that carries the page's
+   proof (home: Built and running; offer pages: What done means). */
+.rec-section--band {
+  background: var(--bg-deep);
+}
+/* In Carbon the band is only a shade off the ground: hairlines hold its edges. */
+@media (prefers-color-scheme: dark) {
+  :root.rec-themed:not([data-theme='light']) .rec-section--band {
+    border-block: var(--hair) solid var(--rule);
+  }
+}
+:root.rec-themed[data-theme='dark'] .rec-section--band {
+  border-block: var(--hair) solid var(--rule);
+}
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--s-6);
+}
+.rec-prose {
+  max-width: var(--measure);
+}
+.rec-lede {
+  font-size: var(--fs-lede);
+  line-height: 1.5;
+  color: var(--fg-soft);
+  max-width: 44ch;
+}
+.rec-mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 500;
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.rec-soft {
+  color: var(--fg-soft);
+}
+.rec-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link */
+.rec-skip {
+  position: fixed;
+  left: var(--s-4);
+  top: var(--s-3);
+  z-index: 100;
+  padding: var(--s-2) var(--s-4);
+  background: var(--fg);
+  color: var(--bg);
+  font: 500 var(--fs-mono) / 1.4 var(--font-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.rec-skip:focus-visible {
+  transform: none;
+}
+
+/* =========================================================================
+   Controls
+   ========================================================================= */
+.rec-btn {
+  --btn-bg: var(--accent);
+  --btn-fg: var(--on-accent);
+  --btn-line: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: 0 var(--s-5);
+  border: var(--hair) solid var(--btn-line);
+  border-radius: var(--radius);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: 500 1rem / 1 var(--font-body);
+  letter-spacing: 0.005em;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.rec-btn:hover {
+  --btn-bg: var(--accent-strong);
+  --btn-line: var(--accent-strong);
+}
+.rec-btn:active {
+  transform: translateY(1px);
+}
+.rec-btn[aria-disabled='true'],
+.rec-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.rec-btn--quiet {
+  --btn-bg: transparent;
+  --btn-fg: var(--fg);
+  --btn-line: var(--rule-strong);
+}
+.rec-btn--quiet:hover {
+  --btn-bg: var(--fg);
+  --btn-fg: var(--bg);
+  --btn-line: var(--fg);
+}
+.rec-btn--small {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  font-size: 0.9375rem;
+}
+.rec-btn .rec-arrow {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.rec-btn:hover .rec-arrow {
+  transform: translateX(2px);
+}
+
+/* Text link with arrow: the secondary action */
+.rec-link {
+  display: inline;
+  padding-block: 4px;
+  color: var(--accent);
+  font-weight: 500;
+}
+.rec-link .rec-arrow {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  vertical-align: -1px;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.rec-link:hover .rec-arrow--right {
+  transform: translateX(2px);
+}
+.rec-link:hover .rec-arrow--down {
+  transform: translateY(2px);
+}
+.rec-link:hover .rec-arrow--out {
+  transform: translate(1px, -1px);
+}
+
+/* =========================================================================
+   Motion: reduced-motion users get no transforms, only opacity.
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .rec *,
+  .rec *::before,
+  .rec *::after {
+    transition-property:
+      color, background-color, border-color, opacity, text-decoration-color !important;
+    animation: none !important;
+  }
+}

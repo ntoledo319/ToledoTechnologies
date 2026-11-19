@@ -1,3 +1,4 @@
+import { FLOOR_LABEL } from './prices';
 export const workflowOffers = [
   {
     slug: 'repair',
@@ -51,6 +52,35 @@ export const briefServices = [
 ] as const;
 
 export type BriefService = (typeof briefServices)[number][0];
+
+/**
+ * The public "Which project?" menu on /brief/. Each choice maps to one value
+ * of the existing `service` enum (ops/intake.py validates it), and the exact
+ * choice travels in `context` as "offer:<key>". repair, setup, web and mobile
+ * are retired and never listed; care is listed only when ?service=care.
+ */
+export const BRIEF_CHOICES: {
+  key: string;
+  service: BriefService;
+  label: string;
+  hidden?: boolean;
+}[] = [
+  { key: 'eol', service: 'migration', label: 'End-of-Life Migration Sprint' },
+  { key: 'cra', service: 'custom', label: 'CRA Readiness Build' },
+  { key: 'p2p', service: 'custom', label: 'Prototype to Product' },
+  {
+    key: 'other',
+    service: 'custom',
+    label: `Other build (${FLOOR_LABEL.replace(/^Projects /, '')})`
+  },
+  { key: 'unsure', service: 'unsure', label: 'Not sure yet' },
+  {
+    key: 'care',
+    service: 'care',
+    label: 'Care Plan, for a project already delivered',
+    hidden: true
+  }
+];
 
 export function isBriefService(value: string | null): value is BriefService {
   return briefServices.some(([service]) => service === value);

@@ -1,0 +1,294 @@
+---
+/**
+ * WorkEntry — one live product on /work/, set as a record entry: the copy on
+ * the left (name, one outcome line, then a ruled record of what it proves, its
+ * form, what to try, the check it meets and its boundary), the dated plate on
+ * the right. Same composition as the homepage hero: copy left, artifact right.
+ */
+import DateStamp from '../record/DateStamp.astro';
+import Arrow from '../record/Arrow.astro';
+import WorkPlate from './WorkPlate.astro';
+import { tagged, type WorkProduct } from './WorkData';
+
+export interface Props {
+  product: WorkProduct;
+  eager?: boolean;
+}
+const { product: p, eager = false } = Astro.props;
+const x = p.extra;
+const href = tagged(p.href);
+const external = /^https?:/.test(p.href);
+const tryHref = x.try ? tagged(x.try.href) : undefined;
+const tryExternal = x.try ? /^https?:/.test(x.try.href) : false;
+const headingId = `${p.id}-name`;
+---
+
+<article class="work-entry" id={p.id} aria-labelledby={headingId}>
+  <header class="work-entry__head">
+    <h3 class="work-entry__name" id={headingId}>
+      <a href={href} rel={external ? 'noopener' : undefined}>{p.name}</a>
+    </h3>
+    <p class="work-entry__outcome">{p.outcome}</p>
+  </header>
+
+  <WorkPlate
+    class="work-entry__plate"
+    plate={x.plate}
+    name={p.name}
+    host={p.host}
+    href={href}
+    accent={p.accent}
+    eager={eager}
+  />
+
+  <div class="work-entry__body">
+    <dl class="work-entry__record">
+      <div>
+        <dt>Proves</dt>
+        <dd>{p.proves}</dd>
+      </div>
+      <div>
+        <dt>Form</dt>
+        <dd>{p.form}</dd>
+      </div>
+      {
+        x.try && (
+          <div>
+            <dt>Try</dt>
+            <dd>
+              {x.try.text}{' '}
+              <a
+                class="work-entry__try"
+                href={tryHref}
+                rel={tryExternal ? 'noopener' : undefined}
+              >
+                {x.try.label}
+                <Arrow dir={tryExternal ? 'out' : 'right'} />
+              </a>
+              {x.caveat && (
+                <span class="work-entry__caveat">
+                  <a href={x.caveat.href} rel="noopener">
+                    {x.caveat.text}
+                    <Arrow dir="out" />
+                  </a>
+                </span>
+              )}
+            </dd>
+          </div>
+        )
+      }
+      {
+        x.check && (
+          <div>
+            <dt>Check</dt>
+            <dd>{x.check}</dd>
+          </div>
+        )
+      }
+      {
+        x.limit && (
+          <div>
+            <dt>Limit</dt>
+            <dd>{x.limit}</dd>
+          </div>
+        )
+      }
+      {
+        p.note && (
+          <div>
+            <dt>Note</dt>
+            <dd>{p.note}</dd>
+          </div>
+        )
+      }
+    </dl>
+
+    <div class="work-entry__foot">
+      <DateStamp date={p.checked} tone="live" mark />
+      <a
+        class="work-entry__open"
+        href={href}
+        rel={external ? 'noopener' : undefined}
+      >
+        <span class="rec-visually-hidden">Open {p.name} at </span>{p.host}
+        <Arrow dir={external ? 'out' : 'right'} />
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .work-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'plate'
+      'body';
+    gap: var(--s-5);
+    padding-block: var(--s-7);
+    border-top: var(--hair) solid var(--rule);
+    scroll-margin-top: 80px;
+  }
+  .work-entry:first-child {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .work-entry__head {
+    grid-area: head;
+    display: grid;
+    gap: var(--s-3);
+  }
+  :global(.work-entry__plate) {
+    grid-area: plate;
+  }
+  .work-entry__body {
+    grid-area: body;
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+
+  .work-entry__name {
+    font-size: var(--fs-h2) !important;
+    line-height: var(--lh-head);
+    letter-spacing: -0.018em;
+  }
+  .work-entry__name a {
+    text-decoration: none;
+  }
+  .work-entry__name a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .work-entry__outcome {
+    font-size: var(--fs-lede);
+    line-height: 1.45;
+    max-width: 34ch;
+    text-wrap: pretty;
+  }
+
+  /* The record: ruled key/value lines, keys in mono like the Evidence Sheet. */
+  .work-entry__record {
+    margin: 0;
+    border-top: var(--hair) solid var(--rule);
+  }
+  .work-entry__record > div {
+    display: grid;
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .work-entry__record dt {
+    padding-top: 3px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .work-entry__record dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  .work-entry__try {
+    display: inline;
+    color: var(--accent);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .work-entry__try :global(.rec-arrow),
+  .work-entry__caveat :global(.rec-arrow) {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-left: 5px;
+    vertical-align: 0;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .work-entry__try:hover :global(.rec-arrow--out),
+  .work-entry__caveat a:hover :global(.rec-arrow--out) {
+    transform: translate(1px, -1px);
+  }
+  .work-entry__try:hover :global(.rec-arrow--right) {
+    transform: translateX(2px);
+  }
+  .work-entry__caveat {
+    display: block;
+    margin-top: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: 0.02em;
+    color: var(--fg-soft);
+  }
+  .work-entry__caveat a {
+    color: inherit;
+  }
+
+  .work-entry__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+  }
+  /* The live stamp may wrap between words on a phone instead of overflowing. */
+  .work-entry__foot :global(.rec-stamp) {
+    flex-wrap: wrap;
+    white-space: normal;
+    row-gap: 0;
+  }
+  .work-entry__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .work-entry__open :global(.rec-arrow) {
+    width: 12px;
+    height: 12px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .work-entry__open:hover :global(.rec-arrow--out) {
+    transform: translate(1px, -1px);
+  }
+  .work-entry__open:hover :global(.rec-arrow--right) {
+    transform: translateX(2px);
+  }
+
+  @media (min-width: 960px) {
+    .work-entry {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-areas: none;
+      grid-template-rows: auto 1fr;
+      column-gap: var(--s-6);
+      row-gap: var(--s-5);
+      padding-block: var(--s-8);
+    }
+    .work-entry__head {
+      grid-column: 1 / span 5;
+      grid-row: 1;
+    }
+    .work-entry__body {
+      grid-column: 1 / span 5;
+      grid-row: 2;
+    }
+    :global(.work-entry__plate) {
+      grid-column: 6 / span 7;
+      grid-row: 1 / span 2;
+      align-self: start;
+      padding-top: 6px;
+    }
+  }
+</style>

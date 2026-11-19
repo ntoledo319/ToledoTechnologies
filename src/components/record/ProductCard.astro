@@ -1,0 +1,230 @@
+---
+/**
+ * ProductCard (the Proof Card) — one live, studio-owned product. Name, one
+ * outcome line, what it proves, its form, the "our product · live · checked"
+ * stamp and a live link. The card opens on a 2px ink rule like every record;
+ * the product's own colour is only the first 48px of that rule, drawn 4px
+ * thick (products.ts). The card carries the unboxed live mark
+ * (<DateStamp tone="live" mark>); the section header carries the dated stamp
+ * for every card. Pass `plate` to set the product's dated capture (from
+ * /work/) at 4:3 under the rule. `compact` turns the card into a short row
+ * under 720px: thumbnail, name, one line and the live mark.
+ */
+import DateStamp from './DateStamp.astro';
+import Arrow from './Arrow.astro';
+import { withFrom, type Product } from '../../data/products';
+
+export interface Props {
+  product: Product;
+  from?: string;
+  headingLevel?: 3 | 4;
+  /** Under 720px: a short row (thumbnail, name, one line, live mark). */
+  compact?: boolean;
+  /** The product's capture from /work/ (960x600 WebP). */
+  plate?: { src: string; alt: string };
+  /** Load the plate eagerly (the first card above the fold only). */
+  eager?: boolean;
+}
+const {
+  product,
+  from,
+  headingLevel = 3,
+  compact = false,
+  plate,
+  eager = false
+} = Astro.props;
+const href = from ? withFrom(product.href, from) : product.href;
+const external = /^https?:/.test(product.href);
+const H = `h${headingLevel}` as 'h3' | 'h4';
+---
+
+<article
+  class:list={[
+    'rec-card',
+    compact && 'rec-card--compact',
+    plate && 'rec-card--plate'
+  ]}
+  style={product.accent ? `--card-accent: ${product.accent}` : undefined}
+>
+  {
+    plate && (
+      <img
+        class="rec-card__plate"
+        src={plate.src}
+        alt={plate.alt}
+        width="960"
+        height="600"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    )
+  }
+  <H class="rec-card__name">
+    <a href={href} rel={external ? 'noopener' : undefined}>{product.name}</a>
+  </H>
+  <p class="rec-card__outcome">{product.outcome}</p>
+  <dl class="rec-card__facts">
+    <div><dt>Proves</dt><dd>{product.proves}</dd></div>
+    <div><dt>Form</dt><dd>{product.form}</dd></div>
+  </dl>
+  {product.note && <p class="rec-card__note">{product.note}</p>}
+  <div class="rec-card__foot">
+    <DateStamp date={product.checked} tone="live" mark />
+    <span class="rec-card__host">
+      {product.host}
+      <Arrow dir={external ? 'out' : 'right'} />
+    </span>
+  </div>
+</article>
+
+<style>
+  .rec-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-5) 0 var(--s-5);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    background: linear-gradient(
+        var(--card-accent, var(--rule-strong)),
+        var(--card-accent, var(--rule-strong))
+      )
+      top left / 48px 4px no-repeat border-box;
+    color: var(--fg);
+  }
+  .rec-card--plate {
+    padding-top: var(--s-3);
+  }
+  /* The capture sits under the 2px rule, framed by a hairline, cropped from the top. */
+  .rec-card__plate {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: top;
+    border: var(--hair) solid var(--rule);
+    background: var(--bg-raised);
+    margin-bottom: var(--s-2);
+    transition: border-color var(--dur-1) var(--ease-out);
+  }
+  .rec-card:hover .rec-card__plate {
+    border-color: var(--rule-strong);
+  }
+  .rec-card__name {
+    font-size: var(--fs-h3) !important;
+  }
+  .rec-card__name a {
+    text-decoration: none;
+  }
+  .rec-card__name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .rec-card:hover .rec-card__name a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .rec-card__outcome {
+    font-size: 1rem;
+  }
+  .rec-card__facts {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+  .rec-card__facts div {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: var(--s-2);
+  }
+  .rec-card__facts dt {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    padding-top: 2px;
+  }
+  .rec-card__facts dd {
+    margin: 0;
+  }
+  .rec-card__note {
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+    font-style: italic;
+  }
+  .rec-card__foot {
+    margin-top: auto;
+    padding-top: var(--s-3);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-3);
+  }
+  .rec-card__host {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .rec-card__host :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .rec-card:hover .rec-card__host :global(.rec-arrow) {
+    transform: translate(1px, -1px);
+  }
+
+  /* Compact (phone): thumbnail left; name, one line and the live mark right. */
+  @media (max-width: 719px) {
+    .rec-card--compact {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      grid-template-areas: 'plate name' 'plate outcome' 'plate foot';
+      align-content: start;
+      gap: var(--s-1) var(--s-4);
+      padding: var(--s-4) 0;
+    }
+    .rec-card--compact:not(.rec-card--plate) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'name' 'outcome' 'foot';
+    }
+    .rec-card--compact .rec-card__plate {
+      grid-area: plate;
+      align-self: start;
+      margin: var(--s-1) 0 0;
+    }
+    .rec-card--compact .rec-card__name {
+      grid-area: name;
+      font-size: 1.1875rem !important;
+    }
+    .rec-card--compact .rec-card__outcome {
+      grid-area: outcome;
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      color: var(--fg-soft);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .rec-card--compact .rec-card__facts,
+    .rec-card--compact .rec-card__note,
+    .rec-card--compact .rec-card__host {
+      display: none;
+    }
+    .rec-card--compact .rec-card__foot {
+      grid-area: foot;
+      margin-top: var(--s-1);
+      padding-top: 0;
+    }
+  }
+</style>

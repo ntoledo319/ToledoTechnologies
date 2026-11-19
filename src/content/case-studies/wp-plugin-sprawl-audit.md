@@ -101,9 +101,8 @@ the plugin licenses, hosting account, and repeatable traces.
 
 ## What This Audit Cost the Subject
 
-Nothing—because this was not commissioned or delivered to the subject. A paid
-Delphi Fit Check is a separate engagement with agreed access, a written
-deliverable, and explicit limitations.
+Nothing—because this was not commissioned or delivered to the subject. Fixing
+it would be a project quoted from a brief, from $5,000.
 
 This research note shows the reasoning format. It is not proof of a client
 relationship or a completed improvement.
@@ -114,5 +113,5 @@ If your stack resembles the one above, measure the highest-value flows directly
 before assuming plugin count is the bottleneck.
 
 The diagnostic should end in evidence: a dated trace, a list of verified costs,
-an ordered change set, and a re-test plan. The [sample deliverable](/case-studies/)
+an ordered change set, and a re-test plan. The [sample deliverable](/work/)
 shows that structure.

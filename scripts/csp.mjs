@@ -2,7 +2,7 @@
 //
 // Astro emits the policy as a <meta http-equiv="content-security-policy"> tag
 // (security.csp in astro.config.mjs), but places it at the end of <head>, after
-// the Google Fonts stylesheet and the JSON-LD blocks. A <meta> policy only
+// the page's stylesheets and the JSON-LD blocks. A <meta> policy only
 // governs what the parser meets after it, so `moveCspMetaFirst` hoists it to
 // directly after <meta charset>. `checkPage` then re-derives, from the HTML
 // that actually ships, everything the policy has to allow and fails the build
@@ -237,6 +237,18 @@ export function checkPage(
   return problems;
 }
 
+const REDIRECT_POLICY =
+  "<meta http-equiv=\"content-security-policy\" content=\"default-src 'none'; base-uri 'none'; form-action 'none'\">";
+
+/** An Astro redirect page: meta refresh, no script, no style, no form. */
+export function isRedirectStub(html) {
+  return (
+    /^<!doctype html><title>Redirecting to: /i.test(html) &&
+    /<meta http-equiv="refresh"/i.test(html) &&
+    !/<(script|style|form)\b/i.test(html)
+  );
+}
+
 export function htmlFiles(dir) {
   const out = [];
   const walk = (d) => {
@@ -266,6 +278,18 @@ export function cspMetaFirst() {
           const rel = relative(root, file).split('\\').join('/');
           if (STATIC_POLICY_FILES.has(rel)) continue;
           const html = readFileSync(file, 'utf8');
+          // Astro's static redirect pages (astro.config `redirects`) carry no
+          // script, style or form. Give them the strictest policy and move on.
+          if (isRedirectStub(html)) {
+            if (!findPolicies(html).length) {
+              writeFileSync(
+                file,
+                html.replace(/<title>/i, REDIRECT_POLICY + '<title>')
+              );
+              moved++;
+            }
+            continue;
+          }
           const next = moveCspMetaFirst(html);
           if (next !== html) {
             writeFileSync(file, next);

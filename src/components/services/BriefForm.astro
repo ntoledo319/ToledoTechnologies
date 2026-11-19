@@ -1,107 +1,129 @@
 ---
-import { briefServices, type BriefService } from '../../data/serviceOffers';
+/**
+ * BriefForm — the one written brief. Posts JSON to /api/services/brief, whose
+ * validator (ops/intake.py) accepts only the existing `service` enum and the
+ * fields listed in FIELDS. So the visible "Which project?" menu has no name:
+ * the script maps the chosen project to the hidden `service` value and records
+ * the exact choice (and any ?clock=) in `context`.
+ *
+ * Preselection: ?service=migration → End-of-Life; ?service=custom → Other build
+ * unless ?from= names CRA or Prototype to Product; ?service=care shows the Care
+ * option (it is never listed otherwise); ?from= tags pick the closest project.
+ */
+import { BRIEF_CHOICES } from '../../data/serviceOffers';
+import { CONTACT_EMAIL } from '../../data/site';
 
 export interface Props {
-  service?: BriefService;
   source?: string;
   context?: string;
-  heading?: string;
-  compact?: boolean;
 }
-
-const {
-  service = 'unsure',
-  source = Astro.url.pathname,
-  context = '',
-  heading = 'Describe the handoff',
-  compact = false
-} = Astro.props;
+const { source = Astro.url.pathname, context = '' } = Astro.props;
 ---
 
-<section
-  class:list={['brief-panel', { 'brief-panel--compact': compact }]}
-  aria-labelledby="brief-heading"
+<form
+  class="brief-form"
+  action="/api/services/brief"
+  method="POST"
+  data-service-brief
+  novalidate
 >
-  <div class="brief-panel__intro">
-    <h2 id="brief-heading">{heading}</h2>
-    <p>
-      {
-        compact
-          ? 'Use plain language. A few sentences are enough.'
-          : 'Tell us what should happen and what happens now.'
-      }
-      Do not send passwords, customer records, or live credentials.
-    </p>
-    {
-      !compact && (
-        <p class="brief-panel__capacity">
-          Initial capacity: one active project and three registered Care
-          workflows. Availability is confirmed in writing; submitting this form
-          does not reserve a slot.
-        </p>
-      )
-    }
+  <input type="hidden" name="submission_id" value="" data-submission-id />
+  <input
+    type="hidden"
+    name="source"
+    value={source.slice(0, 80)}
+    data-routing-source
+  />
+  <input
+    type="hidden"
+    name="context"
+    value={context.slice(0, 200)}
+    data-routing-context
+  />
+  <input type="hidden" name="service" value="unsure" data-routing-service />
+  <div class="brief-honeypot" aria-hidden="true">
+    <label for="brief-company">Company website confirmation</label>
+    <input
+      id="brief-company"
+      name="company"
+      type="text"
+      tabindex="-1"
+      autocomplete="off"
+    />
   </div>
 
-  <form
-    class="service-brief"
-    action="/api/services/brief"
-    method="POST"
-    data-service-brief
-  >
-    <input type="hidden" name="submission_id" value="" data-submission-id />
-    <input
-      type="hidden"
-      name="source"
-      value={source.slice(0, 80)}
-      data-routing-source
-    />
-    <input
-      type="hidden"
-      name="context"
-      value={context.slice(0, 200)}
-      data-routing-context
-    />
-    <div class="brief-honeypot" aria-hidden="true">
-      <label for="brief-company">Company website confirmation</label>
-      <input
-        id="brief-company"
-        name="company"
-        type="text"
-        tabindex="-1"
-        autocomplete="off"
-      />
+  <fieldset class="brief-fields" data-brief-fields disabled>
+    <legend class="rec-visually-hidden">Your brief</legend>
+    <div class="brief-pair">
+      <div class="brief-field">
+        <label for="brief-name">Name</label>
+        <input
+          id="brief-name"
+          name="name"
+          type="text"
+          required
+          maxlength="100"
+          autocomplete="name"
+        />
+        <small class="brief-error" data-field-error="name"></small>
+      </div>
+      <div class="brief-field">
+        <label for="brief-email">Work email</label>
+        <input
+          id="brief-email"
+          name="email"
+          type="email"
+          required
+          maxlength="254"
+          autocomplete="email"
+        />
+        <small class="brief-error" data-field-error="email"></small>
+      </div>
     </div>
 
-    <fieldset class="brief-fields" data-brief-fields disabled>
-      <div class="brief-grid">
-        <label>
-          <span>Name</span>
-          <input
-            name="name"
-            type="text"
-            required
-            maxlength="100"
-            autocomplete="name"
-          />
-          <small data-field-error="name"></small>
-        </label>
-        <label>
-          <span>Work email</span>
-          <input
-            name="email"
-            type="email"
-            required
-            maxlength="254"
-            autocomplete="email"
-          />
-          <small data-field-error="email"></small>
-        </label>
+    <div class="brief-field">
+      <label for="brief-offer">Which project?</label>
+      <div class="brief-select">
+        <select id="brief-offer" required data-offer-choice>
+          {
+            BRIEF_CHOICES.map((c) => (
+              <option
+                value={c.key}
+                data-service={c.service}
+                hidden={c.hidden}
+                disabled={c.hidden}
+              >
+                {c.label}
+              </option>
+            ))
+          }
+        </select>
       </div>
+      <small class="brief-error" data-field-error="service"></small>
+    </div>
 
-      <label>
-        <span>Website <em>optional</em></span>
+    <div class="brief-field">
+      <label for="brief-problem">What has to work, and by when?</label>
+      <textarea
+        id="brief-problem"
+        name="problem"
+        required
+        maxlength="1200"
+        rows="7"
+        aria-describedby="brief-problem-help"
+        placeholder="Name the system and the date, e.g. 40 Lambda functions on python3.10; AWS blocks updates 31 Aug 2027."
+      ></textarea>
+      <small class="brief-help" id="brief-problem-help"
+        >A few sentences are enough. 1,200 characters at most.</small
+      >
+      <small class="brief-error" data-field-error="problem"></small>
+    </div>
+
+    <div class="brief-pair">
+      <div class="brief-field">
+        <label for="brief-website">Website <span>optional</span></label>
         <input
+          id="brief-website"
           name="website"
           type="url"
           maxlength="500"
@@ -109,157 +131,150 @@ const {
           autocomplete="url"
           placeholder="https://"
         />
-        <small data-field-error="website"></small>
-      </label>
-
-      <label>
-        <span>Closest service</span>
-        <select name="service" required data-routing-service>
-          {
-            briefServices.map(([value, label]) => (
-              <option value={value} selected={value === service}>
-                {label}
-              </option>
-            ))
-          }
-        </select>
-        <small data-field-error="service"></small>
-      </label>
-
-      <label>
-        <span>What should happen, and what happens now?</span>
-        <textarea
-          name="problem"
-          required
-          maxlength="1200"
-          rows="7"
-          placeholder="Example: When the website form is accepted, the request should appear in… Instead, we see…"
-        ></textarea>
-        <small class="field-help">1,200 characters maximum.</small>
-        <small data-field-error="problem"></small>
-      </label>
-
-      <label>
-        <span>Systems involved <em>optional</em></span>
+        <small class="brief-error" data-field-error="website"></small>
+      </div>
+      <div class="brief-field">
+        <label for="brief-systems">Systems involved <span>optional</span></label
+        >
         <input
+          id="brief-systems"
           name="systems"
           type="text"
           maxlength="400"
-          placeholder="Website platform, form tool, inbox, CRM, spreadsheet…"
+          placeholder="Repos, CI, AWS account, runtimes"
         />
-        <small data-field-error="systems"></small>
-      </label>
-
-      <div class="brief-submit">
-        <button type="submit" data-submit-label>Send the written brief</button>
-        <p>
-          Stored by Toledo’s intake service. Read the <a href="/privacy/"
-            >privacy details</a
-          > and <a href="/terms/">terms</a>.
-        </p>
+        <small class="brief-error" data-field-error="systems"></small>
       </div>
-
-      <div
-        class="brief-status"
-        role="status"
-        aria-live="polite"
-        tabindex="-1"
-        hidden
-        data-brief-status
-      >
-      </div>
-    </fieldset>
-  </form>
-  <noscript>
-    <div class="brief-status brief-status--error">
-      <strong
-        >The secure brief form needs JavaScript to create a retry-safe
-        submission ID.</strong
-      >
-      <span
-        >Email the same details to <a href="mailto:hello@toledotechnologies.com"
-          >hello@toledotechnologies.com</a
-        >. Do not include passwords, credentials, or customer records.</span
-      >
     </div>
-  </noscript>
-</section>
+
+    <div class="brief-submit">
+      <button class="rec-btn" type="submit" data-submit-label
+        >Send the brief</button
+      >
+      <p>
+        No passwords, keys or customer records. Read the <a href="/privacy/"
+          >privacy details</a
+        > and the
+        <a href="/terms/">terms</a>.
+      </p>
+    </div>
+
+    <div
+      class="brief-status"
+      role="status"
+      aria-live="polite"
+      tabindex="-1"
+      hidden
+      data-brief-status
+    >
+    </div>
+  </fieldset>
+</form>
+<noscript>
+  <div class="brief-status brief-status--error">
+    <strong
+      >This form needs JavaScript to create a retry-safe submission ID.</strong
+    >
+    <span>
+      Email the same details to <a href={`mailto:${CONTACT_EMAIL}`}
+        >{CONTACT_EMAIL}</a
+      >. No passwords, keys or customer records.
+    </span>
+  </div>
+</noscript>
 
 <script>
   import {
     createUuidV4,
     isUuidV4,
-    resolveBriefRouting
+    resolveBriefRouting,
+    choiceFor
   } from '../../utils/brief';
 
-  const prepareBriefForm = (form: HTMLFormElement) => {
+  const MAIL = 'hello@toledotechnologies.com';
+
+  const prepare = (form: HTMLFormElement) => {
     if (form.dataset.ready === 'true') return;
     form.dataset.ready = 'true';
-    const idInput = form.querySelector<HTMLInputElement>(
-      '[data-submission-id]'
-    );
-    const sourceInput = form.querySelector<HTMLInputElement>(
-      '[data-routing-source]'
-    );
-    const contextInput = form.querySelector<HTMLInputElement>(
-      '[data-routing-context]'
-    );
-    const serviceInput = form.querySelector<HTMLSelectElement>(
-      '[data-routing-service]'
-    );
-    const fields = form.querySelector<HTMLFieldSetElement>(
-      '[data-brief-fields]'
-    );
-    const status = form.querySelector<HTMLElement>('[data-brief-status]');
+    const q = <T extends Element>(sel: string) => form.querySelector<T>(sel);
+    const idInput = q<HTMLInputElement>('[data-submission-id]');
+    const sourceInput = q<HTMLInputElement>('[data-routing-source]');
+    const contextInput = q<HTMLInputElement>('[data-routing-context]');
+    const serviceInput = q<HTMLInputElement>('[data-routing-service]');
+    const offer = q<HTMLSelectElement>('[data-offer-choice]');
+    const fields = q<HTMLFieldSetElement>('[data-brief-fields]');
+    const status = q<HTMLElement>('[data-brief-status]');
     const storageKey = `tt:service-brief:${window.location.pathname}`;
+
     const routing = resolveBriefRouting(window.location.search, {
-      service: (serviceInput?.value || 'unsure') as Parameters<
-        typeof resolveBriefRouting
-      >[1]['service'],
+      service: 'unsure',
       source: sourceInput?.value || window.location.pathname,
       context: contextInput?.value || ''
     });
     if (sourceInput) sourceInput.value = routing.source;
-    if (contextInput) contextInput.value = routing.context;
-    if (serviceInput) serviceInput.value = routing.service;
+    const baseContext = routing.context;
+
+    const choice = choiceFor(window.location.search);
+    if (offer) {
+      const care = offer.querySelector<HTMLOptionElement>(
+        'option[value="care"]'
+      );
+      if (choice === 'care' && care) {
+        care.hidden = false;
+        care.disabled = false;
+      }
+      offer.value = choice;
+    }
+    const sync = () => {
+      const opt = offer?.selectedOptions[0];
+      if (serviceInput) serviceInput.value = opt?.dataset.service || 'unsure';
+      if (contextInput) {
+        const tag = `offer:${opt?.value || 'unsure'}`;
+        contextInput.value = [tag, baseContext]
+          .filter(Boolean)
+          .join('; ')
+          .slice(0, 200);
+      }
+    };
+    offer?.addEventListener('change', sync);
+    sync();
+
+    const say = (kind: 'success' | 'error', html: string) => {
+      if (!status) return;
+      status.className = `brief-status brief-status--${kind}`;
+      status.innerHTML = html;
+      status.hidden = false;
+      status.focus();
+    };
 
     try {
-      const retainedId = window.sessionStorage.getItem(storageKey);
-      const submissionId =
-        retainedId && isUuidV4(retainedId)
-          ? retainedId
-          : createUuidV4(window.crypto);
-      if (idInput) idInput.value = submissionId;
-      window.sessionStorage.setItem(storageKey, submissionId);
+      const retained = window.sessionStorage.getItem(storageKey);
+      const id =
+        retained && isUuidV4(retained) ? retained : createUuidV4(window.crypto);
+      if (idInput) idInput.value = id;
+      window.sessionStorage.setItem(storageKey, id);
       if (fields) fields.disabled = false;
     } catch {
-      if (status) {
-        status.className = 'brief-status brief-status--error';
-        status.innerHTML =
-          '<strong>The secure form cannot start in this browser.</strong><span>Email <a href="mailto:hello@toledotechnologies.com">hello@toledotechnologies.com</a> without passwords or customer records.</span>';
-        status.hidden = false;
-      }
+      say(
+        'error',
+        `<strong>The form cannot start in this browser.</strong><span>Email <a href="mailto:${MAIL}">${MAIL}</a>. No passwords, keys or customer records.</span>`
+      );
       return;
     }
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-
-      const button = form.querySelector<HTMLButtonElement>(
-        'button[type="submit"]'
-      );
+      sync();
+      const button = q<HTMLButtonElement>('button[type="submit"]');
       form
         .querySelectorAll<HTMLElement>('[data-field-error]')
-        .forEach((node) => {
-          node.textContent = '';
-        });
+        .forEach((n) => (n.textContent = ''));
       if (status) status.hidden = true;
       if (button) {
         button.disabled = true;
-        button.textContent = 'Recording the brief…';
+        button.textContent = 'Sending…';
       }
-
       try {
         const response = await fetch(form.action, {
           method: 'POST',
@@ -270,30 +285,25 @@ const {
           body: JSON.stringify(Object.fromEntries(new FormData(form)))
         });
         const payload = await response.json().catch(() => null);
-
         if (
           response.ok &&
           payload?.ok === true &&
           typeof payload.reference === 'string'
         ) {
-          if (status) {
-            status.className = 'brief-status brief-status--success';
-            status.innerHTML = `<strong>${payload.duplicate ? 'Brief already recorded.' : 'Brief recorded.'}</strong><span>Reference <code>${payload.reference.replace(/[<>&"']/g, '')}</code>. Keep this number with any reply.</span>`;
-            status.hidden = false;
-            status.focus();
-          }
+          const ref = payload.reference.replace(/[<>&"']/g, '');
+          say(
+            'success',
+            `<strong>${payload.duplicate ? 'Brief already recorded.' : 'Brief recorded.'}</strong><span>Reference <code>${ref}</code>. My written reply comes from ${MAIL} within 1 business day and quotes this number.</span>`
+          );
           form
             .querySelectorAll<
               HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
             >('input:not([type="hidden"]), textarea, select')
-            .forEach((control) => {
-              control.disabled = true;
-            });
+            .forEach((c) => (c.disabled = true));
           if (button) button.textContent = 'Brief recorded';
           window.sessionStorage.removeItem(storageKey);
           return;
         }
-
         if (payload?.fields && typeof payload.fields === 'object') {
           Object.entries(payload.fields as Record<string, string>).forEach(
             ([field, message]) => {
@@ -304,41 +314,183 @@ const {
             }
           );
         }
-
-        if (status) {
-          status.className = 'brief-status brief-status--error';
-          const explicitError =
-            typeof payload?.error === 'string'
-              ? payload.error.replace(/[<>&"']/g, '')
-              : '';
-          status.innerHTML = response.ok || response.status >= 500
-            ? '<strong>We could not confirm the receipt.</strong><span>Your entries and submission ID are still here. Retrying is safe.</span>'
-            : `<strong>The brief was not accepted.</strong><span>${explicitError || 'Check the marked fields or try again. Your entries are still here.'}</span>`;
-          status.hidden = false;
-          status.focus();
-        }
+        const explicit =
+          typeof payload?.error === 'string'
+            ? payload.error.replace(/[<>&"']/g, '')
+            : '';
+        say(
+          'error',
+          response.ok || response.status >= 500
+            ? '<strong>The receipt could not be confirmed.</strong><span>Your entries and submission ID are still here. Sending again is safe.</span>'
+            : `<strong>The brief was not accepted.</strong><span>${explicit || 'Check the marked fields and send again. Your entries are still here.'}</span>`
+        );
       } catch {
-        if (status) {
-          status.className = 'brief-status brief-status--error';
-          status.innerHTML =
-            '<strong>We cannot confirm whether the brief was recorded.</strong><span>Your entries and submission ID are still here. Wait a moment and retry safely, or email <a href="mailto:hello@toledotechnologies.com">hello@toledotechnologies.com</a>.</span>';
-          status.hidden = false;
-          status.focus();
-        }
+        say(
+          'error',
+          `<strong>It is not clear whether the brief was recorded.</strong><span>Your entries and submission ID are still here. Wait a moment and send again, or email <a href="mailto:${MAIL}">${MAIL}</a>.</span>`
+        );
       } finally {
         if (button && button.textContent !== 'Brief recorded') {
           button.disabled = false;
-          button.textContent = 'Retry the written brief';
+          button.textContent = 'Send the brief again';
         }
       }
     });
   };
 
-  const prepareBriefForms = () =>
-    document
-      .querySelectorAll<HTMLFormElement>('[data-service-brief]')
-      .forEach(prepareBriefForm);
-
-  prepareBriefForms();
-  document.addEventListener('astro:page-load', prepareBriefForms);
+  document
+    .querySelectorAll<HTMLFormElement>('[data-service-brief]')
+    .forEach(prepare);
 </script>
+
+<style>
+  .brief-form {
+    margin: 0;
+  }
+  .brief-honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .brief-fields {
+    display: grid;
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .brief-pair {
+    display: grid;
+    gap: var(--s-5);
+  }
+  @media (min-width: 640px) {
+    .brief-pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .brief-field {
+    display: grid;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+  .brief-field label {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .brief-field label span {
+    margin-left: 0.4em;
+    font-weight: 400;
+    color: var(--fg-soft);
+  }
+  .brief-field input,
+  .brief-field textarea,
+  .brief-field select {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--s-3) var(--s-4);
+    border: var(--hair) solid color-mix(in srgb, var(--fg) 38%, transparent);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    color: var(--fg);
+    font: 400 1rem / 1.5 var(--font-body);
+    transition:
+      border-color var(--dur-1) var(--ease-out),
+      background-color var(--dur-1) var(--ease-out);
+  }
+  .brief-field textarea {
+    min-height: 11rem;
+    resize: vertical;
+  }
+  .brief-field ::placeholder {
+    color: var(--fg-soft);
+    opacity: 0.85;
+  }
+  .brief-field input:hover,
+  .brief-field textarea:hover,
+  .brief-field select:hover {
+    border-color: var(--fg);
+  }
+  .brief-field :is(input, textarea, select):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    border-color: var(--fg);
+  }
+  .brief-select {
+    position: relative;
+  }
+  .brief-select select {
+    appearance: none;
+    padding-right: var(--s-7);
+    cursor: pointer;
+  }
+  .brief-select::after {
+    content: '';
+    position: absolute;
+    right: var(--s-4);
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid var(--fg);
+    border-bottom: 1.5px solid var(--fg);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .brief-help {
+    font-size: 0.8125rem;
+    color: var(--fg-soft);
+  }
+  .brief-error {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .brief-error:empty {
+    display: none;
+  }
+  .brief-fields:disabled {
+    opacity: 0.6;
+  }
+  .brief-submit {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    padding-top: var(--s-5);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .brief-submit p {
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+    max-width: 52ch;
+  }
+  .brief-submit .rec-btn {
+    min-width: 12rem;
+  }
+  .brief-status {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-4) var(--s-5);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    background: var(--bg-raised);
+    font-size: 0.9375rem;
+  }
+  .brief-status[hidden] {
+    display: none;
+  }
+  .brief-status :global(strong) {
+    font-weight: 600;
+  }
+  .brief-status :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  :global(.brief-status--success) {
+    border-top-color: var(--live) !important;
+  }
+  :global(.brief-status--error) {
+    border-top-color: var(--accent) !important;
+  }
+</style>

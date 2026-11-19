@@ -1,0 +1,151 @@
+---
+/**
+ * CraStart — the CRA trust bridge before any invoice: step 0 the free
+ * checker, step 1 the kits, step 2 the free written scope. Numbered from 0
+ * because the plan names them that way and the order is the advice. Each
+ * entry ends in the link that does it.
+ *
+ *   <CraStart entries={[{ n: '0', title, body, meta, links: [...] }]} />
+ */
+import Arrow from '../record/Arrow.astro';
+import DateStamp from '../record/DateStamp.astro';
+
+export interface Entry {
+  n: string;
+  title: string;
+  body: string;
+  /** Short mono line: what it costs. */
+  meta: string;
+  stamp?: { date: string; label: string };
+  links: { label: string; href: string; primary?: boolean }[];
+}
+export interface Props {
+  entries: Entry[];
+}
+const { entries } = Astro.props;
+const dir = (href: string) => (/^https?:/.test(href) ? 'out' : 'right');
+---
+
+<ol class="cra-start" style={`--n: ${entries.length}`}>
+  {
+    entries.map((e) => (
+      <li class="cra-start__item">
+        <span class="cra-start__n" aria-hidden="true">
+          {e.n}
+        </span>
+        <h3 class="cra-start__title">{e.title}</h3>
+        <p class="cra-start__meta">{e.meta}</p>
+        <p class="cra-start__body">{e.body}</p>
+        <ul class="cra-start__links">
+          {e.links.map((l) => (
+            <li>
+              <a
+                class:list={['rec-link', l.primary && 'cra-start__primary']}
+                href={l.href}
+                rel={dir(l.href) === 'out' ? 'noopener' : undefined}
+              >
+                {l.label}
+                <Arrow dir={dir(l.href)} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        {e.stamp && (
+          <p class="cra-start__stamp">
+            <DateStamp date={e.stamp.date} label={e.stamp.label} />
+          </p>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .cra-start {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .cra-start__item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: var(--s-4);
+    row-gap: var(--s-2);
+    align-content: start;
+    padding: var(--s-5) 0 var(--s-6);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .cra-start__item > :not(.cra-start__n) {
+    grid-column: 2;
+  }
+  .cra-start__n {
+    grid-row: 1 / span 2;
+    font-family: var(--font-display);
+    font-size: 1.5625rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .cra-start__title {
+    font-size: 1.25rem !important;
+  }
+  .cra-start__meta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  .cra-start__body {
+    margin-top: var(--s-1) !important;
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    max-width: 44ch;
+  }
+  .cra-start__links {
+    display: grid;
+    gap: var(--s-1);
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cra-start__links .rec-link {
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+  .cra-start__links .cra-start__primary {
+    font-weight: 500;
+  }
+  .cra-start__stamp {
+    margin-top: var(--s-3) !important;
+  }
+
+  @media (min-width: 1000px) {
+    .cra-start {
+      display: grid;
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    }
+    .cra-start__item {
+      grid-template-columns: 1fr;
+      padding: var(--s-5) var(--s-6) var(--s-6) 0;
+      border-bottom: 0;
+    }
+    .cra-start__item + .cra-start__item {
+      padding-left: var(--s-6);
+      border-left: var(--hair) solid var(--rule);
+    }
+    .cra-start__item > :not(.cra-start__n) {
+      grid-column: 1;
+    }
+    .cra-start__n {
+      grid-row: auto;
+      font-size: 2.4375rem;
+      margin-bottom: var(--s-4);
+    }
+  }
+</style>

@@ -117,4 +117,4 @@ Performance is also a major SEO factor — read our guide on [performance fixes 
 
 ---
 
-**Launching a static site?** [We can help with the technical SEO setup](/contact?subject=Static%20Site%20SEO). See our [services page](/services) for the full list of what we offer.
+**Launching a static site?** [We can help with the technical SEO setup](/brief/?subject=Static%20Site%20SEO). See our [services page](/pricing/) for the full list of what we offer.

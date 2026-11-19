@@ -1,0 +1,40 @@
+---
+/**
+ * P2pDemoBadge — the Demo Badge from the design system: "Demo — fictional
+ * company, synthetic data", on every sample and every synthetic artifact. The
+ * dashed frame reads as a specimen, never as a seal.
+ */
+import { DEMO_LABEL } from './P2pData';
+
+export interface Props {
+  size?: 'small' | 'large';
+  class?: string;
+}
+const { size = 'small', class: className = '' } = Astro.props;
+---
+
+<span class:list={['p2p-demo', `p2p-demo--${size}`, className]}
+  >{DEMO_LABEL}</span
+>
+
+<style>
+  .p2p-demo {
+    display: inline-block;
+    padding: 4px 8px 3px;
+    border: 1px dashed var(--accent);
+    border-radius: 1px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    line-height: 1.4;
+    /* A long mono label (30+ characters) reads in sentence case. */
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--accent);
+  }
+  .p2p-demo--large {
+    padding: 8px 12px 7px;
+    font-size: var(--fs-mono);
+    border-width: 1.5px;
+  }
+</style>

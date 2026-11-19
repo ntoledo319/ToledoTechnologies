@@ -1,0 +1,214 @@
+---
+/**
+ * HowWhoTable — who does each part of a project, and who checks it. The
+ * "who" is set as a short mono role (AGENTS, NICK, YOU, YOUR ENGINEER) with a
+ * plain note after it, so the boundary reads at a glance: agents never send,
+ * pay, refund or deploy to production.
+ */
+export interface Party {
+  who: string;
+  note?: string;
+  /** 'never' marks a hard boundary (set in the passed tone). */
+  tone?: 'never';
+}
+export interface WhoRow {
+  work: string;
+  /** Which project the row applies to, when it is not all of them. */
+  scope?: string;
+  by: Party;
+  check: Party;
+}
+export interface Props {
+  rows: WhoRow[];
+  caption?: string;
+  footnote?: string;
+}
+const {
+  rows,
+  caption = 'Who does each part of a project, and who checks it',
+  footnote
+} = Astro.props;
+---
+
+<div class="who">
+  <table>
+    <caption class="rec-visually-hidden">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">The work</th>
+        <th scope="col">Done by</th>
+        <th scope="col">Checked by</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr>
+            <th scope="row" class="who__work">
+              {r.work}
+              {r.scope && <span class="who__scope">{r.scope}</span>}
+            </th>
+            {[r.by, r.check].map((p, i) => (
+              <td class="who__party">
+                <span class="who__label" aria-hidden="true">
+                  {i === 0 ? 'Done by' : 'Checked by'}
+                </span>
+                <span>
+                  <span
+                    class:list={[
+                      'who__role',
+                      p.tone === 'never' && 'who__role--never'
+                    ]}
+                  >
+                    {p.who}
+                  </span>
+                  {p.note && <span class="who__note">{p.note}</span>}
+                </span>
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  {footnote && <p class="who__foot">{footnote}</p>}
+</div>
+
+<style>
+  .who table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .who thead {
+    display: none;
+  }
+  .who tbody,
+  .who tr,
+  .who th,
+  .who td {
+    display: block;
+  }
+  .who th,
+  .who td {
+    padding: 0;
+    text-align: left;
+  }
+  .who tbody tr {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-4);
+  }
+  .who tbody tr + tr {
+    border-top: var(--hair) solid var(--rule);
+  }
+  .who__work {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--fg);
+  }
+  .who__scope {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .who__party {
+    display: grid !important;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--s-3);
+    align-items: baseline;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+  }
+  .who__label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+  .who__role {
+    margin-right: 0.5em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+  .who__role--never {
+    color: var(--passed);
+  }
+  .who__foot {
+    margin-top: var(--s-4);
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+    max-width: 72ch;
+  }
+
+  @media (min-width: 900px) {
+    .who table {
+      display: table;
+      table-layout: fixed;
+    }
+    .who thead {
+      display: table-header-group;
+    }
+    .who tbody {
+      display: table-row-group;
+    }
+    .who tr,
+    .who tbody tr {
+      display: table-row;
+    }
+    .who th,
+    .who td,
+    .who__party {
+      display: table-cell !important;
+      vertical-align: top;
+      padding: var(--s-4) var(--s-5) var(--s-4) 0;
+      border-top: var(--hair) solid var(--rule);
+    }
+    .who thead th {
+      padding-block: var(--s-3);
+      border-top: 0;
+      border-bottom: var(--hair) solid var(--rule-strong);
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+    .who thead th:first-child {
+      width: 36%;
+    }
+    .who thead th:first-child,
+    .who tbody th {
+      padding-left: var(--s-3);
+    }
+    .who td:last-child,
+    .who th:last-child {
+      padding-right: 0;
+    }
+    .who tbody tr:first-child > * {
+      border-top: 0;
+    }
+    .who__label {
+      display: none;
+    }
+    .who__role {
+      display: block;
+      margin: 0 0 2px;
+    }
+  }
+</style>

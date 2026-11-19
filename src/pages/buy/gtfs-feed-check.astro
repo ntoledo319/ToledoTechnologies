@@ -12,7 +12,7 @@ const jsonLd = breadcrumbSchema([
 ]);
 
 /*
- * Stripe Payment Link for the US$99 GTFS feed check. Recorded active and in
+ * Stripe Payment Link for the US$99 GTFS feed check report. Recorded active and in
  * livemode on 2026-09-15 in the operation evidence directory
  * (evidence/feed-report-link.json). It carries one custom field, feed_url.
  *
@@ -26,6 +26,7 @@ const PAY = 'https://buy.stripe.com/7sY7sL2fQdJC0cX2sI87K0q';
 <InsertLayout
   title="Buy: GTFS feed check report — US$99"
   description="One public GTFS Schedule feed, one written report by email within 24 hours. Every check named, every finding stated as what is literally true of the published bytes, with a command to reproduce each number."
+  noindex
   jsonLd={jsonLd}
   heading="GTFS feed check"
   subheading="US$99 for the written report. One feed, one report, by email within 24 hours."
@@ -37,7 +38,7 @@ const PAY = 'https://buy.stripe.com/7sY7sL2fQdJC0cX2sI87K0q';
   </p>
 
   <p>
-    <a href={PAY} rel="noopener" class="kit-buy">Buy this report — US$99</a>
+    <a href={PAY} rel="noopener" class="kit-buy">Buy the report — US$99</a>
   </p>
   <p class="kit-buy-terms">
     Charged in US dollars, excluding any tax applicable in your jurisdiction.
@@ -92,10 +93,10 @@ const PAY = 'https://buy.stripe.com/7sY7sL2fQdJC0cX2sI87K0q';
     how you want to work, this is the wrong supplier and you should not buy.
   </p>
   <p>
-    Other fixed-price work is listed at <a href="/engagements">/engagements</a>.
+    Other fixed-price work is listed at <a href="/pricing/">/pricing/</a>.
   </p>
 
   <p>
-    <a href={PAY} rel="noopener" class="kit-buy">Buy this report — US$99</a>
+    <a href={PAY} rel="noopener" class="kit-buy">Buy the report — US$99</a>
   </p>
 </InsertLayout>

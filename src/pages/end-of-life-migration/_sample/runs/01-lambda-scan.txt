@@ -1,0 +1,24 @@
+$ lambda-lifeline scan --fixture aws/lambda-inventory.json
+
+▸ Scanning fixture: aws/lambda-inventory.json
+ℹ Scanned 15 functions · 0 healthy · 15 at risk
+
+Function                             Runtime        Region         Severity           Days   Target
+---------------------------------------------------------------------------------------------------
+qt-dev-quote-api                     nodejs20.x     us-east-1      high               114    nodejs24.x
+qt-dev-label-render                  nodejs20.x     us-east-1      high               114    nodejs24.x
+qt-dev-manifest-import               python3.10     us-east-1      high               114    python3.12
+qt-dev-rate-sync                     python3.11     us-east-1      medium             295    python3.12
+qt-dev-scan-ingest                   provided.al2   us-east-1      high               114    provided.al2023
+qt-staging-quote-api                 nodejs20.x     us-east-1      high               114    nodejs24.x
+qt-staging-label-render              nodejs20.x     us-east-1      high               114    nodejs24.x
+qt-staging-manifest-import           python3.10     us-east-1      high               114    python3.12
+qt-staging-rate-sync                 python3.11     us-east-1      medium             295    python3.12
+qt-staging-scan-ingest               provided.al2   us-east-1      high               114    provided.al2023
+qt-prod-quote-api                    nodejs20.x     us-east-1      high               114    nodejs24.x
+qt-prod-label-render                 nodejs20.x     us-east-1      high               114    nodejs24.x
+qt-prod-manifest-import              python3.10     us-east-1      high               114    python3.12
+qt-prod-rate-sync                    python3.11     us-east-1      medium             295    python3.12
+qt-prod-scan-ingest                  provided.al2   us-east-1      high               114    provided.al2023
+
+⚠ Next: run `lambda-lifeline codemod --path <your-repo>` then `audit`, `iac`, and `deploy`.

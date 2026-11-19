@@ -1,87 +1,170 @@
 ---
-import InsertLayout from '../../layouts/InsertLayout.astro';
+/**
+ * /proofs/ — two runnable samples, each with source, tests and stated limits.
+ * Plan of record: out/1.3.3 (week-2 "/proofs/ wording"): agent-built samples
+ * made outside any client engagement, linking /how-i-work/.
+ */
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import SectionHeader from '../../components/record/SectionHeader.astro';
+import Arrow from '../../components/record/Arrow.astro';
 import { breadcrumbSchema } from '../../utils/jsonld';
-import '../../styles/proofs.css';
 
 const jsonLd = breadcrumbSchema([
   { name: 'Home', url: '/' },
   { name: 'Working samples', url: '/proofs/' }
 ]);
+
+const samples = [
+  {
+    id: 'signing',
+    title: 'Keep the bytes fixed. Make retries deliberate.',
+    name: 'Request signing and order safety',
+    body: 'A request signature breaks when the transmitted body differs from the signed body. A second recharge can happen when a lost response is treated as permission to try again. This offline proof checks both boundaries.',
+    result:
+      '39 local tests passed. OpenSSL independently verified a generated RSA signature. The order simulation suppresses duplicate events and holds uncertain outcomes for reconciliation.',
+    links: [
+      {
+        href: '/proofs/request-signing/',
+        label: 'Inspect the request-signing proof'
+      },
+      {
+        href: '/proofs/request-signing/request-signing-proof.zip',
+        label: 'Download the source and tests (ZIP)',
+        download: true
+      }
+    ]
+  },
+  {
+    id: 'archive',
+    title: 'Find an old purchase. Keep its source attached.',
+    name: 'An owned purchasing archive',
+    body: 'A supplied CSV becomes a searchable purchasing book with original record references. Currency totals stay separate. Missing received quantities stay unknown. Rejected and duplicate records remain accounted for.',
+    result:
+      '22 local tests passed. The invented fixture holds three purchase orders and two suppliers. It shows the processing core; compatibility with an actual Stocky export is unverified.',
+    links: [
+      {
+        href: '/proofs/purchasing/',
+        label: 'Inspect the purchasing-archive proof'
+      },
+      {
+        href: '/proofs/purchasing/archive.html',
+        label: 'Open the working archive'
+      }
+    ]
+  }
+];
 ---
 
-<InsertLayout
+<RecordLayout
   title="Working samples"
-  description="Run two bounded Toledo software demonstrations: exact-byte request signing with safe retry states, and a searchable purchasing archive. Synthetic data, source and test results included."
+  description="Two bounded software samples you can run: exact-byte request signing with safe retry states, and a searchable purchasing archive. Synthetic data, source and test results included."
   jsonLd={jsonLd}
-  heading="Working samples."
-  subheading="Run the evidence. Read the limits."
+  pageClass="proofs"
 >
-  <p>
-    These two demonstrations make a specific behavior inspectable. Each includes
-    source, repeatable checks, and a record of what remains untested. Both use
-    invented data. Neither is a client deployment.
-  </p>
+  <PageIntro
+    title="Working samples."
+    lede="Run the evidence. Read the limits. Each sample makes one behaviour inspectable, with source, repeatable checks and a record of what remains untested."
+    note="Demo — fictional company, synthetic data"
+  />
 
-  <section class="proof-sample" aria-labelledby="signing-heading">
-    <div class="proof-kicker">01 / Request signing and order safety</div>
-    <h2 id="signing-heading">Keep the bytes fixed. Make retries deliberate.</h2>
-    <p>
-      A request signature breaks when the transmitted body differs from the
-      signed body. A second recharge can happen when a lost response is treated
-      as permission to try again. This offline proof checks both boundaries.
-    </p>
-    <p>
-      <strong>39 local tests passed.</strong> OpenSSL independently verified a generated
-      RSA signature. The order simulation suppresses duplicate events and holds uncertain
-      outcomes for reconciliation.
-    </p>
-    <div class="proof-links">
-      <a href="/proofs/request-signing/">Inspect the request-signing proof →</a>
-      <a
-        href="/proofs/request-signing/request-signing-proof.zip"
-        download
-        data-astro-reload>Download signing source and tests (ZIP)</a
+  {
+    samples.map((x) => (
+      <section class="rec-section" aria-labelledby={`${x.id}-title`}>
+        <div class="rec-shell proof__grid">
+          <p class="proof__name">{x.name}</p>
+          <div class="proof__body">
+            <h2 id={`${x.id}-title`}>{x.title}</h2>
+            <p>{x.body}</p>
+            <p class="proof__result">{x.result}</p>
+            <ul class="proof__links">
+              {x.links.map((l) => (
+                <li>
+                  <a
+                    class="rec-link"
+                    href={l.href}
+                    download={l.download ? '' : undefined}
+                  >
+                    {l.label}
+                    <Arrow dir={l.download ? 'down' : 'right'} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="rec-section" aria-labelledby="who-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="who-title"
+        title="Who did the work."
+        lede="These are agent-built samples made outside any client engagement. A passing sample does not show that anyone’s own system has been repaired: real work starts from its own code, the provider’s documentation and an authorised test environment."
       >
+        <a slot="action" class="rec-link" href="/how-i-work/?from=proofs"
+          >How client work is supervised: How I work<Arrow /></a
+        >
+      </SectionHeader>
+      <p class="proof__more">
+        <a class="rec-link" href="/work/?from=proofs"
+          >The products I built and run<Arrow /></a
+        >
+      </p>
     </div>
   </section>
+</RecordLayout>
 
-  <section class="proof-sample" aria-labelledby="archive-heading">
-    <div class="proof-kicker">02 / An owned purchasing archive</div>
-    <h2 id="archive-heading">
-      Find an old purchase. Keep its source attached.
-    </h2>
-    <p>
-      A supplied CSV becomes a searchable purchasing book with original record
-      references. Currency totals stay separate. Missing received quantities
-      stay unknown. Rejected and duplicate records remain accounted for.
-    </p>
-    <p>
-      <strong>22 local tests passed.</strong> The invented fixture contains three
-      purchase orders and two suppliers. It demonstrates the processing core; compatibility
-      with an actual Stocky export is unverified.
-    </p>
-    <div class="proof-links">
-      <a href="/proofs/purchasing/">Inspect the purchasing-archive proof →</a>
-      <a href="/proofs/purchasing/archive.html" data-astro-reload
-        >Open the working archive</a
-      >
-    </div>
-  </section>
-
-  <h2>Who did the work</h2>
-  <p>
-    AI agents built and checked these samples for Toledo Technologies LLC. Human
-    review is not represented as part of this evidence. For an AI-operated
-    engagement, Toledo remains the supplier; the written scope identifies the
-    delivery model, access, acceptance checks, and limits.
-  </p>
-  <p>
-    A real integration starts with its own code, provider documentation, and
-    authorized test environment. A passing sample does not establish that a
-    merchant's system has been repaired.
-  </p>
-  <div class="proof-links">
-    <a href="/about/">Read how the practice operates →</a>
-    <a href="/portfolio/">Read the separate research and portfolio ledger →</a>
-  </div>
-</InsertLayout>
+<style>
+  .proof__grid {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .proof__name {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .proof__body {
+    display: grid;
+    gap: var(--s-4);
+    max-width: var(--measure);
+  }
+  .proof__body h2 {
+    max-width: 24ch;
+  }
+  .proof__result {
+    padding: var(--s-4) var(--s-5);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    background: var(--bg-raised);
+  }
+  .proof__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .proof__more {
+    margin-top: calc(-1 * var(--s-4));
+  }
+  @media (min-width: 960px) {
+    .proof__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .proof__name {
+      grid-column: 1 / span 3;
+      padding-top: 0.6em;
+    }
+    .proof__body {
+      grid-column: 4 / span 8;
+    }
+  }
+</style>

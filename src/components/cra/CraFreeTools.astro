@@ -1,0 +1,190 @@
+---
+/**
+ * CraFreeTools — the free-tools-vs-this-build line as a two-column ledger.
+ * Left: the free tools by name, each linked to its own home, with what it
+ * does. Right: what the paid build adds that none of them do. The closing line
+ * sends a buyer who only needs an SBOM to syft, for free.
+ *
+ *   <CraFreeTools tools={FREE_TOOLS} buys={BUILD_BUYS} price="$8,000" />
+ */
+import Arrow from '../record/Arrow.astro';
+
+export interface Props {
+  tools: { name: string; does: string; href: string }[];
+  buys: string[];
+  /** The floor price, already formatted from prices.ts. */
+  price: string;
+}
+const { tools, buys, price } = Astro.props;
+const syft = tools.find((t) => t.name === 'syft');
+---
+
+<div class="cra-free">
+  <section class="cra-free__col" aria-labelledby="cra-free-tools">
+    <h3 id="cra-free-tools" class="cra-free__head">
+      Free, and used where they fit
+    </h3>
+    <ul class="cra-free__list">
+      {
+        tools.map((t) => (
+          <li class="cra-free__tool">
+            <a class="cra-free__name" href={t.href} rel="noopener">
+              {t.name}
+              <Arrow dir="out" />
+            </a>
+            <span class="cra-free__does">{t.does}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section
+    class="cra-free__col cra-free__col--build"
+    aria-labelledby="cra-free-build"
+  >
+    <h3 id="cra-free-build" class="cra-free__head">
+      What <span class="cra-free__price">{price}</span> buys
+    </h3>
+    <ul class="cra-free__list">
+      {buys.map((b) => <li class="cra-free__buy">{b}</li>)}
+    </ul>
+  </section>
+
+  {
+    syft && (
+      <p class="cra-free__only">
+        Only need an SBOM?{' '}
+        <a href={syft.href} rel="noopener">
+          syft is free
+          <Arrow dir="out" />
+        </a>
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .cra-free {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .cra-free__head {
+    padding-bottom: var(--s-3);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    font-family: var(--font-mono) !important;
+    font-size: var(--fs-mono) !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    letter-spacing: var(--track-mono) !important;
+    text-transform: uppercase;
+    color: var(--fg-soft) !important;
+  }
+  .cra-free__price {
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .cra-free__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Free tools: name in mono (it is a command), what it does beside it. */
+  .cra-free__tool {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .cra-free__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .cra-free__name :global(.rec-arrow) {
+    width: 10px;
+    height: 10px;
+    color: var(--fg-soft);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .cra-free__name:hover :global(.rec-arrow) {
+    transform: translate(1px, -1px);
+  }
+  .cra-free__does {
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* The build: the five things no free tool hands you. */
+  .cra-free__buy {
+    position: relative;
+    padding: var(--s-4) 0 var(--s-4) var(--s-6);
+    border-bottom: var(--hair) solid var(--rule-faint);
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+  }
+  .cra-free__buy::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: calc(var(--s-4) + 0.42em);
+    width: 12px;
+    height: 7px;
+    border-left: 1.5px solid var(--live);
+    border-bottom: 1.5px solid var(--live);
+    transform: rotate(-45deg);
+  }
+
+  .cra-free__only {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.125rem;
+  }
+  .cra-free__only a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-style: normal;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .cra-free__only a :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+  }
+
+  @media (min-width: 900px) {
+    .cra-free {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      row-gap: var(--s-6);
+    }
+    .cra-free__col {
+      grid-column: 1 / span 5;
+    }
+    .cra-free__col--build {
+      grid-column: 7 / span 6;
+    }
+    .cra-free__tool {
+      grid-template-columns: 8.5rem 1fr;
+      gap: var(--s-4);
+      align-items: baseline;
+    }
+    .cra-free__only {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

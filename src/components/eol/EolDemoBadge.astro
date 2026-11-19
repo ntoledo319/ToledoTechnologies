@@ -1,0 +1,69 @@
+---
+/**
+ * EolDemoBadge — the Demo Badge from the design system: "Demo — fictional
+ * company, synthetic data". Set on every sample and every synthetic file.
+ *   variant 'inline' (default) sits beside a heading or in a sheet;
+ *   variant 'band' is the full-width strip at the top of the sample page.
+ */
+import { DEMO_LABEL } from '../../pages/end-of-life-migration/_sample/sample';
+
+export interface Props {
+  variant?: 'inline' | 'band';
+  class?: string;
+}
+const { variant = 'inline', class: className = '' } = Astro.props;
+---
+
+{
+  variant === 'band' ? (
+    <div
+      class:list={['eol-demo-band', className]}
+      role="note"
+      aria-label="Demo notice"
+    >
+      <div class="rec-shell eol-demo-band__inner">
+        <span class="eol-demo eol-demo--band">{DEMO_LABEL}</span>
+        <slot />
+      </div>
+    </div>
+  ) : (
+    <span class:list={['eol-demo', className]}>{DEMO_LABEL}</span>
+  )
+}
+
+<style>
+  .eol-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 3px 8px 2px;
+    border: 1px dashed currentColor;
+    border-radius: 1px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    line-height: 1.4;
+    /* A long mono label (30+ characters) reads in sentence case. */
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--fg);
+    white-space: normal;
+  }
+  .eol-demo-band {
+    background: var(--bg-deep);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .eol-demo-band__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    padding-block: var(--s-3);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+  }
+  .eol-demo--band {
+    border-style: solid;
+  }
+</style>

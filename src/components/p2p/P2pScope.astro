@@ -1,0 +1,151 @@
+---
+/**
+ * P2pScope — what the build includes and what it leaves out, as two ruled
+ * registers (a deliverable spec, not a card grid). "In" rows carry a mono key;
+ * "Out" rows are plain lines with a dash. An optional `parked` list names the
+ * ideas from the brief that sit outside the cap.
+ */
+import type { ScopeLine } from './P2pData';
+
+export interface Props {
+  inLines: ScopeLine[];
+  outLines: string[];
+  parked?: string[];
+  inTitle?: string;
+  outTitle?: string;
+  parkedTitle?: string;
+  headingLevel?: 3 | 4;
+  idPrefix?: string;
+}
+const {
+  inLines,
+  outLines,
+  parked,
+  inTitle = 'In the build',
+  outTitle = 'Not in the build',
+  parkedTitle = 'Raised in the brief, outside the cap',
+  headingLevel = 3,
+  idPrefix = 'scope'
+} = Astro.props;
+const H = `h${headingLevel}` as 'h3' | 'h4';
+---
+
+<div class="p2p-scope">
+  <section class="p2p-scope__in" aria-labelledby={`${idPrefix}-in`}>
+    <H id={`${idPrefix}-in`} class="p2p-scope__h">{inTitle}</H>
+    <dl class="p2p-scope__rows">
+      {
+        inLines.map((l) => (
+          <div class="p2p-scope__row">
+            <dt>{l.k}</dt>
+            <dd>{l.v}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+  <div class="p2p-scope__side">
+    <section aria-labelledby={`${idPrefix}-out`}>
+      <H id={`${idPrefix}-out`} class="p2p-scope__h">{outTitle}</H>
+      <ul class="p2p-scope__out">{outLines.map((o) => <li>{o}</li>)}</ul>
+    </section>
+    {
+      parked && parked.length > 0 && (
+        <section aria-labelledby={`${idPrefix}-parked`}>
+          <H id={`${idPrefix}-parked`} class="p2p-scope__h">
+            {parkedTitle}
+          </H>
+          <ul class="p2p-scope__out p2p-scope__parked">
+            {parked.map((o) => (
+              <li>{o}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .p2p-scope {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .p2p-scope__side {
+    display: grid;
+    gap: var(--s-7);
+    align-content: start;
+  }
+  .p2p-scope__h {
+    font-family: var(--font-mono) !important;
+    font-size: var(--fs-mono) !important;
+    font-weight: 500 !important;
+    letter-spacing: var(--track-mono) !important;
+    line-height: 1.4 !important;
+    text-transform: uppercase;
+    color: var(--fg-soft) !important;
+    padding-bottom: var(--s-3);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .p2p-scope__rows {
+    margin: 0;
+  }
+  .p2p-scope__row {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .p2p-scope__row dt {
+    padding-top: 4px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .p2p-scope__row dd {
+    margin: 0;
+  }
+  .p2p-scope__out {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .p2p-scope__out li {
+    position: relative;
+    padding: var(--s-3) 0 var(--s-3) var(--s-6);
+    border-bottom: var(--hair) solid var(--rule-faint);
+    color: var(--fg);
+  }
+  .p2p-scope__out li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: calc(var(--s-3) + 0.8em);
+    width: 12px;
+    border-bottom: 1.5px solid var(--fg-soft);
+  }
+  .p2p-scope__parked li {
+    color: var(--fg-soft);
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+  @media (min-width: 900px) {
+    .p2p-scope {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .p2p-scope__in {
+      grid-column: 1 / span 7;
+    }
+    .p2p-scope__side {
+      grid-column: 9 / span 4;
+    }
+    .p2p-scope__row {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+  }
+</style>

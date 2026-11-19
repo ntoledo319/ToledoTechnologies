@@ -1,0 +1,16 @@
+$ al2023-gate scan --fixture aws/ec2-inventory.json
+
+▸ Scanning fixture aws/ec2-inventory.json
+ℹ Scanned 7 resource(s). 6 AL2, 0 AL1
+
+Type                    Id                                    Region      Platform  Severity
+--------------------------------------------------------------------------------------------
+launch_template         lt-0c7a1e9f3b5d20481                  us-east-1   al2       critical-eol
+ec2_instance            i-0d4f6a8c0e2b41357                   us-east-1   al2       critical-eol
+ec2_instance            i-0e5a7b9c1d3f52468                   us-east-1   al2       critical-eol
+launch_template         lt-03b5d7f9a1c360592                  us-east-1   al2       critical-eol
+ec2_instance            i-0f6b8c0d2e4a63579                   us-east-1   al2       critical-eol
+ec2_instance            i-07c9d1e3f5a274680                   us-east-1   al2       critical-eol
+ec2_instance            i-01a3c5e7f9b285791                   us-east-1   al2023    ok
+
+⚠ AL2 EOL: 131 day(s) ago. Next: `al2023-gate packer` to scaffold an AL2023 AMI build.

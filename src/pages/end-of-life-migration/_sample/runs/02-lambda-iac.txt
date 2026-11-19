@@ -1,0 +1,8 @@
+$ lambda-lifeline iac --path services
+
+▸ IaC patcher · services · nodejs14.x,nodejs16.x,nodejs18.x,nodejs20.x,nodejs22.x → nodejs24.x · DRY-RUN
+  scanning 3 candidate file(s)
+ℹ [SAM/CFN] services/template.yaml · 2 runtime ref(s): nodejs20.x, nodejs20.x
+
+✓ 1 file(s) · 2 runtime ref(s) would be updated.
+ℹ Re-run with --apply to write changes. Review diff with `git diff`.

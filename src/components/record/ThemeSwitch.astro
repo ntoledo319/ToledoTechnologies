@@ -1,0 +1,101 @@
+---
+/**
+ * ThemeSwitch — Paper / Carbon. Two pressed-state buttons, so the current mode
+ * is always visible. The choice persists in localStorage ('toledo-theme');
+ * with no choice the page follows prefers-color-scheme. Only shown on pages
+ * that support Carbon (html.rec-themed); legacy layouts stay Paper.
+ * The pre-paint attribute is set by public/theme-init.js in RecordLayout.
+ */
+---
+
+<div class="rec-theme" role="group" aria-label="Page colour">
+  <button type="button" data-theme-set="light" aria-pressed="false"
+    >Paper</button
+  >
+  <span class="rec-theme__sep" aria-hidden="true">/</span>
+  <button type="button" data-theme-set="dark" aria-pressed="false"
+    >Carbon</button
+  >
+</div>
+
+<script>
+  const KEY = 'toledo-theme';
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const effective = () =>
+    root.dataset.theme === 'dark' || root.dataset.theme === 'light'
+      ? root.dataset.theme
+      : media.matches
+        ? 'dark'
+        : 'light';
+  const sync = () => {
+    const mode = effective();
+    for (const b of document.querySelectorAll<HTMLButtonElement>(
+      '[data-theme-set]'
+    )) {
+      b.setAttribute('aria-pressed', String(b.dataset.themeSet === mode));
+    }
+    const meta = document.querySelector('meta[name="theme-color"][data-live]');
+    meta?.setAttribute('content', mode === 'dark' ? '#0a0a0a' : '#f2eadb');
+  };
+  document.addEventListener('click', (e) => {
+    const btn =
+      e.target instanceof Element
+        ? e.target.closest<HTMLButtonElement>('[data-theme-set]')
+        : null;
+    if (!btn) return;
+    const mode = btn.dataset.themeSet === 'dark' ? 'dark' : 'light';
+    root.dataset.theme = mode;
+    try {
+      localStorage.setItem(KEY, mode);
+    } catch {
+      /* private mode: the choice lasts for this page only */
+    }
+    sync();
+  });
+  media.addEventListener?.('change', sync);
+  sync();
+</script>
+
+<style>
+  .rec-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+  :global(html:not(.rec-themed)) .rec-theme {
+    display: none;
+  }
+  .rec-theme button {
+    min-height: 32px;
+    min-width: 24px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--fg-soft);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    text-underline-offset: 0.35em;
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .rec-theme button:hover {
+    color: var(--fg);
+  }
+  .rec-theme button[aria-pressed='true'] {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+  }
+  .rec-theme__sep {
+    color: var(--rule);
+  }
+</style>

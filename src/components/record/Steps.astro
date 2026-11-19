@@ -1,0 +1,105 @@
+---
+/**
+ * Steps — an ordered process where the order is the information. Numbers are
+ * real sequence, not decoration. Horizontal ruled columns on wide screens, a
+ * ruled list on phones.
+ *
+ *   <Steps steps={[{ title: 'Free scan', body: '...', meta: 'No email' }]} />
+ */
+export interface Step {
+  title: string;
+  body: string;
+  /** Short mono annotation: who pays, how long. */
+  meta?: string;
+}
+export interface Props {
+  steps: Step[];
+  label?: string;
+}
+const { steps, label } = Astro.props;
+---
+
+<ol class="rec-steps" aria-label={label} style={`--n: ${steps.length}`}>
+  {
+    steps.map((s, i) => (
+      <li class="rec-steps__item">
+        <span class="rec-steps__n" aria-hidden="true">
+          {i + 1}
+        </span>
+        <h3 class="rec-steps__title">{s.title}</h3>
+        <p class="rec-steps__body">{s.body}</p>
+        {s.meta && <p class="rec-steps__meta">{s.meta}</p>}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .rec-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .rec-steps__item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: var(--s-4);
+    row-gap: var(--s-2);
+    padding: var(--s-5) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .rec-steps__n {
+    grid-row: span 3;
+    font-family: var(--font-display);
+    font-size: 1.5625rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .rec-steps__title {
+    font-size: 1.25rem !important;
+  }
+  .rec-steps__body {
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .rec-steps__meta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+  @media (min-width: 1000px) {
+    .rec-steps {
+      display: grid;
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    }
+    .rec-steps__item {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr auto;
+      align-content: stretch;
+      padding: var(--s-5) var(--s-5) var(--s-6) 0;
+      border-bottom: 0;
+    }
+    .rec-steps__item + .rec-steps__item {
+      padding-left: var(--s-5);
+      border-left: var(--hair) solid var(--rule);
+    }
+    .rec-steps__n {
+      grid-row: auto;
+      font-size: 2.4375rem;
+      margin-bottom: var(--s-4);
+    }
+    /* Every footer sits on one baseline across the row. */
+    .rec-steps__meta {
+      align-self: end;
+      padding-top: var(--s-4);
+      white-space: nowrap;
+    }
+  }
+</style>

@@ -1,0 +1,178 @@
+---
+/**
+ * P2pLedger — the working-day timeline as a ruled ledger: day, what happens,
+ * and the payment it carries. The order is the information, so it is an
+ * ordered list. Payment cells read the split from prices.ts by index; strings
+ * ("Free", "Credited", "Included") pass through as labels.
+ */
+import type { ProjectOffer } from '../../data/prices';
+import type { LedgerRow } from './P2pData';
+
+export interface Props {
+  offer: ProjectOffer;
+  rows: LedgerRow[];
+  label: string;
+  /** Column heading for the payment column. */
+  payHead?: string;
+}
+const { offer, rows, label, payHead = 'Payment' } = Astro.props;
+const payText = (pay: LedgerRow['pay']) =>
+  typeof pay === 'number' ? `${offer.split[pay]}%` : (pay ?? '');
+---
+
+<div class="p2p-ledger">
+  <div class="p2p-ledger__head" aria-hidden="true">
+    <span>Working day</span><span>What happens</span><span
+      class="p2p-ledger__pay">{payHead}</span
+    >
+  </div>
+  <ol class="p2p-ledger__rows" aria-label={label}>
+    {
+      rows.map((r) => (
+        <li class:list={['p2p-ledger__row', r.milestone && 'is-milestone']}>
+          <span class="p2p-ledger__day">{r.day}</span>
+          <span class="p2p-ledger__what">
+            <span class="p2p-ledger__title">{r.title}</span>
+            {r.body && <span class="p2p-ledger__body">{r.body}</span>}
+          </span>
+          <span
+            class:list={[
+              'p2p-ledger__pay',
+              typeof r.pay === 'number' && 'is-amount',
+              !r.pay && r.pay !== 0 && 'is-empty'
+            ]}
+          >
+            {r.pay === undefined ? (
+              <>
+                <span aria-hidden="true">—</span>
+                <span class="rec-visually-hidden">No payment</span>
+              </>
+            ) : (
+              payText(r.pay)
+            )}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .p2p-ledger {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .p2p-ledger__head {
+    display: none;
+  }
+  .p2p-ledger__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .p2p-ledger__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-4);
+    row-gap: var(--s-1);
+    padding: var(--s-4) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .p2p-ledger__day {
+    grid-column: 1;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .p2p-ledger__what {
+    grid-column: 1;
+    display: grid;
+    gap: 2px;
+  }
+  .p2p-ledger__title {
+    font-weight: 500;
+  }
+  .p2p-ledger__body {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+    max-width: 58ch;
+  }
+  .p2p-ledger__pay {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+    white-space: nowrap;
+  }
+  .p2p-ledger__pay.is-amount {
+    color: var(--fg);
+    font-size: 1rem;
+  }
+  .p2p-ledger__pay.is-empty {
+    color: var(--fg-soft);
+    opacity: 0.6;
+  }
+  /* Milestone 1: the one row that carries the offer's promise. */
+  .p2p-ledger__row.is-milestone {
+    --band: color-mix(in srgb, var(--accent) 7%, var(--bg));
+    background: var(--band);
+    box-shadow: 0 0 0 var(--s-4) var(--band);
+    clip-path: inset(0 -100vmax);
+    border-bottom-color: transparent;
+    margin-block: var(--s-1);
+  }
+  .p2p-ledger__row.is-milestone .p2p-ledger__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: var(--lh-head);
+    letter-spacing: -0.01em;
+  }
+  .p2p-ledger__row.is-milestone .p2p-ledger__body {
+    color: var(--fg);
+  }
+  .p2p-ledger__row.is-milestone .p2p-ledger__pay {
+    color: var(--accent);
+  }
+  @media (min-width: 760px) {
+    .p2p-ledger__head {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 1fr) 8rem;
+      column-gap: var(--s-6);
+      padding: var(--s-3) 0;
+      border-bottom: var(--hair) solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+    .p2p-ledger__row {
+      grid-template-columns: 9rem minmax(0, 1fr) 8rem;
+      column-gap: var(--s-6);
+      align-items: baseline;
+    }
+    .p2p-ledger__day,
+    .p2p-ledger__what {
+      grid-column: auto;
+    }
+    .p2p-ledger__pay {
+      grid-column: auto;
+      grid-row: auto;
+    }
+    .p2p-ledger__head .p2p-ledger__pay {
+      justify-self: end;
+    }
+  }
+</style>

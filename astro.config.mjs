@@ -5,6 +5,10 @@ import { request as httpRequest } from 'node:http';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { cspMetaFirst } from './scripts/csp.mjs';
+import { sitemapPolicy } from './scripts/sitemap-policy.mjs';
+
+// Indexable pages only (roadmap P1.62). See scripts/sitemap-policy.mjs.
+const sitemapRules = sitemapPolicy();
 
 function createServicesPreviewHandler() {
   /**
@@ -81,6 +85,26 @@ function servicesPreviewIntegration() {
 export default defineConfig({
   site: 'https://toledotechnologies.com',
   output: 'static',
+  // Week-2 hub release (out/1.3.3 microsites.json internal_redirects). Caddy
+  // serves true 301s on Nick's reload yes; until then Astro writes static
+  // redirect pages, so every retired URL still lands on its replacement.
+  redirects: {
+    '/services/': '/pricing/',
+    '/services/performance-audit/': '/pricing/',
+    '/engagements/': '/pricing/',
+    '/discovery/': '/pricing/',
+    '/partner/': '/pricing/',
+    '/audit/': '/pricing/',
+    '/buy/file-conversion/': '/pricing/',
+    '/workflows/': '/pricing/',
+    '/workflows/care/': '/how-i-work/',
+    '/care/': '/how-i-work/',
+    '/custom-tools/': '/prototype-to-product/#other-builds',
+    '/file-reconciliation/': '/kit/',
+    '/contact/': '/brief/',
+    '/portfolio/': '/work/',
+    '/case-studies/': '/work/'
+  },
   // The production static site keeps directory URLs. Development must leave
   // the fixed slashless API contract untouched so the preview proxy can
   // intercept it before Astro tries to resolve a page route.
@@ -102,11 +126,12 @@ export default defineConfig({
         "default-src 'self'",
         "base-uri 'self'",
         "object-src 'none'",
-        // Lead forms post to the intake service, which 303s back here.
-        "form-action 'self' https://eolkits.com",
+        // The only form (/brief/) posts to this origin's /api/services/brief.
+        "form-action 'self'",
         // data: is the paper-grain SVG in gatefold.css.
         "img-src 'self' data:",
-        "font-src 'self' https://fonts.gstatic.com",
+        // Every webfont is self-hosted under /fonts/ (src/styles/fonts*.css).
+        "font-src 'self'",
         // Cloudflare Web Analytics beacon reports to cloudflareinsights.com.
         "connect-src 'self' https://cloudflareinsights.com"
       ],
@@ -116,7 +141,6 @@ export default defineConfig({
       styleDirective: {
         resources: [
           "'self'",
-          'https://fonts.googleapis.com',
           // style="" attributes only; <style> elements still need 'self' or a hash.
           { resource: "'unsafe-inline'", kind: 'attribute' }
         ]
@@ -150,5 +174,15 @@ export default defineConfig({
   },
   // cspMetaFirst hoists the policy to the top of <head> and fails the build
   // if any shipped page's inline code or third-party loads drift from it.
-  integrations: [servicesPreviewIntegration(), sitemap(), cspMetaFirst()]
+  integrations: [
+    servicesPreviewIntegration(),
+    // Plain <urlset>: the site publishes no news, image or video sitemaps.
+    sitemap({
+      filter: sitemapRules.filter,
+      namespaces: { news: false, xhtml: false, image: false, video: false }
+    }),
+    // After sitemap(): re-reads the written sitemap and fails the build on a leak.
+    sitemapRules.integration,
+    cspMetaFirst()
+  ]
 });

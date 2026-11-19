@@ -14,8 +14,12 @@
   --color-paper-900: oklch(0.15 0.03 45);
 
   /* Gatefold Typography Tokens */
-  --font-novel: 'Lora', 'Georgia', 'Times New Roman', serif;
-  --font-lyric: 'Outfit', 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-novel:
+    'Lora', 'Lora Fallback', 'Lora Fallback Noto', 'Georgia', 'Times New Roman',
+    serif;
+  --font-lyric:
+    'Outfit', 'Outfit Fallback', 'Outfit Fallback Roboto',
+    'Outfit Fallback Noto', 'Nunito', system-ui, -apple-system, sans-serif;
 }
 
 /* =========================================================
@@ -51,8 +55,12 @@
   --gf-hinge-duration: 1.4s;
   --gf-hinge-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --gf-font-display: 'Outfit', system-ui, sans-serif;
-  --gf-font-novel: 'Lora', Georgia, 'Times New Roman', serif;
+  --gf-font-display:
+    'Outfit', 'Outfit Fallback', 'Outfit Fallback Roboto',
+    'Outfit Fallback Noto', system-ui, sans-serif;
+  --gf-font-novel:
+    'Lora', 'Lora Fallback', 'Lora Fallback Noto', Georgia, 'Times New Roman',
+    serif;
   --gf-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
 }
 

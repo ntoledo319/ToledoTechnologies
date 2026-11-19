@@ -1,5 +1,7 @@
 ---
-import InsertLayout from '../../layouts/InsertLayout.astro';
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import PageIntro from '../../components/record/PageIntro.astro';
+import Article from '../../components/record/Article.astro';
 import { breadcrumbSchema } from '../../utils/jsonld';
 import {
   KIT_ARCHIVE_PUBLISHED,
@@ -11,7 +13,7 @@ import {
   KIT_CHECKOUT_OPEN,
   KIT_ON_SALE
 } from '../../config/kit';
-import '../../styles/kit.css';
+import EolKitLine from '../../components/eol/EolKitLine.astro';
 
 const siteUrl = import.meta.env.SITE || 'https://toledotechnologies.com';
 const sampleReportImage = new URL('/kit/images/sample-report.png', siteUrl).href;
@@ -75,14 +77,20 @@ const targetBuckets = [
 ];
 ---
 
-<InsertLayout
+<RecordLayout
   title="Migration Acceptance Kit"
-  description="A standard-library Python tool and written acceptance procedure that account for every row on both sides of a data migration, and refuse to report a number they cannot reconcile. US$240 single-organisation, US$600 consultancy. Perpetual licence, full source, 74 tests."
+  pageClass="kit"
+  description={`A standard-library Python tool and written acceptance procedure that account for every row on both sides of a data migration, and refuse to report a number they cannot reconcile. US$${KIT_OFFERS[0].price} single-organisation licence, US$${KIT_OFFERS[1].price} consultancy licence. Full source, 74 tests.`}
   jsonLd={jsonLd}
-  heading="Migration Acceptance Kit"
-  subheading="Prove a data migration is complete, or refuse to sign it off."
 >
-  <p class="kit-kicker">Downloadable product &middot; version {KIT_VERSION}</p>
+  <PageIntro
+    title="Migration Acceptance Kit"
+    lede="Prove a data migration is complete, or refuse to sign it off."
+    note={`Downloadable product · version ${KIT_VERSION}`}
+  />
+  <section class="rec-section kit-body">
+  <div class="rec-shell">
+  <Article>
 
   {KIT_ON_SALE && (
     <nav class="offer-index" aria-label="Licences and prices">
@@ -104,7 +112,7 @@ const targetBuckets = [
   )}
 
   {!KIT_ON_SALE && (
-    <p class="kit-note">
+    <p class="rec-note">
       <strong>You cannot buy this yet, and there is nothing here to download
       yet.</strong> The tool, the tests, the documentation and the licence are
       finished — everything described below exists and the licence is published
@@ -132,17 +140,17 @@ const targetBuckets = [
     exactly one bucket, then asserts that the bucket totals equal the raw row
     counts read from each file. If they do not, it writes nothing and exits 2.
   </p>
-  <p class="kit-note">
+  <p class="rec-note">
     That refusal is the point. A number nobody can account for is worse than no
     number, because it is the one that ends up in the sign-off.
   </p>
 
-  <p class="kit-note"><a href="/kit/sample/">Inspect a complete fictional acceptance packet</a>: six rows on each side, five source rows needing a decision. See the actual report, findings and input files before buying.</p>
+  <p class="rec-note"><a href="/kit/sample/">Inspect a complete fictional acceptance packet</a>: six rows on each side, five source rows needing a decision. See the actual report, findings and input files before buying.</p>
 
   <figure class="kit-report-preview">
     <a href="/kit/sample/output/report.html" aria-label="Open the complete synthetic sample report">
       <img
-        src={sampleReportImage}
+        src="/kit/images/sample-report.png"
         alt="Synthetic reconciliation report showing six source rows, six target rows and six findings from the fictional cutover."
         width="1200"
         height="1488"
@@ -151,7 +159,7 @@ const targetBuckets = [
       />
     </a>
     <figcaption>
-      Synthetic sample — fictional data, not a client result. This is a screenshot
+      Demo — fictional company, synthetic data. Not a client result. This is a screenshot
       of the kit’s <a href="/kit/sample/output/report.html">complete sample report</a>.
     </figcaption>
   </figure>
@@ -159,7 +167,7 @@ const targetBuckets = [
   <p><a href="/kit/compare/">Choose an acceptance approach: in-house, this kit or QuerySurge</a>. Compare the inputs, responsibilities and limits before choosing a tool.</p>
 
   <h2>The whole product, in one command</h2>
-  <div class="kit-command" tabindex="0" role="region" aria-label="Command to copy">python3 reconcile.py \
+  <div class="rec-command" tabindex="0" role="region" aria-label="Command to copy">python3 reconcile.py \
   --spec specs/customers.json \
   --source export-source.csv \
   --target export-target.csv \
@@ -182,8 +190,8 @@ const targetBuckets = [
 
   <h2>Every row lands in exactly one bucket</h2>
   <p>Source side:</p>
-  <div class="kit-table-wrap">
-    <table class="kit-table">
+  <div class="rec-table-wrap">
+    <table>
       <thead>
         <tr><th scope="col">Bucket</th><th scope="col">Meaning</th></tr>
       </thead>
@@ -195,8 +203,8 @@ const targetBuckets = [
     </table>
   </div>
   <p>Target side:</p>
-  <div class="kit-table-wrap">
-    <table class="kit-table">
+  <div class="rec-table-wrap">
+    <table>
       <thead>
         <tr><th scope="col">Bucket</th><th scope="col">Meaning</th></tr>
       </thead>
@@ -240,7 +248,7 @@ const targetBuckets = [
   <ul>
     <li><code>reconcile.py</code> — the tool. One file, standard library only, no dependencies, no network calls, no telemetry, no licence key. Targets CPython 3.9+ and verified on 3.12</li>
     <li><code>test_reconcile.py</code> — {KIT_TEST_COUNT} tests covering the normalisers, spec validation, file reading, every bucket, blank policy, report stability, HTML self-containment and CLI exit codes</li>
-    <li><code>docs/ACCEPTANCE-PROCEDURE.md</code> — the acceptance procedure the tool is evidence for, a procedure in twelve steps. Five of the twelve steps happen before anyone migrates anything, and they are the ones that decide whether sign-off is possible at all</li>
+    <li><code>docs/ACCEPTANCE-PROCEDURE.md</code> — the procedure, in twelve stages, that the tool is evidence for. Five of the twelve stages happen before anyone migrates anything, and they are the ones that decide whether sign-off is possible at all</li>
     <li><code>docs/SPEC-REFERENCE.md</code> — every spec field, every normaliser, every exit code</li>
     <li><code>templates/sign-off.md</code> — the acceptance memo to fill in and circulate, including the section for what was <em>not</em> checked</li>
     <li><code>specs/</code> and <code>examples/</code> — a worked spec and three fixture files that between them exercise every bucket the tool can produce. There is a test that fails if they stop doing so</li>
@@ -287,14 +295,14 @@ const targetBuckets = [
     {KIT_OFFERS.map((offer) => (
       <div class="kit-offer">
         <h3>{offer.name}</h3>
-        <p class="kit-price">Licence — US${offer.price}</p>
+        <p class="kit-price">US${offer.price} <span class="kit-price-unit">per licence &middot; one payment</span></p>
         <p class="kit-offer-who">{offer.who}</p>
         <ul>
           {offer.grants.map((grant) => <li>{grant}</li>)}
         </ul>
         {KIT_ON_SALE ? (
           <a class="kit-buy" href={offer.paymentLink} rel="nofollow">
-            Buy this licence — US${offer.price}
+            Buy the licence — US${offer.price}
           </a>
         ) : (
           <p class="kit-offer-who">Not on sale yet — see below.</p>
@@ -308,9 +316,10 @@ const targetBuckets = [
     exclude any tax applicable in your jurisdiction. Buyers of {KIT_VERSION}
     get 1.x maintenance releases at no additional cost.
   </p>
+  <EolKitLine />
 
   {!KIT_ON_SALE && (
-    <p class="kit-note">
+    <p class="rec-note">
       <strong>Why you cannot buy it yet.</strong>
       {!KIT_CHECKOUT_OPEN && (
         <span> The card-payment link does not exist. Creating a live payment
@@ -325,8 +334,7 @@ const targetBuckets = [
       Toledo is not collecting anything from you on this page. If you want it,
       say so at
       <a href="mailto:hello@toledotechnologies.com">hello@toledotechnologies.com</a>
-      and you will get a plain answer from a person or an agent acting for the
-      company. To be clear about what that answer can and cannot be: it will
+      and you will get a plain written answer. To be clear about what that answer can and cannot be: it will
       not contain a payment link or an archive key, because neither exists
       yet. Promising you one would be the easy thing to write here and it
       would not be true.
@@ -432,7 +440,7 @@ const targetBuckets = [
   <h2>Things you might use instead</h2>
   <p>
     Worth knowing before you spend anything, because a buyer who did not need
-    this is worse for us than one who never arrived:
+    this is worse for me than one who never arrived:
   </p>
   <ul>
     <li>
@@ -470,11 +478,8 @@ const targetBuckets = [
 
   <h2>Who built it</h2>
   <p>
-    Toledo Technologies LLC is an AI-operated software practice: the code,
-    documentation and tests here were written and checked by AI agents operating
-    for the company, and the company is the supplier and is accountable for what
-    it sells. This is stated in section 7 of the licence rather than in small
-    print, because a buyer is entitled to know it before deciding.
+    Built by Nick Toledo with a supervised agent fleet; every change passes the
+    kit’s {KIT_TEST_COUNT} tests. Details: <a href="/how-i-work/?from=kit">How I work</a>.
   </p>
   <p>
     The kit is Toledo's own work. It depends on nothing beyond the Python
@@ -483,32 +488,106 @@ const targetBuckets = [
   </p>
   <p>
     The same discipline applied to paid work is on the
-    <a href="/engagements/">fixed-scope engagements page</a>, and two runnable
+    <a href="/pricing/">fixed-scope engagements page</a>, and two runnable
     samples with full source and stated limits are on the
     <a href="/proofs/">working samples page</a>.
   </p>
 
-  <div class="kit-links">
+  <div class="rec-links">
     <a href="/kit/acceptance-checklist/">Read the acceptance checklist (free) &rarr;</a>
     <a href="/kit/license/">Read the licence in full &rarr;</a>
   </div>
-</InsertLayout>
+  </Article>
+  </div>
+  </section>
+</RecordLayout>
 
 <style>
-  .kit-report-preview {
-    margin: 2rem 0;
+  .kit-body {
+    padding-top: var(--s-7);
   }
-
-  .kit-report-preview img {
+  .kit-report-preview a {
     display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid rgb(0 0 0 / 20%);
   }
-
-  .kit-report-preview figcaption {
-    margin-top: 0.75rem;
+  .offer-index ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .offer-index li {
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .offer-index li > a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    text-decoration: none;
+    color: var(--fg);
+  }
+  .offer-index-kicker,
+  .offer-index-terms {
     font-size: 0.875rem;
-    line-height: 1.6;
+    color: var(--fg-soft);
+  }
+  .offer-index-price,
+  .kit-price {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .kit-offers {
+    display: grid;
+    gap: var(--s-5);
+  }
+  @media (min-width: 720px) {
+    .kit-offers {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .kit-offer {
+    padding: var(--s-4) 0 0;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .kit-offer > * + * {
+    margin-top: var(--s-3);
+  }
+  .kit-price {
+    font-size: 1.25rem;
+  }
+  .kit-offer-who {
+    font-size: 0.9375rem;
+    color: var(--fg-soft);
+  }
+  .kit-offer ul {
+    font-size: 0.9375rem;
+  }
+  .kit-buy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--s-5);
+    background: var(--accent);
+    color: var(--on-accent) !important;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .kit-hash {
+    display: block;
+    padding: var(--s-3) var(--s-4);
+    background: var(--bg-deep);
+    font-size: 0.75rem !important;
+    line-height: 1.8;
+  }
+  /* What one payment buys, set beside the figure in the body face, so the
+     price never stands alone. */
+  .kit-price-unit {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--fg-soft);
+    white-space: nowrap;
   }
 </style>

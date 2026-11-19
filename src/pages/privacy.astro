@@ -7,7 +7,7 @@ const jsonLd = breadcrumbSchema([
   { name: 'Privacy Policy', url: '/privacy' }
 ]);
 
-const lastUpdated = 'October 5, 2026';
+const lastUpdated = 'November 10, 2026';
 ---
 
 <InsertLayout
@@ -20,9 +20,15 @@ const lastUpdated = 'October 5, 2026';
   <h2>Overview</h2>
   <p>
     Toledo Technologies LLC ("we," "us," or "our") respects your privacy. This
-    policy explains how we collect, use, and protect information when you use
-    toledotechnologies.com, any subdomain of toledotechnologies.com, and any
-    other site or checkout operated by Toledo Technologies LLC.
+    policy explains how we collect, use, and protect information on these sites:
+    toledotechnologies.com; shop.toledotechnologies.com,
+    cra.toledotechnologies.com and web.toledotechnologies.com, which link to it;
+    kits.toledotechnologies.com, an older copy of the CRA site; and the
+    podfreeze site at ntoledo319.github.io/podfreeze/.
+  </p>
+  <p>
+    Our sites that have their own privacy page follow that page, not this one.
+    They are listed under "Our Other Sites" below.
   </p>
 
   <h2>Information We Collect</h2>
@@ -34,26 +40,110 @@ const lastUpdated = 'October 5, 2026';
     <li>Any information you include in your message</li>
     <li>Project details you share with us</li>
   </ul>
+  <p>
+    The email sign-up on shop.toledotechnologies.com stores your email address,
+    the time, which sign-up form you used and your browser type, and sends you
+    the emails that form offers. Each of those emails has a one-click
+    unsubscribe link. Unsubscribing stops those emails; your address stays on
+    the list, marked as unsubscribed, unless you ask us to delete it. Our
+    server's logs record the address when you sign up or unsubscribe, and the
+    list is copied to a nightly backup, so copies can remain in those logs and
+    backups for a while after the address is deleted from the list.
+  </p>
 
   <h3>Automatic Information</h3>
   <p>
     This site loads Cloudflare Web Analytics, a measurement script served from
-    static.cloudflareinsights.com. It records page views and basic technical
-    detail — the page address, the referring page, browser and device type, and
-    country. Cloudflare states that it does this without cookies and without
+    static.cloudflareinsights.com, a few seconds after each page has loaded. It
+    records page views and basic technical detail — the page address, the
+    referring page, browser and device type, country, and how fast the page
+    loaded. Cloudflare states that it does this without cookies and without
     fingerprinting visitors. We use it only to see which pages are read; it is
     not an advertising tracker and we run no ad network on this site.
   </p>
   <p>
-    Pages also load the Outfit and Lora typefaces from Google Fonts
-    (fonts.googleapis.com and fonts.gstatic.com). To send the font files, Google
-    receives your IP address, browser details, and the name of this site, under
-    Google's own privacy policy. No cookie is set for this.
+    On toledotechnologies.com, the typefaces (Outfit, Lora and JetBrains Mono)
+    are served from this site's own server, so loading a page here sends no
+    request to Google Fonts or any other font service.
+  </p>
+  <p>
+    The robots.txt checker at <a href="/tools/robots-audit/"
+      >/tools/robots-audit/</a
+    > sends the address you type to r.jina.ai, a third-party reader service, which
+    fetches that site's robots.txt for you. r.jina.ai receives that address and your
+    IP address. If that request fails, your browser asks the site directly. Nothing
+    is sent until you run a check.
   </p>
   <p>
     Like any web host, the server and security layer may also process ordinary
     request data such as IP address, browser, requested path, and timestamp for
     delivery, reliability, and abuse prevention.
+  </p>
+
+  <h3>Our Other Sites</h3>
+  <p>
+    As of November 10, 2026, some of the other sites this policy covers also do
+    the following. Some lines also name our sites that have their own privacy
+    page; on those sites, their own page applies.
+  </p>
+  <p>
+    <strong>Google Fonts.</strong> shop.toledotechnologies.com, web.toledotechnologies.com,
+    sitelift.toledotechnologies.com, apps.toledotechnologies.com and mobile.toledotechnologies.com
+    load typefaces from fonts.googleapis.com and fonts.gstatic.com. To send the font
+    files, Google receives your IP address, browser details and the name of the site,
+    under Google's own privacy policy. No cookie is set for this.
+  </p>
+  <p>
+    <strong>Cloudflare Web Analytics.</strong>
+    web.toledotechnologies.com, sitelift.toledotechnologies.com, apps.toledotechnologies.com
+    and mobile.toledotechnologies.com load the Cloudflare script described above as
+    the page opens, not a few seconds later.
+  </p>
+  <p>
+    <strong>Our visit counter.</strong> shop.toledotechnologies.com, cra.toledotechnologies.com
+    and kits.toledotechnologies.com (an older copy of the CRA site) load a 1-pixel
+    image from px.toledotechnologies.com, a counter we run on our own server. It stores
+    the time, the site, the page path and, on cra.toledotechnologies.com and kits.toledotechnologies.com,
+    the address of the page you came from. To count visitors per day, it also stores
+    a short code made from your IP address and browser type that changes every day;
+    it does not store your IP address. It sets no cookie. There is no automatic deletion
+    of these records yet. The counter's totals can be read by anyone on a public statistics
+    page: visits and unique visitors per site and day, the 15 most-visited page paths,
+    and the 15 most common addresses people came from, shown in full (so they can
+    include anything after a "?" in that address). That page shows no IP address and
+    no visitor code.
+  </p>
+  <p>
+    <strong>OSV.dev.</strong> The dependency check at cra.toledotechnologies.com/check/
+    (and its copy at kits.toledotechnologies.com/check/) sends the package names,
+    ecosystems and versions from the file you paste to the public OSV.dev database
+    at api.osv.dev, then asks it for the details of any advisories it returns. OSV.dev
+    receives those and your IP address. Nothing is sent until you run a check.
+  </p>
+  <p>
+    <strong>PayPal.</strong> cra.toledotechnologies.com and kits.toledotechnologies.com
+    load PayPal's checkout script from www.paypal.com as the page opens, before you
+    click anything. So PayPal receives your IP address and device details, and may
+    set its own cookies, even if you do not buy. See the <a
+      href="https://www.paypal.com/us/legalhub/paypal/privacy-full"
+      >PayPal Privacy Statement</a
+    >.
+  </p>
+  <p>
+    <strong>Unsplash.</strong> sitelift.toledotechnologies.com shows photos from images.unsplash.com,
+    which receives your IP address and browser details.
+  </p>
+  <p>
+    <strong>GitHub Pages.</strong> The podfreeze site at ntoledo319.github.io/podfreeze/
+    is hosted by GitHub Pages. GitHub logs and stores each visitor's IP address for
+    security purposes.
+  </p>
+  <p>
+    These Toledo sites have their own privacy page, which applies to them:
+    sitelift.toledotechnologies.com, apps.toledotechnologies.com,
+    mobile.toledotechnologies.com, qi.toledotechnologies.com,
+    ai.toledotechnologies.com, eolkits.com, nonprofitradar.com and
+    saiditright.com.
   </p>
 
   <h2>How We Use Information</h2>
@@ -75,6 +165,10 @@ const lastUpdated = 'October 5, 2026';
     </li>
     <li>When required by law or to protect our rights</li>
     <li>With your consent</li>
+    <li>
+      As the public visit totals described under "Our visit counter" above,
+      which show no IP address or visitor code
+    </li>
   </ul>
 
   <h2>Payments</h2>
@@ -106,8 +200,17 @@ const lastUpdated = 'October 5, 2026';
       >hello@toledotechnologies.com</a
     >. Submissions already received through the legacy endpoint are stored in
     Toledo's operating lead database and sent the owner a notification email.
-    That data is used only to answer the inquiry; it is not FormSubmit and it
-    is not used to add you to a newsletter.
+    That data is used only to answer the inquiry; it is not FormSubmit and it is
+    not used to add you to a newsletter.
+  </p>
+  <p>
+    As of November 10, 2026, the audit request form at
+    web.toledotechnologies.com/audit/ still uses that lead intake service. It
+    sends your name, work email, website and what you want changed, with hidden
+    context such as the service and the offer, to <code
+      >https://eolkits.com/api/v1/lead</code
+    >. Those inquiries follow the same 24-month rule below. Our sites that
+    publish their own privacy page describe their own forms there.
   </p>
   <p>
     The form may also include hidden context such as the page, service track, or
@@ -141,8 +244,9 @@ const lastUpdated = 'October 5, 2026';
   <p>
     Legacy inquiries submitted to the eolkits lead service are deleted
     automatically 24 months after submission. Submissions flagged as spam are
-    deleted on the same schedule. Notification email from that legacy service is
-    not covered by its automatic deletion.
+    deleted on the same schedule. The same rule covers inquiries from the
+    web.toledotechnologies.com audit form. Notification email from that legacy
+    service is not covered by its automatic deletion.
   </p>
   <p>
     For the separate workflow brief service, an operator-run retention process
@@ -174,17 +278,54 @@ const lastUpdated = 'October 5, 2026';
     <li>Opt out of any marketing communications</li>
   </ul>
 
-  <h2>Cookies</h2>
+  <h2>Cookies and Browser Storage</h2>
   <p>
     We do not use advertising cookies, and the analytics described above sets
-    none. The gatefold homepage uses browser session storage to remember that
-    you opened the sleeve during the current tab session; that value is not used
-    to identify you or build a profile.
+    none.
   </p>
   <p>
-    The workflow brief separately uses session storage for its random retry ID
-    as described above. That ID contains no form answers and expires with the
-    browser session.
+    The Paper / Carbon colour switch saves your choice in local storage (<code
+      >toledo-theme</code
+    >) when you press it, so the next page opens in the same colours.
+  </p>
+  <p>
+    The workflow brief separately uses session storage for its random retry ID (<code
+      >tt:service-brief:</code
+    > followed by the page path) as described above. That ID contains no form answers
+    and expires with the browser session.
+  </p>
+  <p>
+    Some of our other sites also keep a value in your browser (as of November
+    10, 2026).
+  </p>
+  <p>
+    cra.toledotechnologies.com and kits.toledotechnologies.com save your PayPal
+    order reference in local storage after you pay, so the page can show your
+    order and download links again: <code>cra_order</code> or
+    <code>sp_order</code> on the main page, and <code>pld_order</code> or
+    <code>sp_order</code> on the /pld/ page. It stays until you clear that site's
+    data in your browser.
+  </p>
+  <p>
+    web.toledotechnologies.com and sitelift.toledotechnologies.com save your
+    motion choice in local storage (<code>toledo-motion</code> or
+    <code>sitelift-motion</code>) when you press the motion button.
+  </p>
+  <p>
+    apps.toledotechnologies.com uses session storage (<code
+      >toledo-first-heat</code
+    >) so its opening effect plays once per visit.
+  </p>
+  <p>
+    The free scanners on qi.toledotechnologies.com save the address or domain
+    you scanned (and, on the PCI scanners, the allowed domains you entered) in
+    session storage (<code>tessera:lastScan</code>) when you click one of the
+    offers shown after a scan. It is cleared when you close the tab.
+  </p>
+  <p>
+    PayPal's script on cra.toledotechnologies.com and
+    kits.toledotechnologies.com may set PayPal's own cookies, as described
+    above.
   </p>
 
   <h2>Third-Party Links</h2>

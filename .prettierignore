@@ -9,3 +9,15 @@ public
 src/pages/kit/index.astro
 src/pages/kit/delivered.astro
 src/pages/kit/acceptance-checklist.astro
+# Pinned by audit-2026-09-23.test.ts: the reviewed production kit pages.
+src/pages/kit/sample.astro
+src/pages/kit/compare.astro
+# Sample-pack files are published byte-for-byte with their sha256 on the page.
+src/pages/end-of-life-migration/_sample/
+# Recorded rehearsal data; keep its bytes as recorded.
+src/data/workflowProof.json
+# Inline figures and separators sit flush ("30%, 25%"); Prettier splits them
+# onto new lines and Astro renders that as a space ("30% , 25%"). Format by hand.
+src/components/record/PriceRail.astro
+src/components/p2p/P2pPaymentRail.astro
+src/pages/end-of-life-migration/sample/index.astro

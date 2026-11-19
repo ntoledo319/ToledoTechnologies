@@ -1,0 +1,138 @@
+---
+/**
+ * BriefBand — where every Record page ends: the inverse "Describe the job." band.
+ * One action (the brief), the address beside it, and optional extra lines.
+ *
+ *   <BriefBand href={briefHref('cra-page')} body="Name the product line…" />
+ *   <BriefBand href={…} title="Have a date to hit?" body="…">
+ *     <p class="x-floor">…</p>          (default slot: below the actions)
+ *     <p slot="above">…</p>              (named slot: between body and actions)
+ *   </BriefBand>
+ *
+ * `size="display"` is for the homepage only (the display scale is reserved for
+ * it); inner pages use the H1 scale. Slotted content keeps the caller's scoped
+ * styles and inherits the inverse tokens.
+ */
+import Arrow from './Arrow.astro';
+import { CONTACT_EMAIL } from '../../data/site';
+
+export interface Props {
+  href: string;
+  title?: string;
+  body?: string;
+  label?: string;
+  id?: string;
+  size?: 'display' | 'page';
+}
+const {
+  href,
+  title = 'Describe the job.',
+  body,
+  label = 'Describe the job',
+  id = 'brief-title',
+  size = 'page'
+} = Astro.props;
+---
+
+<section
+  class:list={['rec-brief', size === 'display' && 'rec-brief--display']}
+  aria-labelledby={id}
+>
+  <div class="rec-shell rec-brief__grid">
+    <h2 id={id}>{title}</h2>
+    <div class="rec-brief__body">
+      {body && <p class="rec-brief__text">{body}</p>}
+      <slot name="body" />
+      <slot name="above" />
+      <div class="rec-brief__actions">
+        <a class="rec-btn rec-brief__btn" href={href}>{label}<Arrow /></a>
+        <a class="rec-brief__mail" href={`mailto:${CONTACT_EMAIL}`}
+          >{CONTACT_EMAIL}</a
+        >
+      </div>
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .rec-brief {
+    --fg: var(--inverse-fg);
+    --fg-soft: var(--inverse-soft);
+    --accent: var(--inverse-accent);
+    --accent-strong: var(--inverse-accent-strong);
+    --rule: var(--inverse-rule);
+    --focus: var(--inverse-focus);
+    --selection-bg: var(--inverse-accent);
+    --selection-fg: var(--inverse-on-accent);
+    background: var(--inverse-bg);
+    color: var(--fg);
+    padding-block: var(--s-8) var(--s-9);
+    /* Carbon: a raised carbon band opened by a champagne rule, so it still
+       reads as the close. Paper: the edge matches the ink ground. */
+    border-top: var(--rule-heavy) solid var(--inverse-edge);
+  }
+  .rec-brief__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .rec-brief h2 {
+    max-width: 14ch;
+    font-size: var(--fs-h1);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .rec-brief--display h2 {
+    max-width: none;
+    font-size: var(--fs-display);
+  }
+  .rec-brief__body {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+  .rec-brief__text {
+    font-size: var(--fs-lede);
+    line-height: 1.5;
+    color: var(--fg-soft);
+    max-width: 42ch;
+  }
+  .rec-brief__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-6);
+    margin-top: var(--s-2);
+  }
+  .rec-brief__btn {
+    --btn-bg: var(--inverse-accent);
+    --btn-fg: var(--inverse-on-accent);
+    --btn-line: var(--inverse-accent);
+  }
+  .rec-brief__btn:hover {
+    --btn-bg: var(--inverse-accent-strong);
+    --btn-line: var(--inverse-accent-strong);
+  }
+  .rec-brief__mail {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: 0.02em;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 960px) {
+    .rec-brief__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .rec-brief h2 {
+      grid-column: 1 / span 6;
+    }
+    .rec-brief__body {
+      grid-column: 7 / span 6;
+    }
+  }
+</style>

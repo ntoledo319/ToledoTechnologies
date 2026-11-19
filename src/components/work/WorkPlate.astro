@@ -1,0 +1,148 @@
+---
+/**
+ * WorkPlate — a dated capture of a live product, framed like a print in a
+ * record: the product's own accent as the 4px top rule (the only place it
+ * appears), the capture at 16:10, and a mono caption saying what it shows,
+ * where it came from and when. Without a capture it sets the product's name as
+ * a type plate, so a newly released card never shows a broken image.
+ */
+import { formatDay } from '../../utils/dates';
+import type { Plate } from './WorkData';
+
+export interface Props {
+  plate?: Plate;
+  name: string;
+  host: string;
+  /** Product link; the plate is a second, mouse-only way in. */
+  href?: string;
+  accent?: string;
+  /** First plate on the page: load it eagerly. */
+  eager?: boolean;
+  class?: string;
+}
+const {
+  plate,
+  name,
+  host,
+  href,
+  accent,
+  eager = false,
+  class: className = ''
+} = Astro.props;
+const verb = plate?.kind === 'read' ? 'Read' : 'Captured';
+---
+
+<figure
+  class:list={['work-plate', className]}
+  style={accent ? `--plate-accent: ${accent}` : undefined}
+>
+  {
+    plate ? (
+      <a
+        class="work-plate__frame"
+        href={href}
+        tabindex="-1"
+        aria-hidden="true"
+        rel="noopener"
+      >
+        <img
+          src={plate.src}
+          alt=""
+          width="960"
+          height="600"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchpriority={eager ? 'high' : undefined}
+        />
+      </a>
+    ) : (
+      <div class="work-plate__frame work-plate__frame--type" aria-hidden="true">
+        <span>{name}</span>
+      </div>
+    )
+  }
+  <figcaption class="work-plate__cap">
+    {plate && <span class="rec-visually-hidden">{plate.alt} </span>}
+    <span class="work-plate__host">{plate?.at ?? host}</span>
+    {
+      plate && (
+        <span class="work-plate__when">
+          {plate.shows} · {verb}{' '}
+          <time datetime={plate.captured}>{formatDay(plate.captured)}</time>
+        </span>
+      )
+    }
+  </figcaption>
+</figure>
+
+<style>
+  .work-plate {
+    margin: 0;
+    display: grid;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+  .work-plate__frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-top: 4px solid var(--plate-accent, var(--fg));
+    background: var(--bg-deep);
+    box-shadow: var(--sheet-shadow);
+    text-decoration: none !important;
+  }
+  /* Hairline frame drawn over the image, so light captures keep an edge on paper. */
+  .work-plate__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: var(--hair) solid var(--rule);
+    border-top: 0;
+    pointer-events: none;
+  }
+  .work-plate__frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    transition: filter var(--dur-2) var(--ease-out);
+  }
+  a.work-plate__frame:hover img {
+    filter: contrast(1.03) saturate(1.04);
+  }
+  .work-plate__frame--type {
+    display: grid;
+    place-items: center;
+    padding: var(--s-6);
+  }
+  .work-plate__frame--type span {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-h1);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+    text-align: center;
+  }
+  .work-plate__cap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-4);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+  }
+  .work-plate__when time {
+    white-space: nowrap;
+  }
+  .work-plate__host {
+    text-transform: none;
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+</style>

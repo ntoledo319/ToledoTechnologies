@@ -1,0 +1,274 @@
+---
+/**
+ * NextClocks — the hero's mini-ledger: the next three upcoming clocks on the
+ * Deadline Board, each linking to its row. Chosen at build time, then chosen
+ * again in the visitor's browser so it never names a clock that has passed.
+ * Every upcoming clock is rendered; all but the first three are hidden.
+ *
+ *   <NextClocks href="#deadline-board" />
+ *   <NextClocks compact />   below 960px only the next clock shows
+ */
+import Arrow from './Arrow.astro';
+import DateStamp from './DateStamp.astro';
+import {
+  CLOCKS,
+  BOARD_VERIFIED,
+  daysBetween,
+  buildDay
+} from '../../data/deadlines';
+import { formatDay } from '../../utils/dates';
+
+export interface Props {
+  href?: string;
+  /** Below 960px show only the nearest clock (the hero on a phone). */
+  compact?: boolean;
+  class?: string;
+}
+const {
+  href = '#deadline-board',
+  compact = false,
+  class: className = ''
+} = Astro.props;
+const today = buildDay();
+const rows = CLOCKS.map((c) => ({ c, d: daysBetween(today, c.date) }))
+  .filter((r) => r.d >= 0)
+  .sort((a, b) => a.d - b.d);
+const SHOW = 3;
+const unit = (d: number) => (d === 0 ? '' : d === 1 ? 'day left' : 'days left');
+/** On its own day a clock reads "Today", not "0 today". */
+const num = (d: number) => (d === 0 ? 'Today' : d.toLocaleString('en-US'));
+const short = (iso: string) => formatDay(iso).replace(/ \d{4}$/, '');
+---
+
+<figure
+  class:list={['rec-next', compact && 'rec-next--compact', className]}
+  data-next-clocks
+  data-show={SHOW}
+>
+  <figcaption class="rec-next__head">
+    {
+      compact ? (
+        <span>
+          <span class="rec-next__many">Next three clocks</span>
+          <span class="rec-next__one">Next clock</span>
+        </span>
+      ) : (
+        <span>Next three clocks</span>
+      )
+    }
+    <span class="rec-next__of">of {CLOCKS.length} on the board</span>
+  </figcaption>
+  <ol class="rec-next__list">
+    {
+      rows.map(({ c, d }, i) => (
+        <li data-date={c.date} hidden={i >= SHOW}>
+          <a href={`#clock-${c.id}`}>
+            <time datetime={c.date}>{short(c.date)}</time>
+            <span class="rec-next__title">{c.title}</span>
+            <span
+              class="rec-next__count"
+              data-state={d <= 30 ? 'soon' : 'later'}
+            >
+              <span class="rec-next__n" data-n>
+                {num(d)}
+              </span>
+              <span class="rec-next__unit" data-u>
+                {unit(d)}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="rec-next__foot">
+    <DateStamp date={BOARD_VERIFIED} label="Board verified" tone="plain" />
+    <a href={href}>
+      All {CLOCKS.length}
+      <Arrow dir="down" />
+    </a>
+  </div>
+</figure>
+
+<script>
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const now = new Date();
+  const t0 = Date.parse(
+    `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T00:00:00Z`
+  );
+  for (const box of document.querySelectorAll<HTMLElement>(
+    '[data-next-clocks]'
+  )) {
+    const show = Number(box.dataset.show || 3);
+    const list = box.querySelector('ol');
+    if (!list) continue;
+    const items = [...list.querySelectorAll<HTMLLIElement>('li')]
+      .map((li) => ({
+        li,
+        d: Math.round(
+          (Date.parse(`${li.dataset.date}T00:00:00Z`) - t0) / 86_400_000
+        )
+      }))
+      .sort((a, b) => a.d - b.d);
+    let shown = 0;
+    for (const { li, d } of items) {
+      const keep = d >= 0 && shown < show;
+      li.hidden = !keep;
+      if (!keep) continue;
+      shown += 1;
+      list.append(li);
+      const n = li.querySelector('[data-n]');
+      const u = li.querySelector('[data-u]');
+      const c = li.querySelector<HTMLElement>('[data-state]');
+      if (n) n.textContent = d === 0 ? 'Today' : d.toLocaleString('en-US');
+      if (u) u.textContent = d === 0 ? '' : d === 1 ? 'day left' : 'days left';
+      if (c) c.dataset.state = d <= 30 ? 'soon' : 'later';
+    }
+  }
+</script>
+
+<style>
+  .rec-next {
+    margin: 0;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    color: var(--fg);
+  }
+  .rec-next__head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .rec-next__of {
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  .rec-next__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rec-next__list li {
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .rec-next__list li[hidden] {
+    display: none;
+  }
+  .rec-next__list a {
+    display: grid;
+    grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--s-3);
+    padding: var(--s-3) 0;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .rec-next__list a:hover .rec-next__title {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .rec-next__list time {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+    white-space: nowrap;
+  }
+  .rec-next__title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .rec-next__count {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    min-width: 4.5rem;
+  }
+  .rec-next__n {
+    font-family: var(--font-display);
+    font-size: 1.5625rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .rec-next__unit:empty {
+    display: none;
+  }
+  .rec-next__unit {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+    white-space: nowrap;
+  }
+  .rec-next__count[data-state='soon'] .rec-next__n,
+  .rec-next__count[data-state='soon'] .rec-next__unit {
+    color: var(--signal);
+  }
+  /* Compact: below 960 only the first shown clock (the script keeps the shown
+     ones last, in order, so the first visible li is the nearest). */
+  .rec-next__one {
+    display: none;
+  }
+  @media (max-width: 959px) {
+    .rec-next--compact .rec-next__many {
+      display: none;
+    }
+    .rec-next--compact .rec-next__one {
+      display: inline;
+    }
+    .rec-next--compact .rec-next__list li:not([hidden]) ~ li:not([hidden]) {
+      display: none;
+    }
+    .rec-next--compact .rec-next__n {
+      font-size: 2.25rem;
+    }
+  }
+  .rec-next__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-3) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .rec-next__foot :global(.rec-stamp) {
+    font-size: var(--fs-mono);
+  }
+  .rec-next__foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .rec-next__foot :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .rec-next__foot a:hover :global(.rec-arrow) {
+    transform: translateY(2px);
+  }
+</style>

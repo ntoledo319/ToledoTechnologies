@@ -1,0 +1,29 @@
+---
+/**
+ * Arrow — the one icon family on the hub. 1.5px stroke, square caps.
+ *   dir: 'right' (go to a page) · 'down' (same page) · 'out' (another site)
+ */
+export interface Props {
+  dir?: 'right' | 'down' | 'out';
+  class?: string;
+}
+const { dir = 'right', class: className = '' } = Astro.props;
+const paths = {
+  right: 'M2 8h11M9 4l4 4-4 4',
+  down: 'M8 2v11M4 9l4 4 4-4',
+  out: 'M4.5 11.5l7-7M5.5 4.5h6v6'
+};
+---
+
+<svg
+  class:list={['rec-arrow', `rec-arrow--${dir}`, className]}
+  viewBox="0 0 16 16"
+  width="16"
+  height="16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="square"
+  aria-hidden="true"
+  focusable="false"><path d={paths[dir]}></path></svg
+>

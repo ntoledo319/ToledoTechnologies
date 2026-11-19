@@ -1,0 +1,1322 @@
+---
+/**
+ * /end-of-life-migration/ — the End-of-Life Migration Sprint (roadmap P1.58).
+ *
+ * Plan of record: out/1.3.3 microsites.json (toledo-technologies, page
+ * purpose: "the AWS Transform line, what the $7,500+ scope covers, free-scan
+ * CTA, 50/50 on staged acceptance"), out/1.3.2 offers.json and
+ * business-plan-v2.md (scope, milestones, acceptance gate, fit). Every price
+ * renders from data/prices.ts. The sample pack numbers are parsed from real
+ * kit output in ./_sample. The AI-assistance disclosure appears only in the
+ * FAQ, never in a heading, the title or the description.
+ */
+import RecordLayout from '../../layouts/RecordLayout.astro';
+import SectionHeader from '../../components/record/SectionHeader.astro';
+import DeadlineBoard from '../../components/record/DeadlineBoard.astro';
+import EvidenceSheet from '../../components/record/EvidenceSheet.astro';
+import AcceptanceStrip from '../../components/record/AcceptanceStrip.astro';
+import FitList from '../../components/record/FitList.astro';
+import OfferHero from '../../components/record/OfferHero.astro';
+import DateStamp from '../../components/record/DateStamp.astro';
+import Arrow from '../../components/record/Arrow.astro';
+import EolTerminal from '../../components/eol/EolTerminal.astro';
+import EolDemoBadge from '../../components/eol/EolDemoBadge.astro';
+import EolBrief from '../../components/eol/EolBrief.astro';
+import { project, range, usd } from '../../data/prices';
+import {
+  BOARD_VERIFIED,
+  LAMBDA_SCAN_FIXED,
+  AWS_RUNTIMES
+} from '../../data/deadlines';
+import { PRODUCTS } from '../../data/products';
+import { RECORD_CHECKED, VSCODE_INSTALLS } from '../../data/checked';
+import { briefHref, OWNER, EOL_ACCEPTANCE } from '../../data/site';
+import { formatDay } from '../../utils/dates';
+import { SUMMARY, RUN_DAY, COMPANY, run } from './_sample/sample';
+
+const FROM = 'eol-page';
+const SITE = 'https://toledotechnologies.com';
+const offer = project('end-of-life-migration-sprint');
+const [firstPct, finalPct] = offer.split;
+const brief = briefHref(FROM, { service: 'migration' });
+const sampleHref = '/end-of-life-migration/sample/';
+
+/** AWS's runtimes table: the authority for Lambda dates until the scanner matches it. */
+const SCAN = 'https://eolkits.com/scan/?from=hub-eol';
+const AL2_CHECKLIST =
+  'https://eolkits.com/amazon-linux-2-eol-checklist/?from=hub-eol';
+const eolkits = PRODUCTS.find((p) => p.id === 'eolkits')!;
+const acceptanceKit = PRODUCTS.find((p) => p.id === 'acceptance-kit')!;
+const podfreeze = PRODUCTS.find((p) => p.id === 'podfreeze')!;
+
+/* The scope register: out/1.3.2 offers.json scope_in, in the first person. */
+const scope = [
+  {
+    name: 'Inventory to file and line',
+    body: 'Every Lambda function, Amazon Linux 2 host, container and pod in the quote, found with the MIT EOLkits kits (lambda-lifeline, python-pivot, al2023-gate) through a read-only role.',
+    who: 'Me · read-only role'
+  },
+  {
+    name: 'The Lambda code change',
+    body: 'AWS Transform runs in your account wherever a managed transform fits. You pay AWS for those runs; I review every change before it merges.',
+    who: 'AWS Transform · I review',
+    aws: true
+  },
+  {
+    name: 'What no managed transform covers',
+    body: 'Go and Rust functions on provided.al2, and python3.11, changed by hand and tested.',
+    who: 'Me'
+  },
+  {
+    name: 'Amazon Linux 2 to AL2023',
+    body: 'EC2 hosts and ECS container instances: AMI IDs, launch templates, user data and capacity providers, changed in your IaC.',
+    who: 'Me'
+  },
+  {
+    name: 'The cutover, with a rehearsed rollback',
+    body: 'A staged deploy, then an alias traffic shift or a blue/green cutover, one environment at a time. The rollback is rehearsed on staging before production.',
+    who: 'Your engineer runs production · I watch'
+  },
+  {
+    name: 'A CI gate',
+    body: 'Fails the build when a commit adds a deprecated runtime, so the dead ones stay out after I leave.',
+    who: 'Me'
+  },
+  {
+    name: 'The acceptance pack',
+    body: 'Signed per environment, with a component end-of-life register you can hand straight to a CRA Readiness Build.',
+    who: 'You sign'
+  }
+];
+
+const notInScope = [
+  'New features, or refactors beyond the runtime change',
+  'Performance work beyond parity',
+  'Database engine moves',
+  'Your AWS and AWS Transform charges',
+  'Any security certification',
+  'Anything the written quote does not list'
+];
+
+/* Fit: out/1.3.1 strategy.md and out/1.3.2 offers.json `fit`. */
+const good = [
+  'At least one Amazon Linux 2 host group on EC2 or ECS',
+  'A provided.al2 or python3.11 runtime',
+  'Two or more environments that need a traffic-shifted cutover and a rollback',
+  'A 2019–2023 AWS estate (CDK, SAM or Terraform) and no platform team',
+  'You want the scope, price and acceptance checks in writing first'
+];
+const bad = [
+  'A Lambda code bump only: run the free scan, then AWS Transform yourself',
+  'No engineer of yours to run the production steps',
+  'Clouds other than AWS',
+  'On-call or emergency response',
+  'Work billed by the hour'
+];
+
+/* Schedule: out/1.3.2 business-plan-v2.md timeline, working days. */
+const schedule = [
+  {
+    day: 'Before day 1',
+    what: 'Free scan, then the brief. A written fixed scope comes back within 1 business day, listing every function and host the scan and the brief name.',
+    pay: 'Free'
+  },
+  {
+    day: 'Day 1',
+    what: 'First invoice cleared. You create a read-only cross-account role for me in your account, with an external ID and short sessions.',
+    pay: `${firstPct}%`
+  },
+  {
+    day: 'Days 1–3',
+    what: 'Milestone 1: the inventory to file and line, a draft cutover and rollback runbook, then dev cut over. Deploy rights to dev and staging come only after the inventory.',
+    pay: 'Credited in the first payment'
+  },
+  {
+    day: 'Days 4–8',
+    what: 'Staging: the code and host changes, the AWS Transform runs and the CI gate.',
+    pay: ''
+  },
+  {
+    day: 'Days 9–10',
+    what: 'The rollback is rehearsed on staging. The acceptance pack is drafted.',
+    pay: ''
+  },
+  {
+    day: 'Days 11–12',
+    what: 'You run the acceptance checks on staging yourself.',
+    pay: `${finalPct}% when they pass`
+  },
+  {
+    day: 'Days 13–15',
+    what: 'Production cutover in your window, one environment at a time. Your engineer runs each step under your own MFA identity from my runbook while I watch; I hold no production credentials. The pack is signed, you delete my role, and I confirm in writing that local copies are gone.',
+    pay: ''
+  }
+];
+
+/* Acceptance: out/1.3.2 offers.json acceptance_gate, per environment. */
+const checks = [
+  {
+    id: 'A1',
+    text: 'A re-run of the Milestone 1 inventory against your account shows 0 of the quoted functions, hosts or pods on a deprecated runtime.',
+    how: 'Same kits, same account'
+  },
+  {
+    id: 'A2',
+    text: 'Your existing tests and the agreed smoke checks pass on staging, then on production.',
+    how: 'Your tests'
+  },
+  {
+    id: 'A3',
+    text: 'One rollback was executed on staging, and service came back the way the runbook says.',
+    how: 'Executed, not described'
+  },
+  {
+    id: 'A4',
+    text: 'The CI gate fails a test commit that adds a deprecated runtime.',
+    how: 'A commit made to fail'
+  },
+  {
+    id: 'A5',
+    text: 'You sign the acceptance pack.',
+    how: 'Your name on it'
+  }
+];
+
+/* Proof a stranger can open today: out/1.3.2 offers.json proof_asset. */
+const proof = [
+  {
+    name: 'EOLkits scanner',
+    href: SCAN,
+    what: 'Finds deprecated Lambda runtimes and native-dependency risks in the files you drop in. It runs in your browser; nothing is uploaded.',
+    proves: 'The Lambda inventory method',
+    not: 'Hosts. It does not read EC2 or ECS.',
+    checked: eolkits.checked
+  },
+  {
+    name: 'EOLkits fix and migrate pages',
+    href: 'https://eolkits.com/?from=hub-eol',
+    what: '30 /fix/ pages and 9 /migrate/ pages, one runtime problem each.',
+    proves: 'The fixes, written down',
+    not: 'A cutover. They are instructions.',
+    checked: eolkits.checked
+  },
+  {
+    name: 'EOLkits for VS Code',
+    href: 'https://marketplace.visualstudio.com/items?itemName=rupture.rupture-vscode',
+    what: `${VSCODE_INSTALLS} installs on the Marketplace counter, read ${formatDay(RECORD_CHECKED)}.`,
+    proves: 'The same checks, in the editor',
+    not: 'Customers. It counts installs.',
+    checked: eolkits.checked
+  },
+  {
+    name: 'Migration Acceptance Kit',
+    href: `${acceptanceKit.href}?from=${FROM}`,
+    what: 'Accounts for every row on both sides of a data migration, with 74 tests.',
+    proves: 'The sign-off method',
+    not: 'Runtime work. It is sold for data migrations.',
+    checked: acceptanceKit.checked
+  },
+  {
+    name: 'podfreeze checker',
+    href: `${podfreeze.href}?from=hub-eol`,
+    what: 'Reads a Podfile.lock against the CocoaPods freeze, with an 83-project CC0 dataset.',
+    proves: 'The pod inventory',
+    not: 'A move to SwiftPM.',
+    checked: podfreeze.checked
+  }
+];
+
+const faqs = [
+  {
+    q: 'Why not just run AWS Transform?',
+    a: [
+      'Do, if a Lambda code bump is all you have. Run the free scan, then AWS Transform in your own account.',
+      'The sprint is for what it leaves: Amazon Linux 2 hosts and ECS container instances, Go and Rust on provided.al2, python3.11, the staged cutover, a rollback that has actually been run, and a signed pack per environment. Where a managed transform fits, I run it in your account and review what it changes.'
+    ]
+  },
+  {
+    q: 'Do you need production credentials?',
+    a: [
+      'No. I start with a read-only role in your account. Deploy rights to dev and staging follow the inventory. Your engineer runs each production step under your own MFA identity from my runbook while I watch. At handover you delete my role.'
+    ]
+  },
+  {
+    q: 'Who does the work?',
+    a: [
+      `I do: ${OWNER}, one person running a supervised agent fleet. Every change passes your tests and the acceptance checks before the final payment falls due.`,
+      'Which tools see your code, under which provider terms, and how access is removed at handover is written down on How I work.'
+    ],
+    link: { href: '/how-i-work/', label: 'How I work' }
+  },
+  {
+    q: 'Who owns the code?',
+    a: [
+      'You do, from the first day. Every change lands in your repository. An NDA is available on request.'
+    ]
+  },
+  {
+    q: 'We are moving off CocoaPods too.',
+    a: [
+      'Moving off CocoaPods? Send your Podfile.lock: every pod inventoried and a written fixed-scope migration quote.'
+    ],
+    link: {
+      href: briefHref('podfreeze', { context: 'cocoapods' }),
+      label: 'Send the Podfile.lock'
+    }
+  }
+];
+
+const description = `Every quoted Lambda function and Amazon Linux 2 host off its dead runtime and running in production, with a rehearsed rollback and a signed acceptance pack. From ${usd(offer.low)} per estate, fixed in writing.`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${SITE}${offer.href}#service`,
+    name: offer.name,
+    url: `${SITE}${offer.href}`,
+    description,
+    serviceType: 'AWS runtime end-of-life migration',
+    provider: {
+      '@type': 'Organization',
+      '@id': `${SITE}/#organization`,
+      name: 'Toledo Technologies',
+      url: SITE
+    },
+    areaServed: 'US',
+    offers: {
+      '@type': 'Offer',
+      name: offer.name,
+      url: `${SITE}${offer.href}`,
+      priceSpecification: {
+        '@type': 'PriceSpecification',
+        priceCurrency: 'USD',
+        minPrice: offer.low,
+        maxPrice: offer.high
+      }
+    }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: offer.name,
+        item: `${SITE}${offer.href}`
+      }
+    ]
+  }
+];
+---
+
+<RecordLayout
+  title={`${offer.name}: Lambda runtimes, Amazon Linux 2, CocoaPods | Toledo Technologies`}
+  fullTitle
+  description={description}
+  jsonLd={jsonLd}
+  pageClass="eol"
+>
+  <!-- Intro ---------------------------------------------------------------->
+  <OfferHero
+    id="eol-title"
+    title={offer.name}
+    lede="AWS Transform can make the Lambda code change. I do the hosts, the cutover, the rollback and the proof."
+    offer={offer}
+  >
+    <a class="rec-btn" href={brief}>Describe the job<Arrow /></a>
+    <a class="rec-link" href={SCAN} rel="noopener"
+      >Run the free scan first<Arrow dir="out" /></a
+    >
+    <p slot="after" class="eol-hero__scan">
+      <span class="eol-hero__range"
+        >Quoted {range(offer.low, offer.high)}, fixed in writing.</span
+      >
+      {
+        !LAMBDA_SCAN_FIXED && (
+          <a href={AWS_RUNTIMES} rel="noopener">
+            Lambda dates: see AWS’s runtimes{' '}
+            <span class="eol-nowrap">
+              table
+              <Arrow dir="out" />
+            </span>
+          </a>
+        )
+      }
+      <span>The scan runs in your browser. No email, no call.</span>
+    </p>
+
+    <EvidenceSheet
+      slot="sheet"
+      label="Sample acceptance pack"
+      ref="Demo"
+      rows={[
+        { k: 'Estate', v: COMPANY, lead: true },
+        {
+          k: 'Lambda',
+          v: `${SUMMARY.functions} functions scanned, ${SUMMARY.functionsFlagged} flagged`
+        },
+        {
+          k: 'Hosts',
+          v: `${SUMMARY.al2OnAl2} of ${SUMMARY.al2Resources} resources on Amazon Linux 2`
+        },
+        {
+          k: 'User data',
+          v: `${SUMMARY.userDataFindings} findings, ${SUMMARY.userDataCritical} critical, each to the line`
+        },
+        { k: 'CI gate', v: `Exit ${SUMMARY.gateExit} on Amazon Linux 2` },
+        { k: 'Runbook', v: 'Written, not executed', tone: 'accent' },
+        { k: 'Kits run', v: `${formatDay(RUN_DAY)}, offline` }
+      ]}
+    >
+      <p class="eol-hero__sheet-foot">
+        <EolDemoBadge />
+        <span>
+          Real lambda-lifeline and al2023-gate output on files written for a
+          fictional company. Nothing on this sheet is a client result.
+        </span>
+      </p>
+      <a class="eol-hero__sheet-link" href={`${sampleHref}?from=${FROM}`}>
+        <span>Open the sample pack</span>
+        <Arrow />
+      </a>
+    </EvidenceSheet>
+  </OfferHero>
+
+  <!-- What AWS Transform leaves -------------------------------------------->
+  <section class="rec-section" aria-labelledby="remainder-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="remainder-title"
+        title="What AWS Transform leaves."
+        lede="Where a managed transform fits the Lambda code change, I use it, in your account. The sprint is priced on everything around that change: the hosts, the hand work, the cutover and the proof."
+      />
+      <ol
+        class="eol-scope"
+        aria-label="What the sprint covers, and who does each part"
+      >
+        {
+          scope.map((s) => (
+            <li class:list={['eol-scope__row', s.aws && 'eol-scope__row--aws']}>
+              <h3 class="eol-scope__name">{s.name}</h3>
+              <p class="eol-scope__body">{s.body}</p>
+              <p class="eol-scope__who">
+                <span class="rec-visually-hidden">Who: </span>
+                {s.who}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="eol-out">
+        <h3 class="eol-out__title">Not in the sprint</h3>
+        <ul class="eol-out__list">{notInScope.map((n) => <li>{n}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clocks --------------------------------------------------------------->
+  <section class="rec-section eol-clocks" aria-labelledby="clocks-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="clocks-title"
+        layout="stack"
+        title="The AWS clocks."
+        lede={LAMBDA_SCAN_FIXED
+          ? 'Dates set by AWS, each with its source and a free check.'
+          : 'Dates set by AWS, each with its source. Lambda dates: see AWS’s runtimes table; the scanner’s runtime dates are being re-checked against it.'}
+        stamp={{ date: BOARD_VERIFIED, label: 'Verified' }}
+      />
+      <DeadlineBoard
+        ids={[
+          'al2-eos',
+          'lambda-python310',
+          'lambda-dotnet8',
+          'lambda-al2-runtimes',
+          'lambda-block-create'
+        ]}
+        from="eol-board"
+        fix="describe"
+        caption="AWS deadlines for Lambda runtimes and Amazon Linux 2, nearest first"
+      />
+      <p class="eol-clocks__foot">
+        Amazon Linux 2 hosts keep running after support ends, which is why a
+        passed date stays on the board. For hosts, start with the
+        <a href={AL2_CHECKLIST} rel="noopener"
+          >AL2 to AL2023 checklist<Arrow
+            dir="out"
+            class="eol-inline-arrow"
+          /></a
+        >; the scanner reads Lambda templates, not EC2 or ECS.
+      </p>
+    </div>
+  </section>
+
+  <!-- Price and schedule --------------------------------------------------->
+  <section class="rec-section" aria-labelledby="price-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="price-title"
+        title="Price and schedule."
+        lede={`One fixed price per estate, in writing before any work starts. ${usd(offer.low)} buys the base scope; the quote names exactly what raises it.`}
+      />
+      <div class="eol-price">
+        <EvidenceSheet
+          class="eol-price__sheet"
+          label="Terms of the sprint"
+          ref="Per estate"
+          rows={[
+            { k: 'From', v: `${usd(offer.low)} ${offer.unit}`, lead: true },
+            { k: 'Quoted', v: range(offer.low, offer.high) },
+            {
+              k: 'Base scope',
+              v: 'One AWS account, up to three environments, and one runtime family or one Amazon Linux 2 host group'
+            },
+            {
+              k: 'Raises it',
+              v: 'More environments, functions, hosts or apps, and Go or Rust custom runtimes'
+            },
+            {
+              k: 'Payment',
+              v: `${firstPct}% to start · ${finalPct}% after you accept staging`
+            },
+            {
+              k: 'Not in it',
+              v: 'Your AWS and AWS Transform charges',
+              tone: 'soft'
+            }
+          ]}
+        />
+
+        <div class="eol-sched">
+          <table class="eol-sched__table">
+            <caption>
+              <span class="eol-sched__caption">
+                <span>How the sprint runs</span>
+                <span class="eol-sched__unit">Working days</span>
+              </span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">What happens</th>
+                <th scope="col" class="eol-sched__pay-h">Payment</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                schedule.map((s) => (
+                  <tr>
+                    <th scope="row" class="eol-sched__day">
+                      {s.day}
+                    </th>
+                    <td class="eol-sched__what">{s.what}</td>
+                    <td
+                      class:list={[
+                        'eol-sched__pay',
+                        !s.pay && 'eol-sched__pay--none'
+                      ]}
+                    >
+                      {s.pay || <span aria-label="No payment">—</span>}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <p class="eol-sched__foot">
+            Days count from the cleared first payment, as planned in each quote.
+            Production cutover starts once the second payment clears.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Acceptance ----------------------------------------------------------->
+  <section class="rec-section rec-section--band" aria-labelledby="done-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="done-title"
+        layout="stack"
+        title="What done means."
+        lede="Five checks per environment, written into the quote before work starts. You run them. The free browser scan is not one of them: it reads selected source patterns, and it says itself that a clean result is not proof."
+      />
+      <ol class="eol-checks" aria-label="Acceptance checks, per environment">
+        {
+          checks.map((c) => (
+            <li class="eol-checks__row">
+              <span class="eol-checks__id">{c.id}</span>
+              <p class="eol-checks__text">{c.text}</p>
+              <p class="eol-checks__how">{c.how}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="eol-accept"><AcceptanceStrip text={EOL_ACCEPTANCE} /></div>
+    </div>
+  </section>
+
+  <!-- Sample and proof ----------------------------------------------------->
+  <section class="rec-section eol-proof" aria-labelledby="proof-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="proof-title"
+        title="Read the deliverable before you pay."
+        lede="The sample pack runs the real kits on a fictional company’s files: the inventory raw and dated, the runbook, the rollback, and the acceptance pack you would sign."
+      >
+        <EolDemoBadge slot="action" />
+      </SectionHeader>
+
+      <div class="eol-sample">
+        <EolTerminal
+          run={run('01-lambda-scan')}
+          ref="2.1"
+          title="Lambda inventory"
+          lines={10}
+          columns={['Function', 'Runtime', 'Target']}
+        />
+        <div class="eol-sample__aside">
+          <ul class="eol-sample__list">
+            <li>
+              <span>Inventory</span> Lambda, hosts and user data, to file and line
+            </li>
+            <li>
+              <span>Runbook</span> Cutover per environment, written, not executed
+            </li>
+            <li><span>Rollback</span> Per resource, with the commands</li>
+            <li>
+              <span>CI gate</span> The run that fails, exit {SUMMARY.gateExit}
+            </li>
+            <li><span>Pack</span> The checks above, unsigned</li>
+          </ul>
+          <a class="rec-btn rec-btn--quiet" href={`${sampleHref}?from=${FROM}`}>
+            Open the sample pack<Arrow />
+          </a>
+        </div>
+      </div>
+
+      <div class="eol-proof__head">
+        <h3 class="eol-proof__title" id="built-title">Built and running</h3>
+        <DateStamp date={RECORD_CHECKED} label="Every link answered" />
+      </div>
+      <div class="eol-ledger" role="table" aria-labelledby="built-title">
+        <div class="eol-ledger__head" role="row">
+          <span role="columnheader">Product</span>
+          <span role="columnheader">What it is</span>
+          <span role="columnheader">Proves</span>
+          <span role="columnheader">Not proof of</span>
+        </div>
+        {
+          proof.map((p) => (
+            <div class="eol-ledger__row" role="row">
+              <span class="eol-ledger__name" role="rowheader">
+                <a href={p.href} rel="noopener">
+                  {p.name}
+                  <Arrow
+                    dir={p.href.startsWith('/') ? 'right' : 'out'}
+                    class="eol-inline-arrow"
+                  />
+                </a>
+                <DateStamp date={p.checked} tone="live" mark />
+              </span>
+              <span class="eol-ledger__what" role="cell">
+                {p.what}
+              </span>
+              <span class="eol-ledger__proves" role="cell">
+                <span class="eol-ledger__k" aria-hidden="true">
+                  Proves
+                </span>
+                {p.proves}
+              </span>
+              <span class="eol-ledger__not" role="cell">
+                <span class="eol-ledger__k" aria-hidden="true">
+                  Not proof of
+                </span>
+                {p.not}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Fit ------------------------------------------------------------------>
+  <section class="rec-section" aria-labelledby="fit-title">
+    <div class="rec-shell eol-fit">
+      <div class="eol-fit__copy">
+        <h2 id="fit-title">Is it worth a sprint?</h2>
+        <p class="rec-soft">
+          If the scan finds only Lambda functions that a managed transform can
+          move, you do not need me. Run it yourself.
+        </p>
+        <a class="rec-link" href={SCAN} rel="noopener"
+          >Run the free scan<Arrow dir="out" /></a
+        >
+      </div>
+      <div class="eol-fit__list"><FitList good={good} bad={bad} /></div>
+    </div>
+  </section>
+
+  <!-- FAQ ------------------------------------------------------------------>
+  <section class="rec-section" aria-labelledby="faq-title">
+    <div class="rec-shell eol-faq">
+      <h2 id="faq-title" class="eol-faq__title">Questions before the brief.</h2>
+      <div class="eol-faq__list">
+        {
+          faqs.map((f, i) => (
+            <details class="eol-faq__item" open={i === 0}>
+              <summary>
+                <span>{f.q}</span>
+                <span class="eol-faq__mark" aria-hidden="true" />
+              </summary>
+              <div class="eol-faq__a">
+                {f.a.map((p) => (
+                  <p>{p}</p>
+                ))}
+                {f.link && (
+                  <a class="rec-link" href={f.link.href}>
+                    {f.link.label}
+                    <Arrow />
+                  </a>
+                )}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <EolBrief
+    href={brief}
+    body="Name the AWS account, the environments, and the runtimes or hosts you are moving off. A fixed scope and price come back in writing within 1 business day. No call needed."
+    secondary={{ href: SCAN, label: 'Or run the free scan first', dir: 'out' }}
+  />
+</RecordLayout>
+
+<style>
+  /* Intro ----------------------------------------------------------------- */
+  .eol-hero__scan {
+    display: grid;
+    gap: var(--s-1);
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+  .eol-hero__range {
+    color: var(--fg);
+  }
+  .eol-hero__scan a {
+    color: var(--fg);
+  }
+  .eol-nowrap {
+    white-space: nowrap;
+  }
+  .eol-hero__scan :global(.rec-arrow) {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-left: 4px;
+  }
+  .eol-hero__sheet-foot {
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
+    padding: var(--s-3) var(--s-5);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+  }
+  .eol-hero__sheet-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 48px;
+    padding: var(--s-3) var(--s-5);
+    border-top: var(--hair) solid var(--rule-faint);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .eol-hero__sheet-link :global(.rec-arrow) {
+    width: 12px;
+    height: 12px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .eol-hero__sheet-link:hover :global(.rec-arrow) {
+    transform: translateX(2px);
+  }
+  .eol-hero__sheet-link:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .eol-inline-arrow,
+  :global(.eol-inline-arrow) {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-left: 4px;
+    vertical-align: 0;
+  }
+
+  /* Scope register --------------------------------------------------------- */
+  .eol-scope {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .eol-scope__row {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .eol-scope__name {
+    font-size: 1.25rem;
+  }
+  .eol-scope__body {
+    max-width: 58ch;
+    color: var(--fg-soft);
+  }
+  .eol-scope__who {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--fg);
+  }
+  /* The one row AWS automates sits back, so the remainder reads as the job. */
+  .eol-scope__row--aws {
+    position: relative;
+    isolation: isolate;
+  }
+  .eol-scope__row--aws::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--s-4));
+    z-index: -1;
+    background: var(--bg-deep);
+  }
+  .eol-scope__row--aws .eol-scope__name,
+  .eol-scope__row--aws .eol-scope__who {
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .eol-scope__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: baseline;
+    }
+    .eol-scope__name {
+      grid-column: 1 / span 4;
+    }
+    .eol-scope__body {
+      grid-column: 5 / span 5;
+    }
+    .eol-scope__who {
+      grid-column: 10 / span 3;
+    }
+  }
+
+  .eol-out {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-7);
+  }
+  .eol-out__title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .eol-out__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0 var(--s-6);
+  }
+  .eol-out__list li {
+    position: relative;
+    padding: var(--s-2) 0 var(--s-2) var(--s-5);
+    border-bottom: var(--hair) solid var(--rule-faint);
+    color: var(--fg-soft);
+  }
+  .eol-out__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--s-2) + 0.8em);
+    width: 10px;
+    border-top: 1.5px solid var(--fg-soft);
+  }
+  @media (min-width: 720px) {
+    .eol-out__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .eol-out {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .eol-out__title {
+      grid-column: 1 / span 4;
+      padding-top: var(--s-2);
+    }
+    .eol-out__list {
+      grid-column: 5 / span 8;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Clocks ----------------------------------------------------------------- */
+  .eol-clocks__foot {
+    margin-top: var(--s-4);
+    max-width: 72ch;
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+  .eol-clocks__foot a {
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* Price and schedule ----------------------------------------------------- */
+  .eol-price {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  .eol-price :global(.eol-price__sheet .rec-sheet__row) {
+    grid-template-columns: 6.5rem 1fr;
+  }
+  .eol-sched__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .eol-sched__table caption {
+    caption-side: top;
+    text-align: left;
+  }
+  .eol-sched__caption {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-bottom: var(--s-3);
+    border-bottom: var(--rule-heavy) solid var(--rule-strong);
+    caption-side: top;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .eol-sched__unit {
+    color: var(--fg-soft);
+  }
+  .eol-sched__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .eol-sched__table tr {
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .eol-sched__table :is(th, td) {
+    padding: var(--s-4) 0;
+    vertical-align: top;
+    text-align: left;
+  }
+  .eol-sched__day {
+    width: 7.5rem;
+    padding-right: var(--s-4) !important;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .eol-sched__what {
+    padding-right: var(--s-5) !important;
+  }
+  .eol-sched__pay {
+    width: 9.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  .eol-sched__pay--none {
+    color: var(--fg-soft);
+  }
+  .eol-sched__foot {
+    margin-top: var(--s-4);
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
+  /* Phones: the payment drops under the description. */
+  @media (max-width: 719px) {
+    .eol-sched__table tr {
+      display: grid;
+      grid-template-columns: 1fr;
+      padding-block: var(--s-4);
+      row-gap: var(--s-2);
+    }
+    .eol-sched__table :is(th, td) {
+      padding: 0 !important;
+      width: auto;
+    }
+    .eol-sched__pay--none {
+      display: none;
+    }
+  }
+  @media (min-width: 1000px) {
+    .eol-price {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .eol-price :global(.eol-price__sheet) {
+      grid-column: 1 / span 4;
+      position: sticky;
+      top: 96px; /* clears the sticky site header */
+    }
+    .eol-sched {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  /* Acceptance checks ------------------------------------------------------ */
+  .eol-checks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .eol-checks__row {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    column-gap: var(--s-3);
+    row-gap: var(--s-1);
+    align-items: baseline;
+    padding-block: var(--s-4);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .eol-checks__id {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    color: var(--accent);
+  }
+  .eol-checks__text {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    max-width: 52ch;
+  }
+  .eol-checks__how {
+    grid-column: 2;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .eol-checks__row {
+      grid-template-columns: 3rem minmax(0, 1fr) 14rem;
+      column-gap: var(--s-4);
+      padding-block: var(--s-5);
+    }
+    .eol-checks__how {
+      grid-column: 3;
+      text-align: right;
+    }
+  }
+  .eol-accept {
+    margin-top: var(--s-7);
+  }
+
+  /* Sample and proof -------------------------------------------------------- */
+  /* The page's one band is "What done means" (.rec-section--band). */
+  .eol-proof :global(.rec-sheet),
+  .eol-proof :global(.eol-term) {
+    background: var(--bg-raised);
+  }
+  .eol-sample {
+    display: grid;
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .eol-sample__aside {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+  .eol-sample__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .eol-sample__list li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .eol-sample__list li span {
+    padding-top: 2px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .eol-sample__aside :global(.rec-btn) {
+    justify-self: start;
+  }
+  @media (min-width: 1000px) {
+    .eol-sample {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .eol-sample :global(.eol-term) {
+      grid-column: 1 / span 8;
+    }
+    .eol-sample__aside {
+      grid-column: 9 / span 4;
+    }
+  }
+
+  .eol-proof__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-8);
+    margin-bottom: var(--s-5);
+  }
+  .eol-proof__title {
+    margin: 0;
+    font-size: var(--fs-h3);
+  }
+  .eol-ledger {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .eol-ledger__head {
+    display: none;
+  }
+  .eol-ledger__row {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-4);
+    border-bottom: var(--hair) solid var(--rule);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .eol-ledger__name {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+  .eol-ledger__name a {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--fg);
+    text-decoration-color: var(--accent);
+  }
+  .eol-ledger__what {
+    color: var(--fg-soft);
+  }
+  .eol-ledger__k {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .eol-ledger__not {
+    color: var(--fg-soft);
+  }
+  @media (min-width: 1000px) {
+    .eol-ledger__head,
+    .eol-ledger__row {
+      display: grid;
+      grid-template-columns: 3fr 4fr 2.5fr 2.5fr;
+      column-gap: var(--s-6);
+    }
+    .eol-ledger__head {
+      padding-block: var(--s-3);
+      border-bottom: var(--hair) solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+    .eol-ledger__k {
+      display: none;
+    }
+    .eol-ledger__row {
+      align-items: start;
+    }
+  }
+
+  /* Fit ---------------------------------------------------------------------- */
+  .eol-fit {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .eol-fit__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    max-width: 40ch;
+  }
+  .eol-fit__copy :global(.rec-link) {
+    justify-self: start;
+  }
+  @media (min-width: 960px) {
+    .eol-fit {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .eol-fit__copy {
+      grid-column: 1 / span 4;
+    }
+    .eol-fit__list {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  /* FAQ ---------------------------------------------------------------------- */
+  .eol-faq {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .eol-faq__list {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .eol-faq__item {
+    border-bottom: var(--hair) solid var(--rule);
+    interpolate-size: allow-keywords;
+  }
+  .eol-faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-5);
+    min-height: 56px;
+    padding-block: var(--s-4);
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .eol-faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .eol-faq__item summary:hover span:first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.22em;
+  }
+  .eol-faq__mark {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+  .eol-faq__mark::before,
+  .eol-faq__mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 14px;
+    border-top: 1.5px solid var(--accent);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .eol-faq__mark::after {
+    transform: rotate(90deg);
+  }
+  .eol-faq__item[open] .eol-faq__mark::after {
+    transform: rotate(0deg);
+  }
+  .eol-faq__item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--dur-2) var(--ease-out),
+      content-visibility var(--dur-2) allow-discrete;
+  }
+  .eol-faq__item[open]::details-content {
+    block-size: auto;
+  }
+  .eol-faq__a {
+    display: grid;
+    gap: var(--s-3);
+    padding-bottom: var(--s-5);
+    max-width: 64ch;
+    color: var(--fg-soft);
+  }
+  .eol-faq__a :global(.rec-link) {
+    justify-self: start;
+  }
+  @media (min-width: 960px) {
+    .eol-faq {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .eol-faq__title {
+      grid-column: 1 / span 4;
+    }
+    .eol-faq__list {
+      grid-column: 6 / span 7;
+    }
+  }
+</style>

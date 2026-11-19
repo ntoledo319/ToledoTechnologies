@@ -1,258 +1,523 @@
 ---
-import CommercialLayout from '../layouts/CommercialLayout.astro';
-import WorkflowSpecimen from '../components/services/WorkflowSpecimen.astro';
-import BriefForm from '../components/services/BriefForm.astro';
-import { workflowOffers } from '../data/serviceOffers';
+/**
+ * / — the one door. Headline, the Deadline Board, three fixed-scope projects,
+ * the products that prove the work, how a project runs, who does it, fit, and
+ * the brief. Plan of record: out/1.3.3 microsites.json (toledo-technologies),
+ * roadmap P1.55. Every price comes from data/prices.ts.
+ */
+import RecordLayout from '../layouts/RecordLayout.astro';
+import SectionHeader from '../components/record/SectionHeader.astro';
+import DeadlineBoard from '../components/record/DeadlineBoard.astro';
+import OfferRow from '../components/record/OfferRow.astro';
+import ProductCard from '../components/record/ProductCard.astro';
+import NextClocks from '../components/record/NextClocks.astro';
+import AcceptanceStrip from '../components/record/AcceptanceStrip.astro';
+import FitList from '../components/record/FitList.astro';
+import Steps from '../components/record/Steps.astro';
+import Arrow from '../components/record/Arrow.astro';
+import BriefBand from '../components/record/BriefBand.astro';
+import { project, KITS, FLOOR_LABEL } from '../data/prices';
+import { BOARD_VERIFIED } from '../data/deadlines';
+import { PRODUCTS } from '../data/products';
+import { RECORD_CHECKED } from '../data/checked';
+import { EXTRAS } from '../components/work/WorkData';
 import {
-  organizationSchema,
-  websiteSchema,
-  professionalServiceSchema
-} from '../utils/jsonld';
+  CONTACT_EMAIL,
+  LOCATION,
+  OWNER,
+  HERO_SUB,
+  briefHref
+} from '../data/site';
+import {
+  hubOrganization,
+  hubWebsite,
+  hubService
+} from '../utils/record-schema';
+
+const FROM = 'home';
+
+const NUMBER_WORDS = [
+  'none',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten'
+];
+const allLabel = `All ${NUMBER_WORDS[PRODUCTS.length] ?? PRODUCTS.length}, with stacks`;
+
+const eol = project('end-of-life-migration-sprint');
+const cra = project('cra-readiness-build');
+const p2p = project('prototype-to-product');
+
+const steps = [
+  {
+    title: 'Free scan',
+    body: 'Run the free check for your clock. It works in the browser, with no email and no call.',
+    meta: 'Free'
+  },
+  {
+    title: 'Written scope',
+    body: 'Send the brief. A fixed scope, its acceptance checks and the price come back in writing.',
+    meta: 'Free · 1 business day'
+  },
+  {
+    title: 'Milestone 1',
+    body: 'The first payment buys Milestone 1, an inventory or a blueprint, and it is credited to the project.',
+    meta: 'First payment'
+  },
+  {
+    title: 'Staging acceptance',
+    body: 'You run the written acceptance checks on staging yourself. The repo is yours from day one.',
+    meta: 'Your sign-off'
+  },
+  {
+    title: 'Final payment',
+    body: 'Due only after the checks pass. Production cutover or launch follows, on your own accounts.',
+    meta: 'After acceptance'
+  }
+];
+
+const good = [
+  'A platform or regulatory date is already on your calendar',
+  'An AWS estate with Lambda or Amazon Linux 2 and no platform team',
+  'Software sold into the EU, with nobody owning product security',
+  'A prototype that paying users have outgrown',
+  'You want scope, price and acceptance checks in writing first'
+];
+const bad = [
+  'Work under the project floor, or billed by the hour',
+  'Legal advice, conformity assessment or certification',
+  'Migrations on clouds other than AWS',
+  'On-call or emergency response',
+  'New features hidden inside a runtime upgrade'
+];
 ---
 
-<CommercialLayout
-  title="Home"
-  description="Toledo Technologies repairs, builds, and checks the handoffs between websites and business tools. Fixed scope, inspectable tests, and written delivery."
-  jsonLd={[organizationSchema(), websiteSchema(), professionalServiceSchema()]}
-  pageClass="commercial-home"
+<RecordLayout
+  title="Toledo Technologies | Fixes for dated platform and regulatory deadlines"
+  fullTitle
+  description={`Fixed-scope fixes for dated platform and regulatory deadlines: AWS Lambda runtimes, Amazon Linux 2, the CocoaPods freeze, the EU CRA and PLD. ${FLOOR_LABEL}, accepted in writing.`}
+  jsonLd={[hubOrganization(), hubWebsite(), hubService()]}
+  pageClass="home"
+  preloadItalic
 >
-  <div class="commercial-shell">
-    <section class="commercial-hero" aria-labelledby="home-title">
-      <div class="commercial-hero__copy">
-        <h1 id="home-title">
-          The form was submitted. Did the work reach the right place?
+  <!-- Hero ---------------------------------------------------------------->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="rec-shell hero__grid">
+      <div class="hero__copy">
+        <h1 id="hero-title">
+          When a platform or a regulator sets <em>the date</em>, I&nbsp;ship
+          the&nbsp;fix.
         </h1>
-        <p class="commercial-lede">
-          Toledo Technologies repairs and builds the handoffs between your
-          website and your business tools. Clear scope, inspectable tests, and
-          ongoing checks for workflows we support.
-        </p>
-        <div class="commercial-actions">
-          <a class="commercial-action" href="/brief/?source=home&service=unsure"
-            >Describe your workflow</a
+        <p class="hero__sub">{HERO_SUB}</p>
+        <div class="hero__actions">
+          <a class="rec-btn" href={briefHref(FROM)}>Describe the job<Arrow /></a
           >
-          <a class="commercial-action commercial-action--text" href="#specimen"
-            >Inspect an example</a
+          <a class="rec-link" href="#deadline-board"
+            >Find your deadline<Arrow dir="down" /></a
           >
         </div>
-        <p class="commercial-meta">
-          Work handled in writing · Local businesses and agency partners welcome
-        </p>
       </div>
-      <WorkflowSpecimen compact />
-    </section>
-  </div>
-
-  <section class="commercial-section">
-    <div class="commercial-shell">
-      <div class="commercial-section__head">
-        <h2>Three signs the handoff deserves a test.</h2><p
-          class="commercial-section__intro"
-        >
-          The website can look healthy while the operating path behind it is
-          fragile. Start with the observable failure, not a platform overhaul.
-        </p>
-      </div>
-      <ul class="symptom-list">
-        <li>
-          <strong>Someone has to check the inbox.</strong><p>
-            A submission exists, but nobody can prove its destination or
-            ownership.
-          </p>
-        </li>
-        <li>
-          <strong>Retries create duplicate work.</strong><p>
-            The same request can become two records, two alerts, or two customer
-            replies.
-          </p>
-        </li>
-        <li>
-          <strong>A tool changed quietly.</strong><p>
-            The form still says “sent” after a field, permission, or downstream
-            rule stopped matching.
-          </p>
-        </li>
+      <NextClocks class="hero__next" compact />
+      <ul class="hero__clocks" aria-label="Clocks on the board">
+        <li>AWS Lambda</li>
+        <li>Amazon Linux 2</li>
+        <li>CocoaPods</li>
+        <li>EU Cyber Resilience Act</li>
+        <li>EU Product Liability</li>
       </ul>
     </div>
   </section>
 
-  <section class="commercial-section" id="offers">
-    <div class="commercial-shell">
-      <div class="commercial-section__head">
-        <h2>One workflow. One accepted result.</h2><p
-          class="commercial-section__intro"
-        >
-          These offers cover a single supported handoff. Larger websites,
-          software, discovery, and existing fixed products remain available as
-          separate work.
+  <!-- Deadline Board ------------------------------------------------------>
+  <section class="rec-section board" aria-labelledby="deadline-board">
+    <div class="rec-shell">
+      <SectionHeader
+        id="deadline-board"
+        layout="masthead"
+        title="Find your deadline."
+        lede="Public dates set by AWS, CocoaPods and the European Union, nearest first. Each row links its source, a free check that answers “am I hit?”, and the project that fixes it."
+        stamp={{ date: BOARD_VERIFIED, label: 'Board verified' }}
+      />
+      <DeadlineBoard from="deadline-board" />
+      <p class="board__foot">
+        Lambda dates: see AWS’s runtimes table, which every Lambda row links
+        until the EOLkits scanner’s dates are re-checked against it. A passed
+        date stays on the board while affected systems are still running.
+      </p>
+    </div>
+  </section>
+
+  <!-- Offers -------------------------------------------------------------->
+  <section class="rec-section offers" aria-labelledby="offers-title">
+    <div class="rec-shell">
+      <SectionHeader
+        id="offers-title"
+        title="Three fixed-scope projects."
+        lede="Each starts with a free check and a free written scope. The quote names the exact price, what is out of scope, and the checks that decide when the work is accepted."
+      />
+      <div class="offers__register">
+        <OfferRow
+          offer={eol}
+          answers="Lambda runtimes, Amazon Linux 2, and what AWS Transform leaves"
+          outcome="Every quoted function and host off its dead runtime and running in production, with a rehearsed rollback, a signed acceptance pack per environment, and a CI gate that stops new dead runtimes."
+          from={FROM}
+        />
+        <OfferRow
+          offer={cra}
+          answers="EU CRA reporting and the PLD. Engineering, not legal advice."
+          outcome="Every build in your CI produces an SBOM, a known-exploited watch alerts a named person, and a runbook maps the 24-hour, 72-hour and 14-day clocks."
+          from={FROM}
+        />
+        <OfferRow
+          offer={p2p}
+          answers="For when paying users outgrow the prototype."
+          outcome="The core workflow rebuilt into a product you own: auth, data model, payments, tests and CI, with a launch runbook and 30 days of care."
+          from={FROM}
+        />
+      </div>
+      <div class="offers__after">
+        <AcceptanceStrip />
+        <p class="offers__kits">
+          <span class="offers__kits-q">Rather do it yourself first?</span>
+          <a href={`${KITS.href}?from=${FROM}`}>
+            {KITS.name}
+            <Arrow />
+          </a>
+          <span class="rec-soft"
+            >CRA and PLD kits, the Migration Acceptance Kit, podfreeze licences.</span
+          >
         </p>
       </div>
-      <div class="offer-ledger">
+    </div>
+  </section>
+
+  <!-- Products ------------------------------------------------------------>
+  <section
+    class="rec-section rec-section--band work"
+    aria-labelledby="work-title"
+  >
+    <div class="rec-shell">
+      <SectionHeader
+        id="work-title"
+        title="Built and running."
+        lede="The case studies are products I built and still run. Open one and judge the work."
+        stamp={{ date: RECORD_CHECKED, label: 'Every link answered' }}
+      />
+      <div class="work__index">
         {
-          workflowOffers.map((offer) => (
-            <article class="offer-row">
-              <div>
-                <>
-                  <h3>{offer.name}</h3>
-                  <p class="offer-price">{offer.price}</p>
-                </>
-              </div>
-              <p>{offer.summary}</p>
-              <div>
-                <>
-                  <p>{offer.delivered}</p>
-                  <p class="offer-boundary">Boundary: {offer.boundary}</p>
-                </>
-              </div>
-            </article>
-          ))
+          PRODUCTS.map((p) => {
+            const plate = EXTRAS[p.id]?.plate;
+            return (
+              <ProductCard
+                product={p}
+                from={FROM}
+                compact
+                plate={plate ? { src: plate.src, alt: plate.alt } : undefined}
+              />
+            );
+          })
         }
-      </div>
-      <div class="commercial-actions">
-        <a class="commercial-action commercial-action--text" href="/workflows/"
-          >Read the full workflow terms</a
-        ><a class="commercial-action commercial-action--text" href="/services/"
-          >Route a different problem</a
-        >
+        <div class="work__all">
+          <span class="work__all-title">All the work</span>
+          <span class="work__all-body"
+            >Stacks, what each one proves, and the labelled demos.</span
+          >
+          <a class="rec-link work__all-link" href={`/work/?from=${FROM}`}
+            >{allLabel}<Arrow /></a
+          >
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="commercial-section commercial-section--ink">
-    <div class="commercial-shell">
-      <div class="commercial-section__head">
-        <h2>Evidence includes the path that fails.</h2><p
-          class="commercial-section__intro"
+  <!-- How it runs ---------------------------------------------------------->
+  <section class="rec-section how" aria-labelledby="how-title">
+    <div class="rec-shell">
+      <SectionHeader id="how-title" title="How a project runs.">
+        <a slot="action" class="rec-link" href="/how-i-work/"
+          >Access, tools and data: How I work<Arrow /></a
         >
-          A green happy-path screenshot is not acceptance. The record names the
-          input, committed result, duplicate behavior, and a rejected case.
+      </SectionHeader>
+      <Steps steps={steps} label="Five steps from free scan to final payment" />
+    </div>
+  </section>
+
+  <!-- Who + fit ------------------------------------------------------------>
+  <section class="rec-section who" aria-labelledby="who-title">
+    <div class="rec-shell who__grid">
+      <div class="who__copy">
+        <h2 id="who-title">Who does the work.</h2>
+        <p>
+          {OWNER}, in {LOCATION}. One project at a time, and a written reply to
+          every brief from
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </p>
+        <p class="rec-soft">
+          Which tools see your code, what access I ask for, and how it is
+          removed at handover are written down on <a href="/how-i-work/"
+            >How I work</a
+          >.
         </p>
       </div>
-      <WorkflowSpecimen anchorId="specimen" />
-    </div>
-  </section>
-
-  <section class="commercial-section">
-    <div class="commercial-shell">
-      <div class="audience-split">
-        <article>
-          <h3>For a business owner</h3><p>
-            Describe the result the business needs. We reply with fit, access
-            needs, scope, price, and an acceptance test before paid work starts.
-          </p><a href="/brief/?source=home-direct">Send a direct brief</a>
-        </article>
-        <article>
-          <h3>For an agency partner</h3><p>
-            Keep the client relationship while permissions, attribution,
-            reviewer roles, and delivery evidence remain explicit.
-          </p><a href="/partner/">Read the partner boundaries</a>
-        </article>
+      <div class="who__fit">
+        <FitList good={good} bad={bad} />
       </div>
     </div>
   </section>
 
-  <section class="commercial-section commercial-section--ink">
-    <div class="commercial-shell">
-      <div class="commercial-section__head">
-        <h2>The whole purchase happens in writing.</h2><p
-          class="commercial-section__intro"
-        >
-          Automation may assist implementation and routine correspondence.
-          Toledo Technologies LLC remains the accountable supplier.
-        </p>
-      </div>
-      <ol class="process-list">
-        <li>
-          <strong>Send a short brief.</strong><p>
-            Name the intended result, current failure, and systems involved.
-          </p>
-        </li>
-        <li>
-          <strong>Fit is confirmed.</strong><p>
-            Unsupported or unbounded work is declined or routed to the right
-            discovery.
-          </p>
-        </li>
-        <li>
-          <strong>Accept the scope.</strong><p>
-            You receive price, access needs, acceptance checks, and payment
-            terms before work starts.
-          </p>
-        </li>
-        <li>
-          <strong>Review the evidence.</strong><p>
-            Acceptance happens in the agreed nonproduction environment. After
-            verified production handoff, the accepted scope has a 14-day
-            correction window; a deliberately deferred handoff is recorded in
-            writing.
-          </p>
-        </li>
-      </ol>
-    </div>
-  </section>
+  <!-- Brief ---------------------------------------------------------------->
+  <BriefBand
+    href={briefHref(FROM)}
+    size="display"
+    body="Name the system and the date you are working against. A fixed scope and price come back in writing within 1 business day. No call needed."
+  />
+</RecordLayout>
 
-  <section class="commercial-section">
-    <div class="commercial-shell">
-      <div class="commercial-section__head">
-        <h2>Sometimes the business needs its own tool.</h2><p
-          class="commercial-section__intro"
-        >
-          A bounded dashboard, reviewed document process, quote-preparation
-          tool, or staff knowledge assistant can be the right scope when
-          existing tools and a single workflow are not enough. Custom work is
-          separately quoted, uses the same one-project capacity, and keeps a
-          named human approver.
-        </p>
-      </div>
-      <div class="commercial-actions">
-        <a class="commercial-action" href="/custom-tools/"
-          >Explore custom business tools</a
-        ><a
-          class="commercial-action commercial-action--text"
-          href="/brief/?source=home-custom&service=custom"
-          >Describe the internal problem</a
-        >
-      </div>
-    </div>
-  </section>
+<style>
+  /* Hero ------------------------------------------------------------------ */
+  .hero {
+    padding-block: var(--s-7) var(--s-8);
+  }
+  .hero__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .hero h1 {
+    max-width: 14ch;
+    font-size: var(--fs-display);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--signal);
+  }
+  .hero__sub {
+    margin-top: var(--s-5);
+    font-size: var(--fs-lede);
+    line-height: 1.45;
+    color: var(--fg-soft);
+    max-width: 46ch;
+    text-wrap: balance;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-6);
+    margin-top: var(--s-6);
+  }
+  .hero__clocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) 0;
+    margin: 0;
+    padding: var(--s-4) 0 0;
+    list-style: none;
+    border-top: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .hero__clocks li {
+    white-space: nowrap;
+  }
+  /* The separator belongs to the item after it, so none can end a line. */
+  .hero__clocks li + li::before {
+    content: '·';
+    margin: 0 0.6em;
+  }
+  /* Until the list sits on one line (1100+), spacing alone separates the
+     items, so no separator can start a wrapped line. */
+  @media (max-width: 1099px) {
+    .hero__clocks {
+      gap: var(--s-1) var(--s-4);
+    }
+    .hero__clocks li + li::before {
+      content: none;
+    }
+  }
+  /* Below 960 the hero ends on the next clock alone (NextClocks compact),
+     so the red count is on the first screen; the clock list is left to the
+     board that follows. */
+  @media (max-width: 959px) {
+    .hero__clocks {
+      display: none;
+    }
+  }
+  /* 960+: headline and the Next three clocks sheet share one top line (the
+     sheet's 2px rule meets the H1's cap height); the clock list runs under both
+     columns and closes the composition. */
+  @media (min-width: 960px) {
+    .hero {
+      padding-block: var(--s-8) var(--s-7);
+    }
+    .hero__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      row-gap: var(--s-7);
+      align-items: start;
+    }
+    .hero__copy {
+      grid-column: 1 / span 7;
+    }
+    .hero :global(.hero__next) {
+      grid-column: 8 / span 5;
+      margin-top: 0.5rem;
+    }
+    .hero :global(.rec-next__n) {
+      font-size: clamp(1.75rem, 1rem + 1.6vw, 2.75rem);
+    }
+    .hero :global(.rec-next__list a) {
+      padding-block: var(--s-4);
+    }
+    .hero__clocks {
+      grid-column: 1 / -1;
+    }
+  }
+  /* Hero to board: 96px in all (48 + 48), the top of the spacing scale. */
+  .hero + .board {
+    padding-top: var(--s-7);
+    border-top: var(--hair) solid var(--rule);
+  }
 
-  <section class="commercial-section">
-    <div class="commercial-shell">
-      <div class="commercial-section__head">
-        <h2>Useful boundaries before you write.</h2>
-      </div>
-      <div class="faq-list">
-        <details>
-          <summary
-            >Does Workflow Repair include diagnosis of an unknown problem?</summary
-          ><p>
-            No. Repair requires one reproducible failure in a supported
-            workflow. When the cause or system boundary is unknown, Integration
-            Triage is a separate diagnostic engagement and has no automatic
-            credit toward Repair.
-          </p>
-        </details>
-        <details>
-          <summary>Does Care guarantee every real inquiry is delivered?</summary
-          ><p>
-            No. Care checks the registered workflow using read-only signals
-            where supported and authorized synthetic tests. It is not 24/7
-            response, an uptime SLA, or a guarantee that every real customer
-            submission is observed.
-          </p>
-        </details>
-        <details>
-          <summary>Can this include a dashboard or internal tool?</summary><p>
-            Sometimes, as separately scoped custom work. A bounded tool needs
-            one problem, one approver, a data boundary, and an acceptance test.
-            It is not included in Workflow Setup or Care.
-          </p>
-        </details>
-      </div>
-    </div>
-  </section>
+  /* Board ----------------------------------------------------------------- */
+  /* The board hands straight on to the offers. */
+  .board {
+    padding-bottom: var(--s-7);
+    background: var(--bg);
+  }
+  .board__foot {
+    margin-top: var(--s-4);
+    max-width: 72ch;
+    font-size: 0.875rem;
+    color: var(--fg-soft);
+  }
 
-  <div class="commercial-shell">
-    <BriefForm source="home" context="Homepage workflow inquiry" />
-  </div>
-</CommercialLayout>
+  /* Offers ---------------------------------------------------------------- */
+  .offers__register :global(.rec-offer:last-child) {
+    border-bottom: 0;
+  }
+  .offers__after {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .offers__kits {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-4);
+  }
+  .offers__kits-q {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.125rem;
+  }
+  .offers__kits a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .offers__kits a :global(.rec-arrow) {
+    width: 12px;
+    height: 12px;
+  }
+  .offers__kits .rec-soft {
+    font-size: 0.9375rem;
+    flex-basis: 100%;
+  }
+  @media (min-width: 900px) {
+    .offers__kits .rec-soft {
+      flex-basis: auto;
+    }
+  }
+
+  /* Products -------------------------------------------------------------- */
+  .work__index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--s-6);
+  }
+  .work__all {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-5) 0;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    color: var(--fg);
+  }
+  .work__all-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.18;
+  }
+  .work__all-body {
+    color: var(--fg-soft);
+    font-size: 1rem;
+  }
+  .work__all-link {
+    align-self: flex-start;
+    margin-top: var(--s-2);
+  }
+  @media (min-width: 720px) {
+    .work__index {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--s-6);
+    }
+  }
+  @media (min-width: 1100px) {
+    .work__index {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: var(--s-7);
+    }
+  }
+
+  /* Who + fit ------------------------------------------------------------- */
+  .who__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .who__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    max-width: 44ch;
+  }
+  .who__copy h2 {
+    margin-bottom: var(--s-2);
+  }
+  .who__copy a {
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 960px) {
+    .who__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .who__copy {
+      grid-column: 1 / span 4;
+    }
+    .who__fit {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  /* Brief ----------------------------------------------------------------- */
+</style>

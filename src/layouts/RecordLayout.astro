@@ -1,0 +1,113 @@
+---
+/**
+ * RecordLayout — the Toledo Record page shell. Paper by default, Carbon by
+ * system preference or the visitor's choice (persisted). No ClientRouter:
+ * full page loads keep the theme attribute and the CSP simple.
+ *
+ *   <RecordLayout title="Pricing: projects from $5,000" description="...">
+ *     ...sections...
+ *   </RecordLayout>
+ *
+ * `title` is used as given when `fullTitle` is true; otherwise " | Toledo
+ * Technologies" is appended.
+ */
+import '../styles/fonts.css';
+import '../styles/fonts-record.css';
+import '../styles/record.css';
+import SEOHead from '../components/SEOHead.astro';
+import Header from '../components/record/RecordHeader.astro';
+import Footer from '../components/record/RecordFooter.astro';
+import Analytics from '../components/Analytics.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  fullTitle?: boolean;
+  canonical?: string;
+  noindex?: boolean;
+  ogImage?: string;
+  jsonLd?: object | object[];
+  pageClass?: string;
+  /** Path of this page's plain-Markdown twin, e.g. '/cra-readiness/index.md'. Adds a rel=alternate link. */
+  markdown?: string;
+  /** Also preload Lora italic: only for a page that sets italic Lora above the fold. */
+  preloadItalic?: boolean;
+}
+const {
+  title,
+  description,
+  fullTitle = false,
+  canonical,
+  noindex = false,
+  ogImage,
+  jsonLd,
+  pageClass = '',
+  markdown,
+  preloadItalic = false
+} = Astro.props;
+const siteUrl = import.meta.env.SITE || 'https://toledotechnologies.com';
+const canonicalUrl =
+  canonical || new URL(Astro.url.pathname, siteUrl).toString();
+const docTitle = fullTitle ? title : `${title} | Toledo Technologies`;
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en" class="rec-themed">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline src="/theme-init.js"></script>
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#f2eadb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0a0a0a"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta name="generator" content={Astro.generator} />
+    <SEOHead
+      title={docTitle}
+      description={description}
+      canonical={canonicalUrl}
+      noindex={noindex}
+      ogImage={ogImage}
+      fonts="record"
+      preloadItalic={preloadItalic}
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    <link
+      rel="preload"
+      href="/fonts/jetbrains-mono-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {
+      ld.map((data) => (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(data)}
+        />
+      ))
+    }
+  </head>
+  <body class:list={['rec', pageClass]}>
+    <a href="#main-content" class="rec-skip">Skip to content</a>
+    <Header />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <Analytics />
+  </body>
+</html>

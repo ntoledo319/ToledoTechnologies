@@ -4,26 +4,34 @@ import { breadcrumbSchema } from '../utils/jsonld';
 import {
   entity,
   deliveryModel,
+  offers,
   descriptions,
   classification,
   capabilities,
   doesNotHave,
   paymentTerms,
-  offerCatalogSchema
+  kitsShelf
 } from '../data/listing';
+
+/**
+ * Prices are written the way the rest of the site writes them — "US$5,000",
+ * not "$5,000". This page tells third parties to copy from it verbatim, so the form
+ * it publishes has to be the unambiguous one.
+ */
+const usd = (amount: number) => `US$${amount.toLocaleString('en-US')}`;
+const span = (low: number, high: number) => `${usd(low)}–${usd(high)}`;
 
 const jsonLd = [
   breadcrumbSchema([
     { name: 'Home', url: '/' },
     { name: 'Vendor record', url: '/listing/' }
-  ]),
-  offerCatalogSchema()
+  ])
 ];
 ---
 
 <InsertLayout
   title="Vendor record"
-  description="The facts a directory, a procurement form or a write-up asks for, in one place: legal entity, delivery model, published prices, refund and payment terms, classification codes, and what Toledo Technologies does not have."
+  description="The facts a directory, a procurement form or a write-up asks for, in one place: legal entity, who does the work, published price ranges, payment terms, classification codes, and what Toledo Technologies does not have."
   jsonLd={jsonLd}
   heading="Vendor record"
   subheading="Everything a listing form asks for, written once, kept current here."
@@ -72,29 +80,56 @@ const jsonLd = [
   <p>{deliveryModel.channel}</p>
   <p>
     If a directory requires a named human principal for each listed vendor, that
-    is Nicholas Toledo, sole member. If it requires that delivery be performed
-    by employees, we do not qualify and would rather you know that from this
-    page than from an application.
+    is Nick Toledo, sole member. If it requires that delivery be performed by
+    employees, we do not qualify and would rather you know that from this page
+    than from an application.
   </p>
 
   <h2>What is for sale</h2>
   <p>
-    Fixed-scope work is quoted in writing from a brief; projects start at
-    US$5,000, and the scope, the boundary and the acceptance test are agreed
-    before work starts. Two self-serve products keep their published prices:
-    the <a href="/kit/">Migration Acceptance Kit</a> (US$240
-    single-organisation licence, US$600 consultancy licence) and the
-    <a href="/buy/gtfs-feed-check/">GTFS feed check report</a> (US$99). The three
-    formerly published fixed-price engagements — file conversion, integration
-    triage and the evaluation harness — are withdrawn; their terms are kept on
-    <a href="/engagements/">the engagements page</a> for the record.
+    Three fixed-scope projects and a self-serve shelf. Each project page states
+    the floor price, the unit, the payment split and what is out of scope; the
+    written quote names the exact figure. Every figure below comes from the same
+    price file as <a href="/pricing/">/pricing/</a>.
   </p>
+  {
+    offers.map((offer) => (
+      <div>
+        <h3>
+          {offer.name}: {span(offer.low, offer.high)} {offer.unit}
+        </h3>
+        <p>{offer.summary}</p>
+        <ul>
+          <li>
+            <strong>Bounded at:</strong> {offer.bound}
+          </li>
+          <li>
+            <strong>Accepted when:</strong> {offer.acceptance}
+          </li>
+          <li>
+            <strong>Payment:</strong> {offer.payment}
+          </li>
+          <li>
+            <strong>Turnaround:</strong> {offer.turnaround}
+          </li>
+          <li>
+            <strong>Full terms:</strong> <a href={offer.url}>{offer.url}</a>
+          </li>
+        </ul>
+      </div>
+    ))
+  }
+  <div>
+    <h3>
+      {kitsShelf.name}: {span(kitsShelf.low, kitsShelf.high)} per kit or licence
+    </h3>
+    <p>{kitsShelf.summary}</p>
+  </div>
 
   <h2>Payment terms</h2>
   <p>
-    Self-serve products are paid up front; quoted work is scoped in writing
-    first. A form that forces one answer should get both sentences rather than
-    the convenient one.
+    Kits and projects are paid differently, and a form that forces one answer
+    should get both sentences rather than the convenient one.
   </p>
   <ul>
     <li><strong>Currency:</strong> {paymentTerms.currency}</li>
@@ -174,20 +209,20 @@ const jsonLd = [
 
   <h2>Evidence</h2>
   <p>
-    Two samples are published with full source, their test records and their
-    stated limits: <a href="/proofs/">working samples</a>. They are built on
-    invented data and are demonstrations of method, not client references. The
-    pages say so themselves. Anyone assessing this listing should read the
-    limits before the results.
+    The studio's own live products are listed at <a href="/work/">/work/</a>,
+    each with the date it was last checked. Two samples are published with full
+    source, their test records and their stated limits:
+    <a href="/proofs/">working samples</a>. They are built on invented data and
+    are demonstrations of method, not client references.
   </p>
 
   <h2>Reuse</h2>
   <p>
     Any directory, index, registry or writer may reproduce the description
     blocks on this page verbatim without asking. If you shorten them, please
-    keep the price, the refund condition and the payment timing attached to the
-    product or engagement they belong to — a price without its boundary is the
-    part that gets us both into trouble.
+    keep the price, the scope boundary and the payment timing attached to the
+    project they belong to — a price without its boundary is the part that gets
+    us both into trouble.
   </p>
   <p>
     If something on this page is out of date where you have listed us, email

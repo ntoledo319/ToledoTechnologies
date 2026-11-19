@@ -1,0 +1,118 @@
+---
+/**
+ * OfferRow — one fixed-scope project as a ruled register row (never a card).
+ * Name and the clock it answers on the left; the outcome in the middle; the
+ * Price Rail and the link on the right. Use inside <OfferRegister> or any
+ * element with class "rec-register".
+ *
+ *   <OfferRow offer={project('cra-readiness-build')} answers="CRA · PLD"
+ *     outcome="..." from="home" />
+ */
+import Arrow from './Arrow.astro';
+import PriceRail from './PriceRail.astro';
+import type { ProjectOffer } from '../../data/prices';
+
+export interface Props {
+  offer: ProjectOffer;
+  /** The clocks or trigger it answers, as a short sentence-case line. */
+  answers: string;
+  /** One or two sentences: the result, in the buyer's words. */
+  outcome: string;
+  /** ?from= tag for the link. */
+  from?: string;
+  linkLabel?: string;
+}
+const {
+  offer,
+  answers,
+  outcome,
+  from,
+  linkLabel = 'Read the scope'
+} = Astro.props;
+const href = from
+  ? `${offer.href}?from=${encodeURIComponent(from)}`
+  : offer.href;
+---
+
+<article class="rec-offer">
+  <div class="rec-offer__name">
+    <h3><a href={href}>{offer.name}</a></h3>
+    <p class="rec-offer__answers">{answers}</p>
+  </div>
+  <p class="rec-offer__outcome">{outcome}</p>
+  <div class="rec-offer__terms">
+    <PriceRail offer={offer} />
+    <a class="rec-link" href={href} aria-hidden="true" tabindex="-1"
+      >{linkLabel}<Arrow /></a
+    >
+  </div>
+</article>
+
+<style>
+  .rec-offer {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    padding-block: var(--s-6);
+    border-top: var(--hair) solid var(--rule);
+  }
+  .rec-offer:first-child {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .rec-offer:last-child {
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .rec-offer h3 a {
+    text-decoration: none;
+  }
+  /* The whole row is the target; the title link carries the name. */
+  .rec-offer h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .rec-offer:hover h3 a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .rec-offer__answers {
+    margin-top: var(--s-2);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--fg-soft);
+    max-width: 34ch;
+  }
+  .rec-offer__outcome {
+    max-width: 52ch;
+  }
+  .rec-offer__terms {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .rec-offer__terms .rec-link {
+    justify-self: start;
+    position: relative;
+  }
+  .rec-offer:hover .rec-link :global(.rec-arrow) {
+    transform: translateX(2px);
+  }
+  @media (min-width: 900px) {
+    .rec-offer {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .rec-offer__name {
+      grid-column: 1 / span 4;
+    }
+    .rec-offer__outcome {
+      grid-column: 5 / span 4;
+      padding-top: 4px;
+    }
+    .rec-offer__terms {
+      grid-column: 9 / span 4;
+      padding-top: 6px;
+    }
+  }
+</style>

@@ -3,11 +3,12 @@ import InsertLayout from '../../layouts/InsertLayout.astro';
 import { breadcrumbSchema } from '../../utils/jsonld';
 import { KIT_OFFERS, KIT_ON_SALE } from '../../config/kit';
 import '../../styles/kit.css';
+import { KITS, usd } from '../../data/prices';
 
 const canonical = 'https://toledotechnologies.com/kit/compare/';
 const title = 'Data migration acceptance: in-house, Toledo Kit or QuerySurge?';
 const description =
-  'Choose a migration acceptance approach: your own procedure, the US$240/US$600 Toledo file-comparison kit, or QuerySurge enterprise validation. Scope, evidence and limits.';
+  `Choose a migration acceptance approach: your own procedure, the ${KITS.skus.migrationAcceptanceKit.prices.map((p) => `US${usd(p)}`).join('/')} Toledo file-comparison kit, or QuerySurge enterprise validation. Scope, evidence and limits.`;
 const trackedPurchase = (paymentLink: string) => {
   const url = new URL(paymentLink);
   url.searchParams.set('utm_source', 'owned_search');

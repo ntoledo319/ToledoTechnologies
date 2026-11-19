@@ -1,0 +1,495 @@
+---
+/**
+ * KitsEntry — one product on the self-serve shelf, set like a page from a
+ * printed price schedule: the product and the clocks it answers on the left,
+ * the tiers with their prices and checkout links on the right, then the terms
+ * (checkout, delivery, refund) and the one line to the matching project.
+ *
+ * Prices arrive already read from prices.ts (see pages/kits-and-reports/_shelf.ts).
+ */
+import Arrow from '../record/Arrow.astro';
+import DateStamp from '../record/DateStamp.astro';
+import { usd } from '../../data/prices';
+import { daysBetween, daysLabel, buildDay } from '../../data/deadlines';
+import { formatDay } from '../../utils/dates';
+import type { ShelfEntry } from '../../pages/kits-and-reports/_shelf';
+
+export interface Props {
+  entry: ShelfEntry;
+  checked: string;
+}
+const { entry, checked } = Astro.props;
+const today = buildDay();
+const isOut = (href: string) => /^https?:/.test(href);
+const linkAttrs = (href: string) => (isOut(href) ? { rel: 'noopener' } : {});
+const titleId = `${entry.id}-title`;
+---
+
+<article class="kit" id={entry.id} aria-labelledby={titleId}>
+  <header class="kit__head">
+    <div class="kit__name">
+      <h2 id={titleId}>{entry.name}</h2>
+      <a
+        class="kit__host"
+        href={entry.host.href}
+        {...linkAttrs(entry.host.href)}
+      >
+        {entry.host.label}<Arrow
+          dir={isOut(entry.host.href) ? 'out' : 'right'}
+        />
+      </a>
+    </div>
+    <DateStamp date={checked} label="Checked" class="kit__stamp" />
+  </header>
+
+  <div class="kit__body">
+    <div class="kit__about">
+      <p class="kit__summary">{entry.summary}</p>
+
+      {
+        entry.clocks.length > 0 ? (
+          <div class="kit__block">
+            <p class="kit__label" id={`${entry.id}-clocks`}>
+              The clocks it answers
+            </p>
+            <ul class="kit__clocks" aria-labelledby={`${entry.id}-clocks`}>
+              {entry.clocks.map((c) => {
+                const d = daysBetween(today, c.date);
+                return (
+                  <li
+                    class:list={['kit__clock', d < 0 && 'kit__clock--passed']}
+                  >
+                    <time class="kit__clock-date" datetime={c.date}>
+                      {formatDay(c.date)}
+                    </time>
+                    <span class="kit__clock-title">{c.title}</span>
+                    <span class="kit__clock-count" data-kit-count={c.date}>
+                      {daysLabel(d)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : (
+          entry.answers && (
+            <div class="kit__block">
+              <p class="kit__label">What it answers</p>
+              <p class="kit__answers">{entry.answers}</p>
+            </div>
+          )
+        )
+      }
+
+      <div class="kit__block">
+        <p class="kit__label" id={`${entry.id}-free`}>Free, before you buy</p>
+        <ul class="kit__free" aria-labelledby={`${entry.id}-free`}>
+          {
+            entry.free.map((f) => (
+              <li>
+                <a href={f.href} {...linkAttrs(f.href)}>
+                  {f.label}
+                  <Arrow dir={isOut(f.href) ? 'out' : 'right'} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="kit__terms-col">
+      <ul class="kit__tiers" aria-label={`${entry.name}: tiers and prices`}>
+        {
+          entry.tiers.map((t) => (
+            <li class="kit__tier">
+              <span class="kit__tier-text">
+                <span class="kit__tier-name">{t.name}</span>
+                <span class="kit__tier-adds">{t.adds}</span>
+              </span>
+              <span
+                class:list={[
+                  'kit__tier-price',
+                  t.price === undefined && 'kit__tier-price--none'
+                ]}
+              >
+                {t.price !== undefined ? usd(t.price) : 'At checkout'}
+                {t.per && <span class="kit__tier-per"> {t.per}</span>}
+              </span>
+              {t.buy && (
+                <a class="kit__tier-buy" href={t.buy} {...linkAttrs(t.buy)}>
+                  {t.linkLabel ?? 'Buy'}
+                  <span class="rec-visually-hidden"> {t.name}</span>
+                  <Arrow dir={isOut(t.buy) ? 'out' : 'right'} />
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+
+      {entry.status && <p class="kit__status">{entry.status}</p>}
+
+      <dl class="kit__terms">
+        <div>
+          <dt>Checkout</dt>
+          <dd>{entry.terms.checkout}</dd>
+        </div>
+        <div>
+          <dt>Delivery</dt>
+          <dd>{entry.terms.delivery}</dd>
+        </div>
+        <div>
+          <dt>Refund</dt>
+          <dd>{entry.terms.refund}</dd>
+        </div>
+      </dl>
+
+      <p class="kit__rather">
+        <span class="kit__rather-q">{entry.rather.q}</span>
+        <a href={entry.rather.href}>{entry.rather.label}<Arrow /></a>
+      </p>
+    </div>
+  </div>
+</article>
+
+<style>
+  .kit {
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    padding-top: var(--s-5);
+    scroll-margin-top: 88px;
+  }
+
+  /* Head ------------------------------------------------------------------ */
+  .kit__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+  }
+  .kit__name {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .kit__name h2 {
+    max-width: 20ch;
+  }
+  .kit__host {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    min-height: 24px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .kit__host:hover {
+    color: var(--accent);
+  }
+  .kit__host :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+  }
+  .kit :global(.kit__stamp) {
+    margin-top: 6px;
+  }
+
+  /* Body ------------------------------------------------------------------ */
+  .kit__body {
+    display: grid;
+    gap: var(--s-7);
+    margin-top: var(--s-6);
+  }
+  .kit__about {
+    display: grid;
+    gap: var(--s-6);
+    align-content: start;
+  }
+  .kit__summary {
+    max-width: 48ch;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  .kit__block {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .kit__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .kit__answers {
+    font-size: 0.9375rem;
+    color: var(--fg);
+  }
+
+  /* Clocks ---------------------------------------------------------------- */
+  .kit__clocks,
+  .kit__free,
+  .kit__tiers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kit__clocks {
+    border-top: var(--hair) solid var(--rule);
+  }
+  .kit__clock {
+    display: grid;
+    grid-template-columns: 7.25rem minmax(0, 1fr);
+    gap: 2px var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .kit__clock-date {
+    grid-row: span 2;
+    padding-top: 3px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .kit__clock-title {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .kit__clock-count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .kit__clock--passed .kit__clock-count {
+    color: var(--passed);
+  }
+
+  /* Free links ------------------------------------------------------------ */
+  .kit__free {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .kit__free a {
+    display: inline;
+    padding-block: 3px;
+    color: var(--accent);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .kit__free a :global(.rec-arrow) {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-left: 5px;
+    vertical-align: -1px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .kit__free a:hover :global(.rec-arrow--out) {
+    transform: translate(1px, -1px);
+  }
+  .kit__free a:hover :global(.rec-arrow--right) {
+    transform: translateX(2px);
+  }
+
+  /* Tiers: the price schedule -------------------------------------------- */
+  .kit__terms-col {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+  .kit__tiers {
+    border-top: var(--hair) solid var(--rule-strong);
+  }
+  .kit__tier {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'text text'
+      'price buy';
+    align-items: baseline;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-4) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .kit__tier-text {
+    grid-area: text;
+    display: grid;
+    gap: 2px;
+  }
+  .kit__tier-name {
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+  .kit__tier-adds {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+    max-width: 52ch;
+  }
+  .kit__tier-price {
+    grid-area: price;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .kit__tier-price--none {
+    font-size: 0.75rem;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .kit__tier-per {
+    font-size: 0.75rem;
+    color: var(--fg-soft);
+  }
+  .kit__tier-buy {
+    grid-area: buy;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 2px;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .kit__tier-buy :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .kit__tier-buy:hover :global(.rec-arrow--out) {
+    transform: translate(1px, -1px);
+  }
+  .kit__tier-buy:hover :global(.rec-arrow--right) {
+    transform: translateX(2px);
+  }
+
+  .kit__status {
+    padding: var(--s-3) var(--s-4);
+    background: var(--bg-deep);
+    border-radius: var(--radius);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--fg);
+  }
+
+  /* Terms ----------------------------------------------------------------- */
+  .kit__terms {
+    display: grid;
+    margin: 0;
+  }
+  .kit__terms > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .kit__terms dt {
+    padding-top: 3px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .kit__terms dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* Rather not? ----------------------------------------------------------- */
+  .kit__rather {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    padding-top: var(--s-2);
+  }
+  .kit__rather-q {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.125rem;
+  }
+  .kit__rather a {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .kit__rather a :global(.rec-arrow) {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-left: 6px;
+    vertical-align: -1px;
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .kit__rather a:hover :global(.rec-arrow) {
+    transform: translateX(2px);
+  }
+
+  /* Wide: two columns, the schedule on the right --------------------------- */
+  @media (min-width: 720px) {
+    .kit__tier {
+      grid-template-columns: minmax(0, 1fr) 5.5rem auto;
+      grid-template-areas: 'text price buy';
+      gap: var(--s-5);
+    }
+    .kit__tier-price {
+      text-align: right;
+    }
+    .kit__tier-buy {
+      min-width: 4.5rem;
+    }
+  }
+  @media (min-width: 960px) {
+    .kit__body {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      margin-top: var(--s-6);
+    }
+    .kit__about {
+      grid-column: 1 / span 5;
+    }
+    .kit__terms-col {
+      grid-column: 6 / span 7;
+    }
+    .kit__terms {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s-5);
+      border-bottom: var(--hair) solid var(--rule-faint);
+    }
+    .kit__terms > div {
+      grid-template-columns: 1fr;
+      gap: var(--s-1);
+      align-content: start;
+      border-bottom: 0;
+      padding: var(--s-3) 0 var(--s-4);
+    }
+  }
+</style>

@@ -1,0 +1,137 @@
+---
+/**
+ * KitsContents — the shelf's contents line: each product with its price span,
+ * linking down to its entry. Set like the contents strip of a printed
+ * catalogue: ruled columns, no cards.
+ */
+import Arrow from '../record/Arrow.astro';
+import { range, usd } from '../../data/prices';
+import type { ShelfEntry } from '../../pages/kits-and-reports/_shelf';
+
+export interface Props {
+  entries: ShelfEntry[];
+}
+const { entries } = Astro.props;
+
+const span = (e: ShelfEntry) => {
+  const prices = e.tiers
+    .map((t) => t.price)
+    .filter((p): p is number => p !== undefined);
+  if (!prices.length) return 'Price at checkout';
+  const lo = Math.min(...prices);
+  const hi = Math.max(...prices);
+  return lo === hi ? usd(lo) : range(lo, hi);
+};
+---
+
+<nav class="kits-toc" aria-label="On this shelf">
+  <ul>
+    {
+      entries.map((e) => (
+        <li>
+          <a href={`#${e.id}`}>
+            <span class="kits-toc__name">{e.short}</span>
+            <span class="kits-toc__meta">
+              <span>{span(e)}</span>
+              <span class="kits-toc__tiers">{e.unit}</span>
+            </span>
+            <Arrow dir="down" />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .kits-toc ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--hair) solid var(--rule-strong);
+  }
+  .kits-toc li {
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .kits-toc a {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    min-height: 56px;
+    padding: var(--s-3) var(--s-6) var(--s-3) 0;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .kits-toc__name {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .kits-toc__meta {
+    display: flex;
+    gap: var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-soft);
+    white-space: nowrap;
+  }
+  .kits-toc__tiers::before {
+    content: '·';
+    margin-right: var(--s-3);
+  }
+  .kits-toc a :global(.rec-arrow) {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    color: var(--accent);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .kits-toc a:hover .kits-toc__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--accent);
+  }
+  .kits-toc a:hover :global(.rec-arrow) {
+    transform: translateY(2px);
+  }
+  @media (min-width: 960px) {
+    .kits-toc ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--hair) solid var(--rule);
+    }
+    .kits-toc li {
+      border-bottom: 0;
+    }
+    .kits-toc li + li {
+      border-left: var(--hair) solid var(--rule);
+    }
+    .kits-toc a {
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: var(--s-2);
+      min-height: 100%;
+      padding: var(--s-4) var(--s-6) var(--s-4) var(--s-4);
+    }
+    .kits-toc li:first-child a {
+      padding-left: 0;
+    }
+    .kits-toc a :global(.rec-arrow) {
+      top: auto;
+      bottom: var(--s-4);
+      right: var(--s-4);
+      margin-top: 0;
+    }
+  }
+</style>

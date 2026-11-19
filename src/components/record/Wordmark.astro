@@ -1,0 +1,67 @@
+---
+/**
+ * Wordmark — the TT monogram (two interlocked T's, from Toledo Web) beside the
+ * name. Inline SVG, flat: the upright T takes the text colour, the turned T the
+ * signal colour (oxide on Paper, signal red on Carbon). Replaces the 101 KB header PNG.
+ */
+export interface Props {
+  size?: 'nav' | 'foot';
+}
+const { size = 'nav' } = Astro.props;
+---
+
+<span class:list={['rec-wordmark', `rec-wordmark--${size}`]}>
+  <svg
+    class="rec-wordmark__mark"
+    viewBox="0 0 320 320"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M32 36H244V80H154V282H114V80H32Z" fill="currentColor"></path>
+    <path
+      d="M32 36H244V80H154V282H114V80H32Z"
+      fill="var(--signal)"
+      transform="rotate(180 160 160)"></path>
+  </svg>
+  <span class="rec-wordmark__name"
+    >Toledo<span class="rec-wordmark__sub">Technologies</span></span
+  >
+</span>
+
+<style>
+  .rec-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg);
+    line-height: 1;
+  }
+  .rec-wordmark__mark {
+    width: 26px;
+    height: 26px;
+  }
+  .rec-wordmark__name {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .rec-wordmark__sub {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.5625rem;
+    letter-spacing: 0.34em;
+    color: var(--fg-soft);
+  }
+  .rec-wordmark--foot .rec-wordmark__mark {
+    width: 34px;
+    height: 34px;
+  }
+  .rec-wordmark--foot .rec-wordmark__name {
+    font-size: 1.375rem;
+  }
+</style>

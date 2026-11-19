@@ -1,0 +1,210 @@
+---
+/**
+ * EvidenceSheet — the right-column artifact: a short, labelled record. Rows
+ * are key/value pairs set like a form; values may link. The label line says
+ * what the sheet is, and the footnote says where it came from.
+ *
+ *   <EvidenceSheet label="Next clock on the board" ref="04 / 09"
+ *     rows={[{ k: 'Clock', v: '...' }, { k: 'Source', v: '...', href: '...' }]}
+ *     footnote="..." />
+ */
+import Arrow from './Arrow.astro';
+
+export interface Row {
+  k: string;
+  v: string;
+  href?: string;
+  /** Large display value (one per sheet). */
+  lead?: boolean;
+  /** accent: a mono label in the action colour. signal: the same, meaning urgent
+   *  (--signal stays red in Carbon, where --accent turns champagne). */
+  tone?: 'accent' | 'signal' | 'soft' | 'figure';
+  /** Unit set small under a 'figure' value, e.g. "per product". */
+  unit?: string;
+  /** ISO date: the value is a day count that DeadlineBoard recounts in the browser. */
+  countDate?: string;
+}
+export interface Props {
+  label: string;
+  ref?: string;
+  rows: Row[];
+  footnote?: string;
+  class?: string;
+}
+const { label, ref, rows, footnote, class: className = '' } = Astro.props;
+---
+
+<figure class:list={['rec-sheet', className]}>
+  <figcaption class="rec-sheet__head">
+    <span>{label}</span>
+    {ref && <span class="rec-sheet__ref">{ref}</span>}
+  </figcaption>
+  <dl class="rec-sheet__rows">
+    {
+      rows.map((r) => (
+        <div
+          class:list={[
+            'rec-sheet__row',
+            r.lead && 'rec-sheet__row--lead',
+            r.tone && `rec-sheet__row--${r.tone}`
+          ]}
+        >
+          <dt>{r.k}</dt>
+          <dd data-count-date={r.countDate}>
+            {r.href ? (
+              <a href={r.href} rel="noopener">
+                {r.v}
+                <Arrow
+                  dir={
+                    r.href.startsWith('#')
+                      ? 'down'
+                      : /^https?:/.test(r.href)
+                        ? 'out'
+                        : 'right'
+                  }
+                />
+              </a>
+            ) : r.tone === 'figure' ? (
+              <>
+                <span class="rec-sheet__figure">{r.v}</span>
+                {r.unit && <span class="rec-sheet__unit">{r.unit}</span>}
+              </>
+            ) : (
+              r.v
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <slot />
+  {footnote && <p class="rec-sheet__foot">{footnote}</p>}
+</figure>
+
+<style>
+  /* A printed record: a 2px ink rule opens it, hairlines hold it. No shadow. */
+  .rec-sheet {
+    margin: 0;
+    background: var(--bg-raised);
+    border: var(--hair) solid var(--rule);
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--fg);
+  }
+  .rec-sheet__head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-3) var(--s-5);
+    border-bottom: var(--hair) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .rec-sheet__ref {
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-sheet__rows {
+    margin: 0;
+  }
+  .rec-sheet__row {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--s-4);
+    padding: var(--s-3) var(--s-5);
+    border-bottom: var(--hair) solid var(--rule-faint);
+  }
+  .rec-sheet__row dt {
+    padding-top: 3px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .rec-sheet__row dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .rec-sheet__row dd a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+  }
+  .rec-sheet__row dd :global(.rec-arrow) {
+    width: 11px;
+    height: 11px;
+  }
+  .rec-sheet__row--lead {
+    padding-block: var(--s-4);
+  }
+  .rec-sheet__row--lead dd {
+    font-variant-numeric: normal;
+    font-family: var(--font-display);
+    font-size: 1.5625rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  .rec-sheet__row--accent dd,
+  .rec-sheet__row--signal dd {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    padding-top: 3px;
+  }
+  .rec-sheet__row--signal dd {
+    color: var(--signal);
+  }
+  .rec-sheet__row--figure dd {
+    display: grid;
+    gap: 2px;
+  }
+  .rec-sheet__figure {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+  .rec-sheet__unit {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+  .rec-sheet__row--soft dd {
+    color: var(--fg-soft);
+  }
+  /* On a phone the key column leaves too little room for an address: stack key over value. */
+  @media (max-width: 479px) {
+    .rec-sheet__row {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .rec-sheet__row dt {
+      padding-top: 0;
+    }
+  }
+  .rec-sheet__foot {
+    padding: var(--s-3) var(--s-5) var(--s-4);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+  }
+</style>

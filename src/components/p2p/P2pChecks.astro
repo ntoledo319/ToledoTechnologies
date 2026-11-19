@@ -1,0 +1,105 @@
+---
+/**
+ * P2pChecks — the written acceptance checks as a numbered register. The ids
+ * (A1…A6) are real references: the proof rows and the sample receipt point at
+ * them. Optional `covers` names the stories or pages a check covers.
+ */
+import type { AcceptanceCheck } from './P2pData';
+
+export interface Props {
+  checks: AcceptanceCheck[];
+  label: string;
+  /** Column title for `covers` (the sample receipt). */
+  coversLabel?: string;
+}
+const { checks, label, coversLabel = 'Covers' } = Astro.props;
+const hasCovers = checks.some((c) => c.covers);
+---
+
+<ol
+  class:list={['p2p-checks', hasCovers && 'p2p-checks--covers']}
+  aria-label={label}
+>
+  {
+    checks.map((c) => (
+      <li class="p2p-checks__item" id={`check-${c.id.toLowerCase()}`}>
+        <span class="p2p-checks__id">{c.id}</span>
+        <span class="p2p-checks__text">{c.text}</span>
+        {c.covers && (
+          <span class="p2p-checks__covers">
+            <span class="p2p-checks__covers-k">{coversLabel}</span> {c.covers}
+          </span>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .p2p-checks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .p2p-checks__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    row-gap: var(--s-1);
+    padding: var(--s-4) 0;
+    border-bottom: var(--hair) solid var(--rule);
+    scroll-margin-top: 96px;
+  }
+  /* The site's one acceptance-check marker: the id in mono, accent, unboxed. */
+  .p2p-checks__id {
+    grid-row: span 2;
+    align-self: start;
+    padding-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .p2p-checks__text {
+    max-width: 56ch;
+    text-wrap: pretty;
+  }
+  .p2p-checks__covers {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .p2p-checks__covers-k {
+    color: var(--fg-soft);
+    margin-right: 0.35em;
+  }
+  .p2p-checks__item:target {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  @media (min-width: 900px) {
+    .p2p-checks:not(.p2p-checks--covers) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--s-7);
+    }
+    .p2p-checks--covers .p2p-checks__item {
+      grid-template-columns: 3rem minmax(0, 1fr) 9rem;
+      align-items: start;
+    }
+    .p2p-checks--covers .p2p-checks__id {
+      grid-row: auto;
+    }
+    .p2p-checks--covers .p2p-checks__covers {
+      padding-top: 0.2rem;
+      text-align: right;
+    }
+  }
+</style>

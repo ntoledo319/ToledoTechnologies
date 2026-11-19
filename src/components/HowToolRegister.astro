@@ -1,0 +1,212 @@
+---
+/**
+ * HowToolRegister — every AI tool that touches client code: plan tier,
+ * training setting, retention and business-use terms, each with the date it
+ * was read in the account. Rows come only from that account check
+ * (src/pages/how-i-work/_tools.ts). With no recorded check it renders
+ * nothing: an internal to-do never ships as a stamp.
+ */
+import DateStamp from './record/DateStamp.astro';
+import Arrow from './record/Arrow.astro';
+import type { AiTool } from '../pages/how-i-work/_tools';
+
+export interface Props {
+  tools: AiTool[];
+  /** ISO date the list's status was last confirmed (kept for callers). */
+  status?: string;
+}
+const { tools } = Astro.props;
+const cols = [
+  'Provider and tool',
+  'Plan tier',
+  'Training on your code',
+  'Retention',
+  'Business-use terms'
+];
+---
+
+{
+  tools.length > 0 ? (
+    <div class="tools">
+      <table>
+        <caption class="rec-visually-hidden">
+          AI tools that touch client code, as read in each account
+        </caption>
+        <thead>
+          <tr>
+            {cols.map((c) => (
+              <th scope="col">{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {tools.map((t) => (
+            <tr>
+              <th scope="row" class="tools__name">
+                <span class="tools__provider">{t.provider}</span>
+                <span class="tools__product">{t.product}</span>
+                <DateStamp
+                  date={t.checked}
+                  label="Read in the account"
+                  tone="plain"
+                  class="tools__stamp"
+                />
+              </th>
+              <td>
+                <span class="tools__label" aria-hidden="true">
+                  {cols[1]}
+                </span>
+                {t.planTier}
+              </td>
+              <td>
+                <span class="tools__label" aria-hidden="true">
+                  {cols[2]}
+                </span>
+                {t.training}
+              </td>
+              <td>
+                <span class="tools__label" aria-hidden="true">
+                  {cols[3]}
+                </span>
+                {t.retention}
+              </td>
+              <td>
+                <span class="tools__label" aria-hidden="true">
+                  {cols[4]}
+                </span>
+                <a href={t.termsHref} rel="noopener">
+                  {t.businessTerms}
+                  <Arrow dir="out" />
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ) : null
+}
+
+<style>
+  .tools table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .tools thead {
+    display: none;
+  }
+  .tools tbody,
+  .tools tr,
+  .tools th,
+  .tools td {
+    display: block;
+  }
+  .tools th,
+  .tools td {
+    padding: 0;
+    text-align: left;
+    font-weight: inherit;
+  }
+  .tools tbody tr {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-5);
+  }
+  .tools tbody tr + tr {
+    border-top: var(--hair) solid var(--rule);
+  }
+  .tools__name {
+    display: grid !important;
+    gap: 2px;
+  }
+  .tools__provider {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .tools__product {
+    color: var(--fg-soft);
+  }
+  .tools :global(.tools__stamp) {
+    margin-top: var(--s-1);
+    font-size: 0.75rem;
+    color: var(--fg-soft);
+  }
+  .tools td {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: var(--s-3);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .tools td a {
+    color: var(--accent);
+  }
+  .tools td :global(.rec-arrow) {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-left: 4px;
+    vertical-align: 0;
+  }
+  .tools__label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--fg-soft);
+  }
+
+  @media (min-width: 900px) {
+    .tools table {
+      display: table;
+      table-layout: fixed;
+    }
+    .tools thead {
+      display: table-header-group;
+    }
+    .tools tbody {
+      display: table-row-group;
+    }
+    .tools tr,
+    .tools tbody tr {
+      display: table-row;
+    }
+    .tools th,
+    .tools td,
+    .tools__name {
+      display: table-cell !important;
+      vertical-align: top;
+      padding: var(--s-5) var(--s-5) var(--s-5) 0;
+      border-top: var(--hair) solid var(--rule);
+    }
+    .tools thead th {
+      padding-block: var(--s-3);
+      border-top: 0;
+      border-bottom: var(--hair) solid var(--rule-strong);
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+    .tools thead th:first-child {
+      width: 24%;
+      padding-left: var(--s-3);
+    }
+    .tools tbody th {
+      padding-left: var(--s-3);
+    }
+    .tools tbody tr:first-child > * {
+      border-top: 0;
+    }
+    .tools__label {
+      display: none;
+    }
+  }
+</style>

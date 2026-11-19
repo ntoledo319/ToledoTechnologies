@@ -1,0 +1,19 @@
+---
+/**
+ * HowBriefBand — the closing ink band on /pricing/ and /how-i-work/, on the
+ * shared record BriefBand.
+ */
+import BriefBand from './record/BriefBand.astro';
+import { briefHref } from '../data/site';
+
+export interface Props {
+  title: string;
+  body: string;
+  /** ?from= tag for the brief link. */
+  from: string;
+  id?: string;
+}
+const { title, body, from, id = 'brief-title' } = Astro.props;
+---
+
+<BriefBand href={briefHref(from)} title={title} body={body} id={id} />

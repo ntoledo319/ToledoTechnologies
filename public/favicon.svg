@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="brand-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#4F46E5"/>
-      <stop offset="100%" style="stop-color:#6366F1"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="24" fill="url(#brand-gradient)"/>
-  <text x="64" y="88" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="700" fill="white" text-anchor="middle">T</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><style>.a{fill:#181613}.b{fill:#a2382b}.p{fill:#f2eadb}@media (prefers-color-scheme:dark){.a{fill:#d4cfc7}.b{fill:#e3d5bf}.p{fill:#0a0a0a}}</style><rect class="p" width="320" height="320" rx="36"/><path class="a" d="M32 36H244V80H154V282H114V80H32Z"/><path class="b" d="M32 36H244V80H154V282H114V80H32Z" transform="rotate(180 160 160)"/></svg>

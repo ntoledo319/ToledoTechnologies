@@ -1,0 +1,63 @@
+---
+/**
+ * AboutRules — the standing terms of working with me, as ruled entries in two
+ * columns. Not numbered: the order carries no meaning. Each rule is a fact the
+ * written scope repeats, so nothing here is a promise the contract does not make.
+ */
+export interface Rule {
+  title: string;
+  body: string;
+}
+export interface Props {
+  rules: Rule[];
+}
+const { rules } = Astro.props;
+---
+
+<div class="rules">
+  {
+    rules.map((r) => (
+      <section class="rules__item">
+        <h3>{r.title}</h3>
+        <p>{r.body}</p>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .rules {
+    display: grid;
+    border-top: var(--rule-heavy) solid var(--rule-strong);
+  }
+  .rules__item {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-5) 0 var(--s-6);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .rules__item h3 {
+    font-size: var(--fs-h3);
+  }
+  .rules__item p {
+    max-width: 46ch;
+    color: var(--fg-soft);
+  }
+  @media (min-width: 900px) {
+    .rules {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .rules__item {
+      padding: var(--s-5) var(--s-6) var(--s-6) 0;
+    }
+    .rules__item:nth-child(even) {
+      padding-left: var(--s-6);
+      border-left: var(--hair) solid var(--rule);
+    }
+    .rules__item:nth-last-child(-n + 2):nth-child(odd),
+    .rules__item:nth-last-child(-n + 2):nth-child(odd) + .rules__item {
+      border-bottom: 0;
+    }
+  }
+</style>

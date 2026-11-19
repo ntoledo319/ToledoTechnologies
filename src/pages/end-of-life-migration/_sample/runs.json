@@ -1,0 +1,90 @@
+{
+  "_demo": "DEMO - fictional company, synthetic data. Real kit runs, offline, on the files in ./estate.",
+  "runner": {
+    "node": "v26.8.2",
+    "python": "3.12.3",
+    "mode": "offline fixtures, no AWS credentials"
+  },
+  "runs": [
+    {
+      "id": "01-lambda-scan",
+      "command": "lambda-lifeline scan --fixture aws/lambda-inventory.json",
+      "tool": "lambda-lifeline",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:06Z",
+      "exit": 0
+    },
+    {
+      "id": "02-lambda-iac",
+      "command": "lambda-lifeline iac --path services",
+      "tool": "lambda-lifeline",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:06Z",
+      "exit": 0
+    },
+    {
+      "id": "03-lambda-audit",
+      "command": "lambda-lifeline audit --path services/label-render",
+      "tool": "lambda-lifeline",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:06Z",
+      "exit": 0
+    },
+    {
+      "id": "04-lambda-audit2",
+      "command": "lambda-lifeline audit --path services/quote-api",
+      "tool": "lambda-lifeline",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:06Z",
+      "exit": 0
+    },
+    {
+      "id": "05-lambda-plan",
+      "command": "lambda-lifeline plan --function qt-staging-quote-api",
+      "tool": "lambda-lifeline",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:06Z",
+      "exit": 0
+    },
+    {
+      "id": "06-al2-scan",
+      "command": "al2023-gate scan --fixture aws/ec2-inventory.json",
+      "tool": "al2023-gate",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:06Z",
+      "exit": 0
+    },
+    {
+      "id": "07-al2-cloudinit",
+      "command": "al2023-gate cloudinit hosts/user-data.sh",
+      "tool": "al2023-gate",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:06Z",
+      "exit": 0
+    },
+    {
+      "id": "08-al2-remap",
+      "command": "al2023-gate remap --file hosts/packages.txt",
+      "tool": "al2023-gate",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:07Z",
+      "exit": 0
+    },
+    {
+      "id": "09-al2-runbook",
+      "command": "al2023-gate runbook --kind asg --name qt-staging-dispatch-asg --region us-east-1",
+      "tool": "al2023-gate",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:07Z",
+      "exit": 0
+    },
+    {
+      "id": "10-al2-gate",
+      "command": "al2023-gate scan --fixture aws/ec2-inventory.json --strict",
+      "tool": "al2023-gate",
+      "version": "1.0.0",
+      "started": "2026-11-08T10:05:07Z",
+      "exit": 1
+    }
+  ]
+}

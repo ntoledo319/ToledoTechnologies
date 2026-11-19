@@ -124,6 +124,6 @@ actually needed.
 
 ---
 
-**Need a broader compliance system?** [Talk to us about a scoped engagement](/contact?service=ai-automation&subject=Compliance%20Automation).
+**Need a broader compliance system?** [Talk to us about a scoped engagement](/brief/?service=ai-automation&subject=Compliance%20Automation).
 We define allowed domains, data handling, retention, and acceptance tests in
 writing — it is not certification.

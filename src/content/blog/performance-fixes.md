@@ -80,9 +80,9 @@ Sometimes the answer is "don't." Consider:
 
 Premature optimization really is the root of a lot of evil. The same principle applies to [bug fixing](/blog/fast-bug-fixes) — understand the problem before you touch the code.
 
-The [Field Notes](/case-studies/) show how we document public performance
+The [Field Notes](/work/) show how we document public performance
 measurements without presenting a hypothesis as a delivered client result.
 
 ---
 
-**Is your app slow?** [Let's talk about what's actually slowing it down](/contact?subject=Performance%20Optimization). See the full list of [services we offer](/services) including performance audits and optimization.
+**Is your app slow?** [Let's talk about what's actually slowing it down](/brief/?subject=Performance%20Optimization). See the full list of [services we offer](/pricing/) including performance audits and optimization.

@@ -1,0 +1,129 @@
+---
+import { formatDay } from '../../utils/dates';
+/**
+ * DateStamp — every claim that can go stale carries one.
+ *
+ *   <DateStamp date="2026-11-08" />                      VERIFIED 8 NOV 2026
+ *   <DateStamp date="2026-11-07" label="Live · checked" tone="live" />
+ *   <DateStamp date="2026-06-30" label="Passed" tone="passed" />
+ *
+ * tone: 'verified' (default, soft ink) · 'live' (moss, with a dot) ·
+ *       'passed' (dark oxide) · 'plain' (no frame, inherits colour)
+ * press: true plays the one signature motion (stamp presses in) when the
+ *        element gets [data-pressed]; DeadlineBoard sets it after recounting.
+ * mark:  the in-row live mark for product lists ("● LIVE"): unboxed, the date
+ *        kept for screen readers only. Use it only where the section header
+ *        carries the dated stamp for every row (SectionHeader `stamp`).
+ *
+ *   <DateStamp date={p.checked} tone="live" mark />          ● LIVE
+ */
+export interface Props {
+  date: string;
+  label?: string;
+  tone?: 'verified' | 'live' | 'passed' | 'plain';
+  press?: boolean;
+  mark?: boolean;
+  id?: string;
+  class?: string;
+}
+const {
+  date,
+  label: labelProp,
+  tone = 'verified',
+  press = false,
+  mark = false,
+  id,
+  class: className = ''
+} = Astro.props;
+
+const label = labelProp ?? (mark ? 'Live' : 'Verified');
+const human = formatDay(date);
+---
+
+<span
+  id={id}
+  class:list={[
+    'rec-stamp',
+    `rec-stamp--${tone}`,
+    press && 'rec-stamp--press',
+    mark && 'rec-stamp--mark',
+    className
+  ]}
+>
+  {tone === 'live' && <span class="rec-stamp__dot" aria-hidden="true" />}
+  {label && <span class="rec-stamp__label">{label}</span>}
+  <time
+    datetime={date}
+    data-stamp-date
+    class:list={[mark && 'rec-visually-hidden']}
+    >{mark ? `, checked ${human}` : human}</time
+  >
+</span>
+
+<style>
+  .rec-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 3px 7px 2px;
+    border: 1px solid currentColor;
+    border-radius: 1px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--fg-soft);
+  }
+  .rec-stamp--live {
+    color: var(--live);
+  }
+  .rec-stamp--passed {
+    color: var(--passed);
+  }
+  .rec-stamp--plain {
+    padding: 0;
+    border: 0;
+    color: inherit;
+  }
+  /* In-row live mark: the header carries the date, the row only says Live. */
+  .rec-stamp--mark {
+    padding: 0;
+    border: 0;
+  }
+  .rec-stamp__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .rec-stamp--press[data-pressed] {
+    animation: rec-stamp-press var(--dur-3) var(--ease-out) both;
+  }
+  @keyframes rec-stamp-press {
+    from {
+      transform: scale(1.04);
+      opacity: 0.55;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rec-stamp--press[data-pressed] {
+      animation: rec-stamp-fade var(--dur-3) linear both !important;
+    }
+    @keyframes rec-stamp-fade {
+      from {
+        opacity: 0.55;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  }
+</style>

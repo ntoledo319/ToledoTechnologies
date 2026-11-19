@@ -33,8 +33,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Run tests
-        run: npm run test
-
+      # Build before the tests: the font-coverage, analytics and CSP tests
+      # read the built pages in dist/ and skip when there is no build.
       - name: Build
         run: npm run build
+
+      - name: Run tests
+        run: npm run test

@@ -30,15 +30,16 @@ const RUN = {
 <InsertLayout
   title="Public-surface audit, worked example: our own site"
   description="The complete public-surface audit product, performed on toledotechnologies.com. 52 checks, 14 findings including one high, the full evidence, and the one finding that was withdrawn because it did not reproduce."
+  noindex
   jsonLd={jsonLd}
   heading="Worked example: our own site"
   subheading="The same 52 checks, run against toledotechnologies.com. Fourteen findings, one of them ours to be embarrassed about."
 >
   <p>
-    This is the <a href="/audit">public-surface audit</a> performed in full, on the
-    only subject we can publish without asking anyone's permission: our own domain.
-    Nothing is redacted and nothing is softened. The high finding is a real defect
-    in our own mail configuration, published here because an audit product whose worked
+    This is the public-surface audit performed in full, on the only subject we
+    can publish without asking anyone's permission: our own domain. Nothing is
+    redacted and nothing is softened. The high finding is a real defect in our
+    own mail configuration, published here because an audit product whose worked
     example is flattering is not evidence of anything.
   </p>
 
@@ -73,38 +74,28 @@ const RUN = {
 
   <h2>Reproduce it before you read it</h2>
   <p>
-    Five files, all published. The first is the whole method; the rest are this
-    run.
+    Five files made up this run. The first is the whole method; the rest are
+    this run. They are not served from this site at present (checked 8 Nov
+    2026).
   </p>
   <ul>
     <li>
-      <a href="/audit/public_surface_check.py" download data-astro-reload
-        >public_surface_check.py</a
-      > — the checker. One file, Python 3.9+, standard library only. MIT licensed.
+      <code>public_surface_check.py</code> — the checker. One file, Python 3.9+, standard
+      library only. MIT licensed.
     </li>
     <li>
-      <a href="/audit/toledo-technologies-report.md" download data-astro-reload
-        >toledo-technologies-report.md</a
-      > — the report exactly as generated, all 52 checks.
+      <code>toledo-technologies-report.md</code> — the report exactly as generated,
+      all 52 checks.
     </li>
     <li>
-      <a
-        href="/audit/toledo-technologies-findings.json"
-        download
-        data-astro-reload>toledo-technologies-findings.json</a
-      > — the same thing machine-readable.
+      <code>toledo-technologies-findings.json</code> — the same thing machine-readable.
     </li>
     <li>
-      <a
-        href="/audit/toledo-technologies-evidence.json"
-        download
-        data-astro-reload>toledo-technologies-evidence.json</a
-      > — every captured DNS answer, HTTP response and certificate. About 700 KB.
+      <code>toledo-technologies-evidence.json</code> — every captured DNS answer,
+      HTTP response and certificate. About 700 KB.
     </li>
     <li>
-      <a href="/audit/toledo-technologies-run.json" download data-astro-reload
-        >toledo-technologies-run.json</a
-      > — the crawl parameters this run used.
+      <code>toledo-technologies-run.json</code> — the crawl parameters this run used.
     </li>
   </ul>
   <p>Run it against us yourself:</p>
@@ -381,11 +372,11 @@ diff replay.md toledo-technologies-report.md</code></pre>
     one published above. The comment explaining why is left in the source.
   </p>
   <p>
-    This is what the acceptance test on the <a href="/audit">product page</a> is for.
-    A finding that does not reproduce is withdrawn; if more than three are withdrawn
-    the audit is free. Publishing the one that was caught is cheaper than the alternative,
-    which is a customer finding it instead and reasonably concluding the other thirteen
-    are guesses too.
+    This is what the acceptance test on the product page was for. A finding that
+    does not reproduce is withdrawn; if more than three are withdrawn the audit
+    is free. Publishing the one that was caught is cheaper than the alternative,
+    which is a customer finding it instead and reasonably concluding the other
+    thirteen are guesses too.
   </p>
 
   <h2>What this audit could not see</h2>
@@ -439,7 +430,7 @@ diff replay.md toledo-technologies-report.md</code></pre>
     The other runnable samples are at <a href="/proofs">/proofs</a>, and they
     use invented fixture data. This page does not — it is a real run against a
     real domain. The audit product itself, with its price, boundary and
-    acceptance test, is at <a href="/audit">/audit</a>.
+    acceptance test, has been retired.
   </p>
   <p>
     Toledo Technologies LLC is the contracting supplier, and it is AI-operated:

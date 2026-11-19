@@ -1,9 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
+
+// Week-2 hub (hub v3): retired legacy routes are deleted pages plus a
+// redirect in astro.config.mjs (Caddy 301s them on reload 2).
+const config = () => read('astro.config.mjs');
+const redirectsTo = (from: string, to: string) =>
+  expect(config()).toContain(`'${from}': '${to}'`);
+function pages(dir = 'src/pages', out: string[] = []): string[] {
+  for (const name of readdirSync(join(root, dir))) {
+    const rel = `${dir}/${name}`;
+    if (statSync(join(root, rel)).isDirectory()) pages(rel, out);
+    else if (/\.(astro|ts|md)$/.test(name)) out.push(rel);
+  }
+  return out;
+}
+const RETIRED: [string, string, string][] = [
+  ['src/pages/services.astro', '/services/', '/pricing/'],
+  [
+    'src/pages/services/performance-audit.astro',
+    '/services/performance-audit/',
+    '/pricing/'
+  ],
+  ['src/pages/engagements.astro', '/engagements/', '/pricing/'],
+  ['src/pages/discovery.astro', '/discovery/', '/pricing/'],
+  ['src/pages/partner.astro', '/partner/', '/pricing/'],
+  ['src/pages/audit/index.astro', '/audit/', '/pricing/'],
+  ['src/pages/buy/file-conversion.astro', '/buy/file-conversion/', '/pricing/'],
+  ['src/pages/workflows/index.astro', '/workflows/', '/pricing/'],
+  ['src/pages/care.astro', '/care/', '/how-i-work/'],
+  [
+    'src/pages/custom-tools.astro',
+    '/custom-tools/',
+    '/prototype-to-product/#other-builds'
+  ],
+  ['src/pages/file-reconciliation.astro', '/file-reconciliation/', '/kit/'],
+  ['src/pages/contact.astro', '/contact/', '/brief/'],
+  ['src/pages/case-studies/index.astro', '/case-studies/', '/work/']
+];
 
 describe('public truth contracts', () => {
   it('keeps the unsupported client stories out of the content collection', () => {
@@ -18,7 +55,7 @@ describe('public truth contracts', () => {
       const notice = read(`src/pages/case-studies/${slug}.astro`);
       expect(notice).toContain('noindex={true}');
       expect(notice).toMatch(/not a case study|not a .*claim/i);
-      expect(notice).toContain('/case-studies');
+      expect(notice).toContain('/work/');
     }
   });
 
@@ -37,39 +74,23 @@ describe('public truth contracts', () => {
     }
   });
 
-  it('routes mobile discovery to its exact service anchor', () => {
-    const source = read('src/pages/discovery.astro');
-    expect(source).toContain(
-      'https://mobile.toledotechnologies.com/#discovery'
-    );
+  it('retires every legacy route to its replacement, with no page left behind', () => {
+    for (const [file, from, to] of RETIRED) {
+      expect(existsSync(join(root, file)), file).toBe(false);
+      redirectsTo(from, to);
+    }
   });
 
-  it('lists Tessera as a bounded product with exact live prices', () => {
-    const source = [
-      read('src/pages/services.astro'),
-      read('src/components/Footer.astro'),
-      read('src/components/home/SideAFooter.astro'),
-      read('public/llms.txt')
-    ].join('\n');
-
-    expect(source).toContain(
-      'https://qi.toledotechnologies.com/pci-4-compliance-scanner'
+  it('lists Tessera at its own checkout without typing a price on the hub', () => {
+    const pricing = read('src/pages/pricing/index.astro');
+    const shelf = read('src/pages/kits-and-reports/_shelf.ts');
+    expect(pricing).toContain(
+      'https://qi.toledotechnologies.com/?from=pricing'
     );
-    expect(source).toContain('PCI DSS 6.4.3 remediation pack ($299 once)');
-    expect(source).toContain('PCI DSS 5.4.1 email-authentication');
-    expect(source).toMatch(
-      /one-target PCI DSS 11\.6\.1\s+evidence ledger \(\$99\/month\)/
-    );
-    expect(source).toMatch(/does not determine (?:PCI DSS )?compliance/i);
-    expect(source).toContain(
-      'https://github.com/ntoledo319/pci-payment-page-check'
-    );
-    expect(source).toContain(
-      'https://github.com/marketplace/actions/pci-payment-page-script-check'
-    );
-    expect(source).toContain('Free MIT served-HTML inventory Action');
-    expect(source).toMatch(/does not execute JavaScript/i);
-    expect(source).toMatch(/does not (?:certify|determine).*compliance/i);
+    expect(pricing).toMatch(/Priced at its own checkout/);
+    expect(shelf).toContain('https://qi.toledotechnologies.com/');
+    const entry = pricing.slice(pricing.indexOf("name: 'Tessera packs'"));
+    expect(entry.slice(0, entry.indexOf('}'))).not.toMatch(/prices:|\$\d/);
   });
 
   it('keeps the compliance article handoff bounded and non-certifying', () => {
@@ -89,27 +110,14 @@ describe('public truth contracts', () => {
     expect(source).not.toContain('/tools/robots-audit');
   });
 
-  it('routes legacy intake pages at the written brief instead of the lead bus', () => {
-    for (const path of [
-      'src/pages/contact.astro',
-      'src/pages/care.astro',
-      'src/pages/discovery.astro'
-    ]) {
-      const source = read(path);
-      expect(source).not.toContain('https://eolkits.com/api/v1/lead');
-      expect(source).not.toContain('<form');
-      expect(source).toContain('/brief/?from=');
+  it('routes every intake at the written brief instead of the lead bus', () => {
+    redirectsTo('/contact/', '/brief/');
+    for (const path of pages()) {
+      expect(read(path), path).not.toMatch(
+        /action="https:\/\/eolkits\.com\/api\/v1\/lead/
+      );
     }
-  });
-
-  it.each([
-    'src/pages/contact.astro',
-    'src/pages/discovery.astro',
-    'src/pages/care.astro'
-  ])('%s carries its own brief attribution tag', (path) => {
-    const source = read(path);
-    const tag = path.match(/contact|discovery|care/)?.[0];
-    expect(source).toContain(`/brief/?from=${tag}`);
+    expect(read('src/pages/brief/index.astro')).toContain('<BriefForm');
   });
 
   it('keeps the shared brief form on the same-origin intake service', () => {
@@ -121,73 +129,68 @@ describe('public truth contracts', () => {
     expect(form).toContain('role="status"');
   });
 
-  it('routes partner inquiries through the durable services brief', () => {
-    const partner = read('src/pages/partner.astro');
+  it('sends former partner inquiries to pricing and the durable services brief', () => {
+    redirectsTo('/partner/', '/pricing/');
     const form = read('src/components/services/BriefForm.astro');
-    expect(partner).toContain('<BriefForm');
-    expect(partner).toContain('source="partner"');
     expect(form).toContain('action="/api/services/brief"');
     expect(form).toContain('name="submission_id"');
     expect(form).toContain('data-brief-status');
     expect(form).toContain('role="status"');
   });
 
-  it('uses the canonical care and bucket names everywhere they are summarized', () => {
-    const source = [
-      read('src/pages/care.astro'),
-      read('src/pages/services.astro'),
-      read('src/components/home/LinerNotes.astro')
-    ].join('\n');
-    expect(source).toMatch(/Hearth Care/);
-    expect(source).toMatch(/Aegis Care/);
-    expect(source).toMatch(/Laurel Care/);
-    expect(source).toMatch(/Olympian Care/);
-    expect(source).not.toMatch(
-      /Basic Care|Standard Support|Product Support|Strategic Growth|Starter Bucket|Growth Bucket|Scale Bucket/
+  it('names the Care Plan only as a follow-on and drops the retired care tiers', () => {
+    redirectsTo('/care/', '/how-i-work/');
+    const pricing = read('src/pages/pricing/index.astro');
+    expect(pricing).toMatch(
+      /Care Plan is offered only to a client whose project passed its acceptance checks/
     );
-  });
-
-  it('keeps retired performance packages out of the active service page', () => {
-    const source = read('src/pages/services/performance-audit.astro');
-    expect(source).not.toMatch(/Rapid Pulse|Deep Dive|Continuous Edge/);
-    expect(source).not.toMatch(/\$225\/hour/);
-    expect(source).toMatch(/retired performance-package/i);
-  });
-
-  it('quotes partner subcontracting in writing instead of an hourly rate card', () => {
-    const source = read('src/pages/partner.astro');
-    expect(source).not.toContain('$125/hr');
-    expect(source).not.toContain('$150–$175/hr');
-    expect(source).not.toContain('$2,500/project');
-    expect(source).not.toContain('$300/hr');
-    expect(source).toMatch(/quoted in writing per engagement/i);
-    expect(source).not.toContain('$225–$275/hr');
-  });
-
-  it('states every discovery-credit limit', () => {
-    for (const source of [
-      read('src/pages/about.astro'),
-      read('src/pages/discovery.astro'),
-      read('src/pages/policies.astro'),
-      read('src/pages/services.astro'),
-      read('public/llms.txt')
-    ]) {
-      expect(source).toMatch(/does\s+not\s+roll\s+forward/i);
+    for (const path of pages()) {
+      expect(read(path), path).not.toMatch(
+        /Basic Care|Standard Support|Product Support|Strategic Growth|Starter Bucket|Growth Bucket|Scale Bucket/
+      );
     }
   });
 
-  it('keeps ownership copy scoped to signed deliverables and retained tools', () => {
+  it('keeps retired performance packages off every page', () => {
+    redirectsTo('/services/performance-audit/', '/pricing/');
+    for (const path of pages()) {
+      const source = read(path);
+      expect(source, path).not.toMatch(/Rapid Pulse|Deep Dive|Continuous Edge/);
+      expect(source, path).not.toMatch(/\$225\/hour/);
+    }
+  });
+
+  it('publishes no hourly rate anywhere', () => {
+    const hourly =
+      /(?:US)?\$\s?\d[\d,]*(?:\s?[–-]\s?(?:US)?\$?\d[\d,]*)?\s?(?:\/\s?(?:hr|hour)\b|per\s+hour\b|an\s+hour\b)/i;
+    for (const path of [
+      ...pages(),
+      'src/data/listing.ts',
+      'src/data/prices.ts'
+    ]) {
+      expect(read(path), path).not.toMatch(hourly);
+    }
+    expect(read('src/pages/llms.txt.ts')).toMatch(/No hourly rate/);
+  });
+
+  it('states the discovery-credit limit where the policy still describes it', () => {
+    redirectsTo('/discovery/', '/pricing/');
+    expect(read('src/pages/policies.astro')).toMatch(
+      /does\s+not\s+roll\s+forward/i
+    );
+  });
+
+  it('keeps ownership copy scoped to paid deliverables and retained tools', () => {
     const source = [
-      read('src/components/Footer.astro'),
-      read('src/components/home/SideAFooter.astro'),
-      read('src/components/home/LinerNotes.astro'),
+      read('src/components/record/RecordFooter.astro'),
+      read('src/pages/how-i-work/index.astro'),
       read('src/layouts/GatefoldLayout.astro')
     ].join('\n');
     expect(source).not.toMatch(
       /owned outright|keep, modify, and resell|No service mark/i
     );
-    expect(source).toMatch(/Completed proposal-defined deliverables/);
-    expect(source).toMatch(/reusable methods/);
+    expect(source).toMatch(/deliverables are yours on final payment/);
+    expect(source).toMatch(/I keep my general tools and methods/);
   });
 
   it('keeps site-wide structured data free of universal delivery promises', () => {
@@ -199,15 +202,17 @@ describe('public truth contracts', () => {
     );
   });
 
-  it('does not promise a general inquiry response deadline', () => {
-    const source = [
-      read('src/pages/contact.astro'),
-      read('src/pages/services.astro'),
-      read('src/pages/care.astro'),
-      read('src/pages/partner.astro')
-    ].join('\n');
-    expect(source).not.toMatch(/repl(?:y|ies) within (?:one|1) business day/i);
-    expect(source).not.toMatch(/real reply within a business day/i);
+  it('makes one reply promise, in writing, in the plan-of-record wording', () => {
+    // out/1.3.4 sanctions "a written reply within 1 business day" on /about/,
+    // /brief/ and llms.txt. Nothing promises a call or a faster channel.
+    expect(read('src/pages/about/index.astro')).toMatch(
+      /written reply within 1 business day/
+    );
+    for (const path of pages()) {
+      const source = read(path);
+      expect(source, path).not.toMatch(/real reply within a business day/i);
+      expect(source, path).not.toMatch(/(?:call|phone) (?:you )?back within/i);
+    }
   });
 
   it('makes horizontally scrolling tool output keyboard discoverable', () => {
@@ -223,17 +228,18 @@ describe('public truth contracts', () => {
   });
 
   it('keeps the shared mobile navigation keyboard dismissible and breadcrumb targets usable', () => {
-    const header = read('src/components/Header.astro');
+    const header = read('src/components/record/RecordHeader.astro');
     const breadcrumbs = read('src/components/Breadcrumbs.astro');
 
-    expect(header).toContain("event.key === 'Escape'");
-    expect(header).toContain('setMenuOpen(false)');
-    expect(header).toContain('menuButton.focus()');
+    expect(header).toContain('<details class="rec-menu"');
+    expect(header).toContain("e.key === 'Escape'");
+    expect(header).toContain("d.querySelector('summary')?.focus()");
     expect(breadcrumbs).toContain('min-h-6');
   });
 
   it('does not render research notes as client results', () => {
-    const templates = `${read('src/pages/case-studies/index.astro')}\n${read('src/pages/case-studies/[slug].astro')}`;
+    redirectsTo('/case-studies/', '/work/');
+    const templates = `${read('src/pages/work/index.astro')}\n${read('src/pages/case-studies/[slug].astro')}`;
     expect(templates).not.toMatch(/client results?|customer results?/i);
     expect(templates).toMatch(/not client work/i);
   });
