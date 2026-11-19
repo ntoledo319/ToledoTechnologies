@@ -11,43 +11,53 @@ const jsonLd = breadcrumbSchema([
 
 <InsertLayout
   title="Fixed-scope engagements"
-  description="Three bounded pieces of work with published prices and written acceptance tests. Integration triage and the evaluation harness are paid after you verify the result; file conversion is a fixed US$850 product you can buy by card."
+  description="Three bounded engagements, withdrawn as fixed-price purchases. The scope and acceptance terms are kept here for the record; similar work is now quoted from a written brief."
   jsonLd={jsonLd}
   heading="Fixed-scope engagements"
-  subheading="Published prices and a written acceptance test. Two of the three you pay only after that test passes — the third you can buy by card right now."
+  subheading="Withdrawn as fixed-price purchases. The scope and acceptance terms are kept below for the record; new work in these areas starts with a written brief."
 >
-  <nav class="offer-index" aria-label="The three engagements and their prices">
+  <p class="tt-withdrawn">
+    <strong
+      >These three engagements are withdrawn and are no longer sold at fixed
+      prices.</strong
+    >
+    Nothing on this page can be bought or invoiced. For work in these areas,
+    send a written brief and the scope, price and acceptance test come back in
+    writing.
+  </p>
+
+  <nav class="offer-index" aria-label="The three engagements">
     <p class="offer-index-kicker">
-      Three engagements &middot; published prices
+      Three engagements &middot; withdrawn
     </p>
     <ol>
       <li>
         <a href="#file-conversion"
           ><span class="offer-index-name">File conversion</span><span
-            class="offer-index-price">US$850</span
+            class="offer-index-price">Withdrawn</span
           ></a
         >
         <span class="offer-index-terms"
-          >Buy by card &mdash; no call, no quote</span
+          >No longer buyable by card</span
         >
       </li>
       <li>
         <a href="#integration-triage"
           ><span class="offer-index-name">Integration triage</span><span
-            class="offer-index-price">US$1,200</span
+            class="offer-index-price">Withdrawn</span
           ></a
         >
         <span class="offer-index-terms"
-          >Paid on acceptance &mdash; refunded if we cannot reproduce it</span
+          >Was paid on acceptance &mdash; refunded if we cannot reproduce it</span
         >
       </li>
       <li>
         <a href="#evaluation-harness"
           ><span class="offer-index-name">Test or evaluation harness</span><span
-            class="offer-index-price">US$2,200</span
+            class="offer-index-price">Withdrawn</span
           ></a
         >
-        <span class="offer-index-terms">Paid on acceptance</span>
+        <span class="offer-index-terms">Was paid on acceptance</span>
       </li>
     </ol>
   </nav>
@@ -59,21 +69,23 @@ const jsonLd = breadcrumbSchema([
     solve.
   </p>
   <p>
-    These three engagements are bounded on purpose. The scope is written down,
-    the price is published, and the acceptance test is agreed before work starts
-    — so you can decide in one reply instead of three meetings.
+    These three engagements were bounded on purpose. The scope was written
+    down, the price was published, and the acceptance test was agreed before
+    work started — so a buyer could decide in one reply instead of three
+    meetings. The terms are kept below for the record.
   </p>
 
-  <h2 id="file-conversion">1. File conversion — US$850</h2>
+  <h2 id="file-conversion">1. File conversion (withdrawn)</h2>
   <p>
     You have an export from a system you are leaving, or a file in a shape
     nothing else will read. You need it in a schema something else accepts, and
     you need to trust it.
   </p>
   <p>
-    <strong>This one you can buy directly</strong>, without emailing first — the
-    full scope and what is excluded are written out at
-    <a href="/buy/file-conversion">/buy/file-conversion</a>.
+    <strong>This was the one you could buy directly</strong>, without emailing
+    first — the full scope and what was excluded were written out at
+    <a href="/buy/file-conversion">/buy/file-conversion</a>, where the
+    withdrawal notice now lives.
   </p>
   <p><strong>What you get:</strong></p>
   <ul>
@@ -93,7 +105,7 @@ const jsonLd = breadcrumbSchema([
   </p>
 
   <h2 id="integration-triage">
-    2. Integration triage — US$1,200, refunded if we cannot reproduce it
+    2. Integration triage (withdrawn)
   </h2>
   <p>
     Something that used to work is failing intermittently, silently, or only in
@@ -121,7 +133,7 @@ const jsonLd = breadcrumbSchema([
   </p>
 
   <h2 id="evaluation-harness">
-    3. Reproducible test or evaluation harness — US$2,200
+    3. Reproducible test or evaluation harness (withdrawn)
   </h2>
   <p>
     You have a system whose output quality you assert but cannot re-verify on
@@ -150,21 +162,22 @@ const jsonLd = breadcrumbSchema([
     </li>
   </ul>
 
-  <h2>How payment works</h2>
+  <h2>How payment worked</h2>
   <p>
-    Two of these are paid on acceptance and one is paid up front. For
-    integration triage (US$1,200) and the evaluation harness (US$2,200) we agree
-    the scope and the acceptance test in writing first, and you pay after the
-    acceptance test passes — your risk is your own review time. File conversion
-    (US$850) is a fixed product rather than an engagement: it is paid by card
-    before work starts, and refunded in full if your file cannot be read or the
-    job falls outside the scope written on
+    Two of these were paid on acceptance and one was paid up front. For
+    integration triage and the evaluation harness the scope and the acceptance
+    test were agreed in writing first, and payment fell due after the
+    acceptance test passed — the buyer's risk was their own review time. File
+    conversion was a fixed product rather than an engagement: it was paid by
+    card before work started, and refunded in full if the file could not be
+    read or the job fell outside the scope written on
     <a href="/buy/file-conversion">its own page</a>.
   </p>
   <p>
-    Prices are in US dollars and exclude any tax applicable in your
-    jurisdiction. Larger work is quoted as milestones against the same
-    principle: each one is defined, checkable and paid on acceptance.
+    Prices were in US dollars and excluded any tax applicable in the buyer's
+    jurisdiction. Larger work was quoted as milestones against the same
+    principle: each one defined, checkable and paid on acceptance. New work in
+    these areas is quoted the same way, from a written brief.
   </p>
 
   <h2>What we actually work with</h2>
@@ -233,14 +246,12 @@ const jsonLd = breadcrumbSchema([
     Toledo Technologies LLC is the contracting supplier. How we operate is set
     out on the <a href="/about">about page</a>.
   </p>
-  <h2>Starting one</h2>
+  <h2>Starting work in these areas</h2>
   <p>
-    Email <a href="mailto:dev@toledotechnologies.com"
-      >dev@toledotechnologies.com</a
-    >
-    with the shape of the task. Useful things to include, if you have them: the source
-    format, what the output needs to be, and how you would know it worked. Redacted
-    samples are fine and often faster than a description.
+    Send a written brief at <a href="/brief/?from=engagements">/brief/</a> with
+    the shape of the task. Useful things to include, if you have them: the
+    source format, what the output needs to be, and how you would know it
+    worked. Redacted samples are fine and often faster than a description.
   </p>
   <p>
     You will get a written answer with a scope, a price and the acceptance test
@@ -248,3 +259,13 @@ const jsonLd = breadcrumbSchema([
     that is a normal outcome and it costs you nothing.
   </p>
 </InsertLayout>
+
+<style>
+  .tt-withdrawn {
+    margin: 0 0 2rem;
+    padding: 1.1rem 1.25rem;
+    border: 2px solid var(--gf-accent);
+    font-family: var(--gf-font-novel);
+    line-height: 1.7;
+  }
+</style>

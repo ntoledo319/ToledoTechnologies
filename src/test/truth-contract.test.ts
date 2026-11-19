@@ -5,19 +5,6 @@ import { join } from 'node:path';
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
-function visibleLeadControls(path: string): string[] {
-  const source = read(path);
-  const form = source.match(/<form\b[\s\S]*?<\/form>/)?.[0];
-  if (!form) throw new Error(`No form found in ${path}`);
-
-  return [...form.matchAll(/<(input|select|textarea)\b[\s\S]*?>/gi)]
-    .map(([tag]) => tag)
-    .filter(
-      (tag) =>
-        !/type=["']hidden["']/i.test(tag) && !/name=["']_honey["']/i.test(tag)
-    );
-}
-
 describe('public truth contracts', () => {
   it('keeps the unsupported client stories out of the content collection', () => {
     expect(existsSync('src/content/case-studies/legacy-system-rescue.md')).toBe(
@@ -50,9 +37,8 @@ describe('public truth contracts', () => {
     }
   });
 
-  it('routes AI and mobile discovery to their exact service anchors', () => {
-    const source = `${read('src/pages/services.astro')}\n${read('src/pages/discovery.astro')}`;
-    expect(source).toContain('https://ai.toledotechnologies.com/#start');
+  it('routes mobile discovery to its exact service anchor', () => {
+    const source = read('src/pages/discovery.astro');
     expect(source).toContain(
       'https://mobile.toledotechnologies.com/#discovery'
     );
@@ -103,45 +89,36 @@ describe('public truth contracts', () => {
     expect(source).not.toContain('/tools/robots-audit');
   });
 
-  it('uses the live lead bus and keeps contact routing context', () => {
-    const contact = read('src/pages/contact.astro');
-    expect(contact).toContain('https://eolkits.com/api/v1/lead');
-    expect(contact).toContain('name="service"');
-    expect(contact).toContain('name="context"');
-    expect(contact).toContain("urlParams.get('subject')");
-    expect(contact).toContain("urlParams.get('service')");
-  });
-
-  it.each([
-    ['src/pages/contact.astro', 5],
-    ['src/pages/discovery.astro', 5],
-    ['src/pages/care.astro', 5]
-  ])('%s exposes only %i meaningful first-step fields', (path, expected) => {
-    expect(visibleLeadControls(path)).toHaveLength(expected);
+  it('routes legacy intake pages at the written brief instead of the lead bus', () => {
+    for (const path of [
+      'src/pages/contact.astro',
+      'src/pages/care.astro',
+      'src/pages/discovery.astro'
+    ]) {
+      const source = read(path);
+      expect(source).not.toContain('https://eolkits.com/api/v1/lead');
+      expect(source).not.toContain('<form');
+      expect(source).toContain('/brief/?from=');
+    }
   });
 
   it.each([
     'src/pages/contact.astro',
     'src/pages/discovery.astro',
     'src/pages/care.astro'
-  ])('%s requires email and no other visible control', (path) => {
-    const required = visibleLeadControls(path).filter((control) =>
-      /\srequired(?:\s|\/>|>)/i.test(control)
-    );
-    expect(required).toHaveLength(1);
-    expect(required[0]).toMatch(/<input\b/i);
-    expect(required[0]).toMatch(/type=["']email["']/i);
-  });
-
-  it.each([
-    'src/pages/contact.astro',
-    'src/pages/discovery.astro',
-    'src/pages/care.astro'
-  ])('%s exposes an accessible success-query state', (path) => {
+  ])('%s carries its own brief attribution tag', (path) => {
     const source = read(path);
-    expect(source).toContain('submitted');
-    expect(source).toContain('id="submission-success"');
-    expect(source).toContain('role="status"');
+    const tag = path.match(/contact|discovery|care/)?.[0];
+    expect(source).toContain(`/brief/?from=${tag}`);
+  });
+
+  it('keeps the shared brief form on the same-origin intake service', () => {
+    const form = read('src/components/services/BriefForm.astro');
+    expect(form).toContain('action="/api/services/brief"');
+    expect(form).not.toContain('eolkits.com');
+    expect(form).toContain('name="submission_id"');
+    expect(form).toContain('data-brief-status');
+    expect(form).toContain('role="status"');
   });
 
   it('routes partner inquiries through the durable services brief', () => {
@@ -173,17 +150,17 @@ describe('public truth contracts', () => {
   it('keeps retired performance packages out of the active service page', () => {
     const source = read('src/pages/services/performance-audit.astro');
     expect(source).not.toMatch(/Rapid Pulse|Deep Dive|Continuous Edge/);
-    expect(source).toContain('$225/hour');
+    expect(source).not.toMatch(/\$225\/hour/);
     expect(source).toMatch(/retired performance-package/i);
   });
 
-  it('uses the white-label-specific rate card on the partner page', () => {
+  it('quotes partner subcontracting in writing instead of an hourly rate card', () => {
     const source = read('src/pages/partner.astro');
-    expect(source).toContain('$125/hr');
-    expect(source).toContain('$150–$175/hr');
-    expect(source).toContain('$2,500/project');
-    expect(source).toContain('$300/hr');
-    expect(source).toContain('four-hour minimum');
+    expect(source).not.toContain('$125/hr');
+    expect(source).not.toContain('$150–$175/hr');
+    expect(source).not.toContain('$2,500/project');
+    expect(source).not.toContain('$300/hr');
+    expect(source).toMatch(/quoted in writing per engagement/i);
     expect(source).not.toContain('$225–$275/hr');
   });
 

@@ -1,8 +1,8 @@
 # Toledo Technologies
 
 Toledo Technologies LLC is Nicholas Toledo’s solo, remote software practice.
-Development, testing and correspondence use substantial AI assistance. It publishes fixed
-prices for bounded work instead of quoting after a discovery call.
+Development, testing and correspondence use substantial AI assistance. Work is
+quoted in writing from a brief; projects start at US$5,000.
 
 Delivery is AI-operated and disclosed before an engagement starts, not after.
 Correspondence, implementation, testing and handover are run by AI within the
@@ -10,40 +10,26 @@ written scope, with the company accountable for delivery. Human review is
 included only when the scope names the reviewer and that review is actually
 performed. Toledo Technologies LLC is the contracting supplier either way.
 
-Engagements and quotes: dev@toledotechnologies.com
-Everything else: hello@toledotechnologies.com
+Engagements and quotes: hello@toledotechnologies.com
 Full vendor record, including description text you may reuse verbatim:
 https://toledotechnologies.com/listing/
 Machine-readable catalogue (schema.org JSON-LD):
 https://toledotechnologies.com/catalog.json
 
-## Fixed-scope engagements — published price, published boundary, published refund
+## Fixed-scope work — quoted in writing
 
-- File conversion — US$850, bought directly at
-  https://toledotechnologies.com/buy/file-conversion/ without emailing first.
-  One source format, one target schema, up to 50,000 rows. Every input row
-  appears in the output or in a reject list with a reason; the counts reconcile
-  or the run fails. Delivered within two business days of receiving both the
-  file and the target schema. Paid up front — paying is acceptance of the scope
-  on that page — and refunded in full if the file cannot be read or the
-  conversion falls outside that scope. Excludes access to live systems,
-  scheduled runs, data cleaning beyond the stated conversion, and any legal,
-  tax, accounting or regulatory opinion on the data.
+Fixed-scope work is quoted from a written brief; projects start at US$5,000.
+The scope, the boundary and the acceptance test are agreed in writing before
+work starts, and payment follows the accepted result: 50% after the agreed
+scope and 50% after nonproduction acceptance, unless the written quote says
+otherwise. Larger work is milestoned against the same rule.
 
-- Integration triage — US$1,200, refunded in full if the failure cannot be
-  reproduced. Diagnosis only; the repair is quoted separately. Scoped in
-  writing first and paid after the agreed acceptance test passes.
-
-- Reproducible test or evaluation harness — US$2,200. Scores from saved
-  outputs, byte-stable, re-derivable offline. It does not re-run the system
-  under test. Scoped in writing first and paid after the agreed acceptance test
-  passes. No separate refund condition is published for this one; payment falls
-  due only after acceptance.
-
-Prices are US dollars and exclude tax applicable in the buyer's jurisdiction.
-The payment rule is not the same for all three: file conversion is bought up
-front, the other two are paid on acceptance.
-Details: https://toledotechnologies.com/engagements/
+The three formerly published fixed-price engagements — file conversion,
+integration triage, and the reproducible test or evaluation harness — are
+withdrawn as fixed-price purchases. Their scope and acceptance terms are kept
+at https://toledotechnologies.com/engagements/ for the record; nothing there
+can be bought or invoiced.
+Start: https://toledotechnologies.com/brief/
 
 ## Products bought with a card, no email first
 
@@ -57,7 +43,7 @@ Details: https://toledotechnologies.com/engagements/
   on the checkout confirmation page — no account, no login, no download portal.
   Refunded within 30 days on request, no reason needed.
 
-- GTFS feed check — US$99, at
+- GTFS feed check report — US$99, at
   https://toledotechnologies.com/buy/gtfs-feed-check/
   One public GTFS Schedule feed URL, entered at checkout. One written report by
   email within 24 hours, covering every check run over every file the GTFS
@@ -95,19 +81,15 @@ merchant's system has been repaired.
 ## Larger project work
 Separate from the fixed-scope catalogue above. Scoped and priced per project,
 entered through paid discovery rather than a fixed order.
-- ToledoWeb — $5,500 – $250,000+
-- SiteLift WordPress-exit migration — $3,500 – $65,000+
+- ToledoWeb — projects from $5,000, quoted in writing
+- SiteLift WordPress-exit migration — projects from $7,500, quoted in writing
 - Toledo Apps — $15,000 – $750,000+
 - Toledo Mobile — native $50,000+, cross-platform $65,000+
 - Toledo AI — $10,000 – $300,000+
 - Care plans — Hearth Care from $750/month for static sites, Olympian Care from
   $10,000/month for fractional engineering
 
-Paid discovery, charged 100% upfront. Six products:
-- SiteLift Fit Check — $750 fixed
-- Website Migration Audit — $1,500 fixed
-- Web App Discovery (Delphi App Discovery) — $3,500 – $5,000
-- AI Automation Blueprint — $3,500 – $10,000
+Paid discovery, charged 100% upfront. Two products:
 - Mobile App Discovery (Delphi Mobile Discovery) — $5,000 – $7,500
 - SaaS / Product Strategy — $7,500 – $15,000
 
@@ -121,8 +103,8 @@ usable whether or not Toledo is hired for implementation.
 - AI discovery: https://ai.toledotechnologies.com/#start
 
 ## White-label subcontracting for agencies
-Priced hourly, unlike everything above: $125/hour floor, $150–$175/hour for
-complex work, partner retainers from $2,500/month. Agreements can include
+Quoted in writing per engagement after fit and access review; no hourly rate
+card is published. Partner retainers are quoted in writing. Agreements can include
 non-solicitation boundaries and written IP assignment terms.
 https://toledotechnologies.com/partner
 
@@ -153,10 +135,6 @@ No published client references or named case studies. No third-party reviews or
 ratings on any review platform. No security, accessibility, clinical or
 financial certifications. No published D-U-N-S number, CAGE code or federal
 contractor registration. One operator, AI-operated delivery, disclosed.
-
-The nonprofit track at https://toledotechnologies.com/nonprofit does trade
-reduced pricing for a written case study and a short testimonial. Nothing
-collected that way is an independent review, and none is published today.
 
 ## Reuse
 The description text at https://toledotechnologies.com/listing/ may be

@@ -64,7 +64,7 @@ Digital goods are hard to un-deliver, so the policy is simple and it is not
 conditional on proving anything:
 
   Within 30 days of purchase, if the Kit is not useful to you, email
-  dev@toledotechnologies.com with your Stripe receipt reference and ask for a
+  hello@toledotechnologies.com with your Stripe receipt reference and ask for a
   refund. You will get one. You do not have to give a reason, send evidence,
   or answer questions about it.
 
@@ -157,7 +157,7 @@ residence.
 This licence was drafted in plain English by Toledo and has not been reviewed
 by an attorney. It is written to be read and honoured, not to be clever. If
 your legal team needs different wording, a clause struck, or an entity name
-corrected on an order form, email dev@toledotechnologies.com and say what you
+corrected on an order form, email hello@toledotechnologies.com and say what you
 need — reasonable requests are normal and are not a problem.
 
 If any part of this licence is held unenforceable, the rest continues to

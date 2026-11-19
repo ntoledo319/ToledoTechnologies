@@ -21,6 +21,22 @@ describe('service brief routing', () => {
     });
   });
 
+  it('accepts the public from= tag as the source when source is absent', () => {
+    expect(resolveBriefRouting('?from=contact', defaults)).toEqual({
+      service: 'unsure',
+      source: 'contact',
+      context: ''
+    });
+    // an explicit source parameter still wins over from=
+    expect(
+      resolveBriefRouting('?from=contact&source=newsletter', defaults)
+    ).toEqual({
+      service: 'unsure',
+      source: 'newsletter',
+      context: ''
+    });
+  });
+
   it('rejects unknown services and bounds routing metadata', () => {
     const result = resolveBriefRouting(
       `?service=anything&source=${'s'.repeat(100)}&context=${'c'.repeat(240)}`,

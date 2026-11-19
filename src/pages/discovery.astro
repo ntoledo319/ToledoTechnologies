@@ -4,9 +4,9 @@ import InsertLayout from '../layouts/InsertLayout.astro';
 
 <InsertLayout
   title="Discovery Products"
-  description="Six paid front doors to Toledo Technologies. SiteLift Fit Check, Website Migration Audit, Web App Discovery, AI Automation Blueprint, Mobile App Discovery, and SaaS Strategy."
-  heading="Six paid front doors. One of them belongs to you."
-  subheading="When a project has material unknowns, paid discovery turns them into a risk plan, scope map, and quote basis you can use whether or not you hire us. Half of every discovery fee credits to the kickoff Project Retainer if you proceed within thirty days. The credit is capped at that Project Retainer; unused credit lapses and does not roll forward."
+  description="Paid front doors to Toledo Technologies. Mobile App Discovery and SaaS / Product Strategy, plus the written brief for everything else."
+  heading="Paid front doors. One of them belongs to you."
+  subheading="When a project has material unknowns, discovery turns them into a risk plan, scope map, and quote basis you can use whether or not you hire us. Half of every discovery fee credits to the kickoff Project Retainer if you proceed within thirty days. The credit is capped at that Project Retainer; unused credit lapses and does not roll forward."
 >
   <p class="eyebrow" style="margin-bottom: 24px;">
     <span class="num">B7</span><span class="bar"></span><span
@@ -15,7 +15,7 @@ import InsertLayout from '../layouts/InsertLayout.astro';
   </p>
 
   <section id="at-a-glance">
-    <h2>The six discoveries at a glance</h2>
+    <h2>The discoveries at a glance</h2>
     <div
       class="data-table-scroll"
       role="region"
@@ -34,38 +34,6 @@ import InsertLayout from '../layouts/InsertLayout.astro';
           </tr>
         </thead>
         <tbody>
-          <tr style="border-bottom: 1px solid var(--gf-ink-100);">
-            <td style="padding: 12px;"
-              ><a href="#sitelift-fit-check">SiteLift Fit Check</a></td
-            >
-            <td style="padding: 12px;"><strong>$750</strong></td>
-            <td style="padding: 12px;">1–2 days</td>
-            <td style="padding: 12px;">Productized, fixed</td>
-          </tr>
-          <tr style="border-bottom: 1px solid var(--gf-ink-100);">
-            <td style="padding: 12px;"
-              ><a href="#website-audit">Website Migration Audit</a></td
-            >
-            <td style="padding: 12px;"><strong>$1,500</strong></td>
-            <td style="padding: 12px;">3–5 days</td>
-            <td style="padding: 12px;">Productized, fixed</td>
-          </tr>
-          <tr style="border-bottom: 1px solid var(--gf-ink-100);">
-            <td style="padding: 12px;"
-              ><a href="#web-app-discovery">Web App Discovery</a></td
-            >
-            <td style="padding: 12px;">$3,500–$5,000</td>
-            <td style="padding: 12px;">1–2 weeks</td>
-            <td style="padding: 12px;">Quote-based</td>
-          </tr>
-          <tr style="border-bottom: 1px solid var(--gf-ink-100);">
-            <td style="padding: 12px;"
-              ><a href="#ai-blueprint">AI Automation Blueprint</a></td
-            >
-            <td style="padding: 12px;">$3,500–$10,000</td>
-            <td style="padding: 12px;">1–3 weeks</td>
-            <td style="padding: 12px;">Quote-based</td>
-          </tr>
           <tr style="border-bottom: 1px solid var(--gf-ink-100);">
             <td style="padding: 12px;"
               ><a href="#mobile-discovery">Mobile App Discovery</a></td
@@ -103,152 +71,22 @@ import InsertLayout from '../layouts/InsertLayout.astro';
   <section id="start" aria-labelledby="start-heading">
     <h2 id="start-heading">Start here</h2>
     <p style="margin-bottom: 24px;">
-      Tell us what you're trying to build or fix. We review the fit and reply by
-      email with the appropriate next step, including a discovery recommendation
-      and price when discovery is warranted.
+      Tell us what you're trying to build or fix in a short written brief. We
+      review the fit and reply by email with the appropriate next step,
+      including a discovery recommendation and price when discovery is
+      warranted.
     </p>
-
-    <form
-      action="https://eolkits.com/api/v1/lead"
-      method="POST"
-      class="intake-form intake-form--compact"
-      style="border: 1px solid var(--gf-ink-200); padding: 32px; background: var(--gf-ink-50);"
-    >
-      <input type="hidden" name="_subject" value="New discovery inquiry" />
-      <input type="hidden" name="_captcha" value="false" />
-      <input type="hidden" name="_template" value="table" />
-      <input
-        type="hidden"
-        name="source"
-        value="toledotechnologies.com/discovery"
-      />
-      <input type="hidden" name="product" value="Discovery routing" />
-      <input
-        type="hidden"
-        name="context"
-        value="Service and paid-discovery routing request"
-      />
-      <input
-        type="hidden"
-        name="_next"
-        value="https://toledotechnologies.com/discovery?submitted=true"
-      />
-      <input type="text" name="_honey" style="display:none" tabindex="-1" />
-
-      <label for="intent" style="display: grid; gap: 8px; margin-bottom: 24px;">
-        <span
-          style="font-family: var(--gf-font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;"
-        >
-          What are you trying to build or fix?
-        </span>
-        <select id="intent" name="intent">
-          <option value="">Choose the closest track…</option>
-          <option value="website">A new website or rebuild</option>
-          <option value="wordpress-exit">A WordPress exit</option>
-          <option value="internal-tool"
-            >An internal tool, portal, or custom app</option
-          >
-          <option value="mobile">A mobile app or rescue</option>
-          <option value="ai">An AI workflow or governed agent</option>
-          <option value="unsure">Not sure yet</option>
-        </select>
-      </label>
-
-      <label for="budget" style="display: grid; gap: 8px; margin-bottom: 24px;">
-        <span
-          style="font-family: var(--gf-font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;"
-        >
-          Rough budget band
-        </span>
-        <select id="budget" name="budget">
-          <option value="">Choose a band or leave this open…</option>
-          <option value="under-5k">Under $5K</option>
-          <option value="5k-15k">$5K–$15K</option>
-          <option value="15k-50k">$15K–$50K</option>
-          <option value="50k-plus">$50K+</option>
-          <option value="unsure">Not sure yet</option>
-        </select>
-      </label>
-
-      <div style="margin-bottom: 24px;">
-        <label
-          for="trigger"
-          style="display: block; font-family: var(--gf-font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;"
-        >
-          What changed, or what is blocked?
-        </label>
-        <textarea
-          id="trigger"
-          name="trigger"
-          rows="3"
-          placeholder="Got hacked. Site is slow. Lost a deal to a competitor with a portal. Just raised. Plugin broke."
-          style="width: 100%; padding: 12px; border: 1px solid var(--gf-ink-200); background: white; font-family: inherit; font-size: 15px; resize: vertical;"
-        ></textarea>
-      </div>
-
-      <div
-        class="intake-grid"
-        style="display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-bottom: 24px;"
+    <p style="margin-bottom: 24px;">
+      The written brief keeps your entries safe on a failed connection and takes
+      about two minutes.
+    </p>
+    <p>
+      <a
+        href="/brief/?from=discovery"
+        style="display: inline-block; padding: 14px 28px; background: var(--gf-ink-900); color: var(--gf-paper-50); text-decoration: none; font-family: var(--gf-font-mono); font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em;"
+        >Send the written brief →</a
       >
-        <div>
-          <label
-            for="name"
-            style="display: block; font-family: var(--gf-font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;"
-          >
-            Name
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            style="width: 100%; padding: 12px; border: 1px solid var(--gf-ink-200); background: white; font-family: inherit; font-size: 15px;"
-          />
-        </div>
-        <div>
-          <label
-            for="email"
-            style="display: block; font-family: var(--gf-font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;"
-          >
-            Email *
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            required
-            style="width: 100%; padding: 12px; border: 1px solid var(--gf-ink-200); background: white; font-family: inherit; font-size: 15px;"
-          />
-        </div>
-      </div>
-
-      <button
-        type="submit"
-        style="background: var(--gf-ink-900); color: var(--gf-paper-50); border: none; padding: 14px 28px; font-family: var(--gf-font-mono); font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;"
-      >
-        Send inquiry →
-      </button>
-
-      <p
-        style="margin-top: 16px; font-size: 13px; color: var(--gf-ink-700); font-style: italic;"
-      >
-        We reply by email. This form posts to Toledo's lead intake service at
-        eolkits.com; read the <a href="/privacy">privacy details</a> and
-        <a href="/terms">terms</a>.
-      </p>
-    </form>
-
-    <div
-      id="submission-success"
-      role="status"
-      tabindex="-1"
-      hidden
-      style="margin-top: 32px; padding: 24px; border: 1px solid var(--gf-ink-900); background: var(--gf-paper-50);"
-    >
-      <p style="margin: 0;">
-        <strong>Inquiry received.</strong> Any reply will come from
-        <code>hello@toledotechnologies.com</code>.
-      </p>
-    </div>
+    </p>
   </section>
 
   <hr />
@@ -266,14 +104,15 @@ import InsertLayout from '../layouts/InsertLayout.astro';
         style="display: grid; grid-template-columns: 1fr auto; gap: 16px; border-bottom: 1px solid var(--gf-ink-200); padding-bottom: 8px; margin-bottom: 8px; font-weight: bold;"
       >
         <span>What you came to do</span>
-        <span>Which discovery</span>
+        <span>Where it goes</span>
       </div>
       <div
         style="display: grid; grid-template-columns: 1fr auto; gap: 16px; margin-bottom: 4px;"
       >
         <span>"My WordPress costs too much"</span>
         <span
-          >→ <a href="#sitelift-fit-check">SiteLift Fit Check ($750)</a></span
+          >→ <a href="/brief/?from=discovery-wordpress">Send a written brief</a
+          ></span
         >
       </div>
       <div
@@ -281,7 +120,8 @@ import InsertLayout from '../layouts/InsertLayout.astro';
       >
         <span>"Custom website rebuild, escaping WordPress"</span>
         <span
-          >→ <a href="#website-audit">Website Migration Audit ($1,500)</a></span
+          >→ <a href="/brief/?from=discovery-rebuild">Send a written brief</a
+          ></span
         >
       </div>
       <div
@@ -299,7 +139,8 @@ import InsertLayout from '../layouts/InsertLayout.astro';
       >
         <span>"Internal tool to replace spreadsheets"</span>
         <span
-          >→ <a href="#web-app-discovery">Web App Discovery ($3,500–$5,000)</a
+          >→ <a href="/brief/?from=discovery-internal-tool"
+            >Send a written brief</a
           ></span
         >
       </div>
@@ -315,7 +156,9 @@ import InsertLayout from '../layouts/InsertLayout.astro';
         style="display: grid; grid-template-columns: 1fr auto; gap: 16px; margin-bottom: 4px;"
       >
         <span>"AI workflow, agent, or RAG system"</span>
-        <span>→ <a href="#ai-blueprint">AI Blueprint ($3,500–$10,000)</a></span>
+        <span
+          >→ <a href="/brief/?from=discovery-ai">Send a written brief</a></span
+        >
       </div>
       <div
         style="display: grid; grid-template-columns: 1fr auto; gap: 16px; margin-bottom: 4px;"
@@ -328,106 +171,15 @@ import InsertLayout from '../layouts/InsertLayout.astro';
       </div>
     </div>
     <p style="margin-top: 16px;">
-      <a href="/contact">→ Genuinely don't know? Write a letter.</a>
+      <a href="/brief/?from=discovery-unsure"
+        >→ Genuinely don't know? Write a brief.</a
+      >
     </p>
   </section>
 
   <hr />
 
   <section>
-    <div
-      id="sitelift-fit-check"
-      style="margin-bottom: 48px; scroll-margin-top: 100px;"
-    >
-      <h3>SiteLift Fit Check ($750 fixed)</h3>
-      <p>
-        The smallest paid front door. Productized triage for productized
-        WordPress exits. We confirm which of the four SiteLift packages fits,
-        which destination platform makes sense, and any data risks before
-        quoting the full project. One to two business days.
-      </p>
-      <ul>
-        <li>
-          <strong>For:</strong> Small businesses on WordPress, Squarespace, or Wix
-        </li>
-        <li>
-          <strong>Inquiry:</strong>
-          <a href="https://sitelift.toledotechnologies.com/fit-check"
-            >sitelift.toledotechnologies.com/fit-check →</a
-          >
-        </li>
-      </ul>
-    </div>
-
-    <div
-      id="website-audit"
-      style="margin-bottom: 48px; scroll-margin-top: 100px;"
-    >
-      <h3>Website Migration Audit ($1,500 fixed)</h3>
-      <p>
-        The deeper migration discovery. For 25+ page sites with real SEO equity,
-        custom design ambition, or compliance needs. Three to five business
-        days.
-      </p>
-      <ul>
-        <li>
-          <strong>For:</strong> Established sites where the rebuild quote depends
-          on what we find inside
-        </li>
-        <li>
-          <strong>Inquiry:</strong>
-          <a href="https://web.toledotechnologies.com/audit"
-            >web.toledotechnologies.com/audit →</a
-          >
-        </li>
-      </ul>
-    </div>
-
-    <div
-      id="web-app-discovery"
-      style="margin-bottom: 48px; scroll-margin-top: 100px;"
-    >
-      <h3>Web App Discovery ($3,500 – $5,000)</h3>
-      <p>
-        Required first step for any internal tool, customer portal, dashboard,
-        or custom web app. Maps the feature set, the database schema, the
-        integrations, and the user roles. One to two weeks.
-      </p>
-      <ul>
-        <li><strong>For:</strong> Operations leaders, ops-heavy businesses</li>
-        <li>
-          <strong>Inquiry:</strong>
-          <a href="https://apps.toledotechnologies.com/discovery"
-            >apps.toledotechnologies.com/discovery →</a
-          >
-        </li>
-      </ul>
-    </div>
-
-    <div
-      id="ai-blueprint"
-      style="margin-bottom: 48px; scroll-margin-top: 100px;"
-    >
-      <h3>AI Automation Blueprint ($3,500 – $10,000)</h3>
-      <p>
-        Required first step for any production AI engagement. Maps the data
-        sources, the autonomy level, the governance posture, the integration
-        surface. One to three weeks.
-      </p>
-      <ul>
-        <li>
-          <strong>For:</strong> Anyone building AI that touches business data or autonomous
-          action
-        </li>
-        <li>
-          <strong>Inquiry:</strong>
-          <a href="https://ai.toledotechnologies.com/#start"
-            >ai.toledotechnologies.com/#start →</a
-          >
-        </li>
-      </ul>
-    </div>
-
     <div
       id="mobile-discovery"
       style="margin-bottom: 48px; scroll-margin-top: 100px;"
@@ -495,11 +247,11 @@ import InsertLayout from '../layouts/InsertLayout.astro';
   <section id="not-sure">
     <h2>Not sure which one belongs to you?</h2>
     <p>
-      Use the five-field form above and choose “Not sure yet.” The same inquiry
-      carries your goal, budget band, and reply address without asking you to
-      complete a second intake.
+      Send the written brief and say what you are trying to build or fix. The
+      same inquiry carries your goal, budget band, and reply address without
+      asking you to complete a second intake.
     </p>
-    <p><a href="#start">→ Go to the routing form</a></p>
+    <p><a href="/brief/?from=discovery">→ Go to the written brief</a></p>
   </section>
 
   <hr />
@@ -528,20 +280,10 @@ import InsertLayout from '../layouts/InsertLayout.astro';
         >Pick a discovery</a
       >
       <a
-        href="/contact?service=discovery&subject=Discovery%20routing"
+        href="/brief/?from=discovery-talk"
         style="display: inline-block; padding: 12px 24px; border: 1px solid rgba(255,255,255,0.3); color: white; text-decoration: none; font-weight: bold;"
         >Talk it through</a
       >
     </div>
   </section>
 </InsertLayout>
-
-<script>
-  if (new URLSearchParams(window.location.search).get('submitted') === 'true') {
-    const success = document.querySelector<HTMLElement>('#submission-success');
-    if (success) {
-      success.hidden = false;
-      success.focus();
-    }
-  }
-</script>

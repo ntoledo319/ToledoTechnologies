@@ -240,7 +240,7 @@ const targetBuckets = [
   <ul>
     <li><code>reconcile.py</code> — the tool. One file, standard library only, no dependencies, no network calls, no telemetry, no licence key. Targets CPython 3.9+ and verified on 3.12</li>
     <li><code>test_reconcile.py</code> — {KIT_TEST_COUNT} tests covering the normalisers, spec validation, file reading, every bucket, blank policy, report stability, HTML self-containment and CLI exit codes</li>
-    <li><code>docs/ACCEPTANCE-PROCEDURE.md</code> — the twelve-step procedure the tool is evidence for. Five of the twelve steps happen before anyone migrates anything, and they are the ones that decide whether sign-off is possible at all</li>
+    <li><code>docs/ACCEPTANCE-PROCEDURE.md</code> — the acceptance procedure the tool is evidence for, a procedure in twelve steps. Five of the twelve steps happen before anyone migrates anything, and they are the ones that decide whether sign-off is possible at all</li>
     <li><code>docs/SPEC-REFERENCE.md</code> — every spec field, every normaliser, every exit code</li>
     <li><code>templates/sign-off.md</code> — the acceptance memo to fill in and circulate, including the section for what was <em>not</em> checked</li>
     <li><code>specs/</code> and <code>examples/</code> — a worked spec and three fixture files that between them exercise every bucket the tool can produce. There is a test that fails if they stop doing so</li>
@@ -287,14 +287,14 @@ const targetBuckets = [
     {KIT_OFFERS.map((offer) => (
       <div class="kit-offer">
         <h3>{offer.name}</h3>
-        <p class="kit-price">US${offer.price}</p>
+        <p class="kit-price">Licence — US${offer.price}</p>
         <p class="kit-offer-who">{offer.who}</p>
         <ul>
           {offer.grants.map((grant) => <li>{grant}</li>)}
         </ul>
         {KIT_ON_SALE ? (
           <a class="kit-buy" href={offer.paymentLink} rel="nofollow">
-            Buy — US${offer.price}
+            Buy this licence — US${offer.price}
           </a>
         ) : (
           <p class="kit-offer-who">Not on sale yet — see below.</p>
@@ -324,7 +324,7 @@ const targetBuckets = [
       {' '}There is nothing to join, nothing to sign up for, and no list —
       Toledo is not collecting anything from you on this page. If you want it,
       say so at
-      <a href="mailto:dev@toledotechnologies.com">dev@toledotechnologies.com</a>
+      <a href="mailto:hello@toledotechnologies.com">hello@toledotechnologies.com</a>
       and you will get a plain answer from a person or an agent acting for the
       company. To be clear about what that answer can and cannot be: it will
       not contain a payment link or an archive key, because neither exists
@@ -462,7 +462,7 @@ const targetBuckets = [
   <h2>Refunds</h2>
   <p>
     Within 30 days, email
-    <a href="mailto:dev@toledotechnologies.com">dev@toledotechnologies.com</a>
+    <a href="mailto:hello@toledotechnologies.com">hello@toledotechnologies.com</a>
     with your Stripe receipt reference and ask. You get a refund. You do not
     have to give a reason, send evidence, or answer questions about it. This is
     in <a href="/kit/license/">the licence</a>, not just on this page.

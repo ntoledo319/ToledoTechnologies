@@ -2,18 +2,18 @@ export const workflowOffers = [
   {
     slug: 'repair',
     name: 'Workflow Repair',
-    price: '$1,500',
+    price: 'From US$5,000',
     summary: 'Correct one reproducible failure in one supported workflow.',
     fit: 'You can show what should happen, what happens instead, and where the handoff fails.',
     delivered:
       'The agreed correction, acceptance checks, and evidence for the repaired path.',
     boundary:
-      'Unknown causes or an unbounded system go to the separate $1,200 Integration Triage.'
+      'Unknown causes or an unbounded system are scoped separately before any repair is quoted.'
   },
   {
     slug: 'setup',
     name: 'Workflow Setup',
-    price: '$3,000',
+    price: 'From US$5,000',
     summary: 'Build one named event-to-result path using supported systems.',
     fit: 'The trigger, destination, required fields, owner, and successful result can be named.',
     delivered:

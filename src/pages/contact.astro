@@ -8,29 +8,6 @@ const jsonLd = breadcrumbSchema([
   { name: 'Contact', url: '/contact' }
 ]);
 
-const topics = [
-  { value: '', label: 'Choose the closest track...' },
-  { value: 'website', label: 'Custom Website' },
-  { value: 'wordpress-exit', label: 'WordPress Exit' },
-  { value: 'custom-software', label: 'Web App or Custom Software' },
-  { value: 'mobile', label: 'Mobile App' },
-  { value: 'ai-automation', label: 'AI or Automation' },
-  { value: 'bug-fix', label: 'Fix Something Broken' },
-  { value: 'nonprofit', label: 'Nonprofit Project' },
-  { value: 'partner', label: 'Agency Partnership' },
-  { value: 'care', label: 'Care Plan' },
-  { value: 'other', label: 'Not Sure Yet' }
-];
-
-const budgets = [
-  { value: '', label: 'Rough budget range...' },
-  { value: 'under-5k', label: 'Under $5,000' },
-  { value: '5k-15k', label: '$5,000 - $15,000' },
-  { value: '15k-50k', label: '$15,000 - $50,000' },
-  { value: 'over-50k', label: 'Over $50,000' },
-  { value: 'not-sure', label: 'Not sure yet' }
-];
-
 const whatToInclude = [
   'What you need built or fixed',
   'Current tech stack (if applicable)',
@@ -72,174 +49,28 @@ const whatToInclude = [
   <!-- Contact Content -->
   <section class="container-wide section-padding-sm">
     <div class="grid gap-16 lg:grid-cols-3">
-      <!-- Form Column -->
+      <!-- Brief Column -->
       <div class="lg:col-span-2">
-        <form
-          id="project-inquiry"
-          action="https://eolkits.com/api/v1/lead"
-          method="POST"
-          class="space-y-8"
-        >
-          <input
-            type="hidden"
-            name="_subject"
-            id="lead-subject"
-            value="New Contact Form Submission"
-          />
-          <input
-            type="hidden"
-            name="source"
-            value="toledotechnologies.com/contact"
-          />
-          <input
-            type="hidden"
-            name="product"
-            value="Toledo Technologies services"
-          />
-          <input
-            type="hidden"
-            name="service"
-            id="lead-service"
-            value="general"
-          />
-          <input
-            type="hidden"
-            name="context"
-            id="lead-context"
-            value="Direct contact inquiry"
-          />
-          <input type="text" name="_honey" style="display:none" />
-          <input
-            type="hidden"
-            name="_next"
-            value="https://toledotechnologies.com/contact?submitted=true"
-          />
-
-          <p
-            id="inquiry-context"
-            class="hidden border-l-2 border-current pl-4 font-mono text-xs tracking-wide uppercase opacity-75"
-            role="status"
-          >
+        <div class="border-l-2 border-current pl-6">
+          <h2 class="mb-4 text-2xl font-bold">
+            The written brief is the form.
+          </h2>
+          <p class="mb-6 max-w-xl text-lg leading-relaxed opacity-75">
+            Describe the project or problem in a short written brief — the reply
+            comes back with fit, scope, and price in writing. It takes about two
+            minutes, and your entries survive a failed connection.
           </p>
-
-          <div class="grid gap-8 sm:grid-cols-2">
-            <div>
-              <label
-                for="name"
-                class="mb-3 block text-sm font-medium opacity-75"
-              >
-                Name
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                class="rounded-engine-pill focus:border-warm-500 focus:ring-warm-500 text-surface-900 w-full border border-black/10 bg-black/5 px-6 py-4 transition-all placeholder:text-black/30 focus:ring-1"
-                placeholder="Your name"
-              />
-            </div>
-            <div>
-              <label
-                for="email"
-                class="mb-3 block text-sm font-medium opacity-75"
-              >
-                Email *
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                required
-                class="rounded-engine-pill focus:border-warm-500 focus:ring-warm-500 text-surface-900 w-full border border-black/10 bg-black/5 px-6 py-4 transition-all placeholder:text-black/30 focus:ring-1"
-                placeholder="you@example.com"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label
-              for="topic"
-              class="mb-3 block text-sm font-medium opacity-75"
-            >
-              What do you need help with?
-            </label>
-            <select
-              id="topic"
-              name="topic"
-              class="rounded-engine-pill focus:border-warm-500 focus:ring-warm-500 text-surface-900 w-full border border-black/10 bg-black/5 px-6 py-4 transition-all focus:ring-1"
-            >
-              {
-                topics.map((topic) => (
-                  <option value={topic.value}>{topic.label}</option>
-                ))
-              }
-            </select>
-          </div>
-
-          <div>
-            <label
-              for="budget"
-              class="mb-3 block text-sm font-medium opacity-75"
-            >
-              Budget Range
-            </label>
-            <select
-              id="budget"
-              name="budget"
-              class="rounded-engine-pill focus:border-warm-500 focus:ring-warm-500 text-surface-900 w-full border border-black/10 bg-black/5 px-6 py-4 transition-all focus:ring-1"
-            >
-              {
-                budgets.map((budget) => (
-                  <option value={budget.value}>{budget.label}</option>
-                ))
-              }
-            </select>
-          </div>
-
-          <div>
-            <label
-              for="message"
-              class="mb-3 block text-sm font-medium opacity-75"
-            >
-              Tell us more
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              rows="6"
-              class="rounded-engine-inner focus:border-warm-500 focus:ring-warm-500 text-surface-900 w-full resize-y border border-black/10 bg-black/5 px-6 py-4 transition-all placeholder:text-black/30 focus:ring-1"
-              placeholder="Describe your project, problem, or question..."
-            ></textarea>
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              class="btn-primary w-full px-10 py-4 text-base sm:w-auto"
-            >
-              Send Message
-            </button>
-          </div>
-
-          <p class="text-sm leading-relaxed opacity-75">
-            This form posts to Toledo's lead intake service at eolkits.com. The
-            submission is stored in the operating lead database and sends an
-            owner notification email. Read the <a href="/privacy"
-              >privacy details</a
-            >, or skip the form and email
+          <a href="/brief/?from=contact" class="btn-primary px-10 py-4 text-lg">
+            Start the written brief →
+          </a>
+          <p class="mt-8 text-sm leading-relaxed opacity-75">
+            Prefer plain email? Write to
             <a href="mailto:hello@toledotechnologies.com" class="underline">
               hello@toledotechnologies.com
-            </a>
+            </a>. Read the <a href="/privacy">privacy details</a> and
+            <a href="/terms">terms</a>.
           </p>
-
-          <div
-            id="submission-success"
-            class="hidden border border-black/15 p-5 text-sm"
-            role="status"
-          >
-            <strong>Message received.</strong> Any reply will come from hello@toledotechnologies.com.
-          </div>
-        </form>
+        </div>
       </div>
 
       <!-- Sidebar -->
@@ -247,7 +78,7 @@ const whatToInclude = [
         <div>
           <h2 class="mb-4 text-xl font-bold">Prefer Email Directly?</h2>
           <p class="mb-4 text-sm opacity-75">
-            Skip the form and email us directly. Same response time.
+            Email us directly. Same response time.
           </p>
           <div class="mb-6">
             <p
@@ -323,43 +154,3 @@ const whatToInclude = [
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  function applyInquiryContext() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const service = urlParams.get('service') || 'general';
-    const subject = urlParams.get('subject')?.trim() || '';
-    const context = subject || (service !== 'general' ? service : '');
-    const serviceInput =
-      document.querySelector<HTMLInputElement>('#lead-service');
-    const contextInput =
-      document.querySelector<HTMLInputElement>('#lead-context');
-    const subjectInput =
-      document.querySelector<HTMLInputElement>('#lead-subject');
-    const topicSelect = document.querySelector<HTMLSelectElement>('#topic');
-    const contextNote = document.querySelector<HTMLElement>('#inquiry-context');
-
-    if (serviceInput) serviceInput.value = service;
-    if (contextInput) contextInput.value = context || 'Direct contact inquiry';
-    if (subjectInput && context) subjectInput.value = `New inquiry: ${context}`;
-
-    if (topicSelect) {
-      const available = Array.from(topicSelect.options).some(
-        (option) => option.value === service
-      );
-      if (available) topicSelect.value = service;
-    }
-
-    if (contextNote && context) {
-      contextNote.textContent = `Inquiry context carried forward: ${context}`;
-      contextNote.classList.remove('hidden');
-    }
-
-    if (urlParams.get('submitted') === 'true') {
-      document.querySelector('#submission-success')?.classList.remove('hidden');
-    }
-  }
-
-  applyInquiryContext();
-  document.addEventListener('astro:page-load', applyInquiryContext);
-</script>

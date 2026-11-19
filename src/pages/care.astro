@@ -116,51 +116,10 @@ import InsertLayout from '../layouts/InsertLayout.astro';
 
   <section>
     <h2>Bucket Retainers (pure dev hours, no monitoring)</h2>
-    <div
-      class="data-table-scroll"
-      role="region"
-      aria-label="Development bucket comparison; scroll horizontally on a small screen"
-      tabindex="0"
-    >
-      <table style="width: 100%; border-collapse: collapse; margin: 24px 0;">
-        <thead>
-          <tr
-            style="border-bottom: 2px solid var(--gf-ink-200); text-align: left;"
-          >
-            <th style="padding: 12px;">Plan</th>
-            <th style="padding: 12px;">Monthly</th>
-            <th style="padding: 12px;">Hours</th>
-            <th style="padding: 12px;">Effective rate</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style="border-bottom: 1px solid var(--gf-ink-100);">
-            <td style="padding: 12px;"><strong>Hearth</strong></td>
-            <td style="padding: 12px;">$1,800/mo</td>
-            <td style="padding: 12px;">10 hrs</td>
-            <td style="padding: 12px;">$180/hr</td>
-          </tr>
-          <tr style="border-bottom: 1px solid var(--gf-ink-100);">
-            <td style="padding: 12px;"><strong>Aegis</strong></td>
-            <td style="padding: 12px;">$4,000/mo</td>
-            <td style="padding: 12px;">25 hrs</td>
-            <td style="padding: 12px;">$160/hr</td>
-          </tr>
-          <tr style="border-bottom: 1px solid var(--gf-ink-100);">
-            <td style="padding: 12px;"><strong>Olympian</strong></td>
-            <td style="padding: 12px;">$7,500/mo</td>
-            <td style="padding: 12px;">50 hrs</td>
-            <td style="padding: 12px;">$150/hr</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="table-scroll-hint">
-      On a small screen, swipe the ledger sideways to compare buckets.
-    </p>
     <p>
       Buckets are for clients who already know what they need built each month
-      and don't need monitoring on top.
+      and don't need monitoring on top. Each bucket is quoted in writing for the
+      monthly queue it covers.
     </p>
   </section>
 
@@ -195,125 +154,23 @@ import InsertLayout from '../layouts/InsertLayout.astro';
 
   <section id="inquire">
     <h2>Inquire about Care</h2>
-    <form
-      action="https://eolkits.com/api/v1/lead"
-      method="POST"
-      class="intake-form"
-      style="display: grid; gap: 24px; max-width: 600px;"
-    >
-      <input type="hidden" name="_subject" value="New Care Plan Inquiry" />
-      <input type="hidden" name="source" value="toledotechnologies.com/care" />
-      <input type="hidden" name="product" value="Care plans" />
-      <input type="hidden" name="context" value="Care plan fit inquiry" />
-      <input
-        type="hidden"
-        name="_next"
-        value="https://toledotechnologies.com/care?submitted=true"
-      />
-      <input type="hidden" name="_honey" style="display:none" />
-
-      <fieldset
-        style="border: 1px solid var(--gf-ink-200); padding: 24px; display: grid; gap: 16px;"
+    <p style="margin-bottom: 24px;">
+      Care plans are quoted, not self-serve. We confirm fit, scope, and start
+      date before invoicing. Send the written brief below — name the system, the
+      plan you are considering, and what the work looks like.
+    </p>
+    <p>
+      <a
+        href="/brief/?from=care"
+        style="display: inline-block; padding: 16px 28px; background: var(--gf-ink-900); color: white; text-decoration: none; font-weight: bold;"
+        >Send the written brief →</a
       >
-        <legend style="padding: 0 8px; font-weight: bold;"
-          >About the system</legend
-        >
-
-        <label style="display: grid; gap: 8px;">
-          What kind of system needs care?
-          <select
-            name="system_type"
-            style="padding: 8px; border: 1px solid var(--gf-ink-300);"
-          >
-            <option value="">Select…</option>
-            <option value="website"
-              >Website (Arcadia / Aegis / Laurel / Odyssey / Elysian / Olympian)</option
-            >
-            <option value="sitelift">SiteLift migrated site</option>
-            <option value="web-app">Web app or internal tool</option>
-            <option value="saas">SaaS product</option>
-            <option value="mobile">Mobile app</option>
-            <option value="ai">AI workflow / agent / production AI</option>
-            <option value="multi">Multiple systems</option>
-            <option value="other">Other</option>
-          </select>
-        </label>
-
-        <label style="display: grid; gap: 8px;">
-          Which plan are you considering?
-          <select
-            name="plan_interest"
-            style="padding: 8px; border: 1px solid var(--gf-ink-300);"
-          >
-            <option value="">Select…</option>
-            <option value="hearth-care">Hearth Care ($750/mo)</option>
-            <option value="aegis-care">Aegis Care ($1,500/mo)</option>
-            <option value="laurel-care">Laurel Care ($4,500/mo)</option>
-            <option value="olympian-care">Olympian Care ($10,000+/mo)</option>
-            <option value="hearth-bucket">Hearth ($1,800/mo)</option>
-            <option value="aegis-bucket">Aegis ($4,000/mo)</option>
-            <option value="olympian-bucket">Olympian ($7,500/mo)</option>
-            <option value="not-sure">Not sure — recommend</option>
-          </select>
-        </label>
-
-        <label style="display: grid; gap: 8px;">
-          What's the work look like, in your own words?
-          <textarea
-            name="work_description"
-            rows="5"
-            placeholder="A few sentences. Frequency, system age, current pain, how alive it needs to be."
-            style="padding: 8px; border: 1px solid var(--gf-ink-300);"
-          ></textarea>
-        </label>
-      </fieldset>
-
-      <fieldset
-        style="border: 1px solid var(--gf-ink-200); padding: 24px; display: grid; gap: 16px;"
-      >
-        <legend style="padding: 0 8px; font-weight: bold;">Contact</legend>
-        <label style="display: grid; gap: 8px;"
-          >Name <input
-            type="text"
-            name="name"
-            style="padding: 8px; border: 1px solid var(--gf-ink-300);"
-          /></label
-        >
-        <label style="display: grid; gap: 8px;"
-          >Email * <input
-            type="email"
-            name="email"
-            required
-            style="padding: 8px; border: 1px solid var(--gf-ink-300);"
-          /></label
-        >
-      </fieldset>
-
-      <button
-        type="submit"
-        style="padding: 16px; background: var(--gf-ink-900); color: white; border: none; cursor: pointer; font-weight: bold;"
-        >Submit inquiry</button
-      >
-
-      <p style="font-size: 14px; color: var(--gf-ink-500);">
-        Care plans are quoted, not self-serve. We confirm fit, scope, and start
-        date before invoicing. This form posts to Toledo's lead intake service
-        at eolkits.com. Read the <a href="/privacy">privacy details</a> and
-        <a href="/terms">terms</a>.
-      </p>
-    </form>
-    <div
-      id="submission-success"
-      role="status"
-      tabindex="-1"
-      hidden
-      style="margin-top: 32px; padding: 24px; border: 1px solid var(--gf-ink-900); background: var(--gf-paper-50);"
-    >
-      <p style="margin: 0;">
-        <strong>Inquiry received.</strong> Any reply will come from
-        <code>hello@toledotechnologies.com</code>.
-      </p>
-    </div>
+    </p>
+    <p style="font-size: 14px; color: var(--gf-ink-500);">
+      Read the <a href="/privacy">privacy details</a> and
+      <a href="/terms">terms</a>. Any reply will come from
+      <code>hello@toledotechnologies.com</code>.
+    </p>
   </section>
 
   <hr />
@@ -345,13 +202,3 @@ import InsertLayout from '../layouts/InsertLayout.astro';
     >
   </section>
 </InsertLayout>
-
-<script>
-  if (new URLSearchParams(window.location.search).get('submitted') === 'true') {
-    const success = document.querySelector<HTMLElement>('#submission-success');
-    if (success) {
-      success.hidden = false;
-      success.focus();
-    }
-  }
-</script>

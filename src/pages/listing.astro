@@ -4,7 +4,6 @@ import { breadcrumbSchema } from '../utils/jsonld';
 import {
   entity,
   deliveryModel,
-  offers,
   descriptions,
   classification,
   capabilities,
@@ -12,13 +11,6 @@ import {
   paymentTerms,
   offerCatalogSchema
 } from '../data/listing';
-
-/**
- * Prices are written the way the rest of the site writes them — "US$850", not
- * "$850". This page tells third parties to copy from it verbatim, so the form
- * it publishes has to be the unambiguous one.
- */
-const usd = (amount: number) => `US$${amount.toLocaleString('en-US')}`;
 
 const jsonLd = [
   breadcrumbSchema([
@@ -87,50 +79,22 @@ const jsonLd = [
 
   <h2>What is for sale</h2>
   <p>
-    Three fixed-scope engagements. The price, the boundary, the refund condition
-    and when payment falls due are all published. Full terms are on
-    <a href="/engagements/">the engagements page</a> and, for the one you can buy
-    directly, on <a href="/buy/file-conversion/">/buy/file-conversion/</a>. This
-    is the short form.
+    Fixed-scope work is quoted in writing from a brief; projects start at
+    US$5,000, and the scope, the boundary and the acceptance test are agreed
+    before work starts. Two self-serve products keep their published prices:
+    the <a href="/kit/">Migration Acceptance Kit</a> (US$240
+    single-organisation licence, US$600 consultancy licence) and the
+    <a href="/buy/gtfs-feed-check/">GTFS feed check report</a> (US$99). The three
+    formerly published fixed-price engagements — file conversion, integration
+    triage and the evaluation harness — are withdrawn; their terms are kept on
+    <a href="/engagements/">the engagements page</a> for the record.
   </p>
-  {
-    offers.map((offer) => (
-      <div>
-        <h3>
-          {offer.name} — {usd(offer.priceUsd)}
-        </h3>
-        <p>{offer.summary}</p>
-        <ul>
-          <li>
-            <strong>Bounded at:</strong> {offer.bound}
-          </li>
-          <li>
-            <strong>Accepted when:</strong> {offer.acceptance}
-          </li>
-          <li>
-            <strong>Refund:</strong> {offer.refund}
-          </li>
-          <li>
-            <strong>Payment:</strong> {offer.payment}
-          </li>
-          <li>
-            <strong>Turnaround:</strong> {offer.turnaround}
-          </li>
-          {offer.buyUrl && (
-            <li>
-              <strong>Buy it directly:</strong>{' '}
-              <a href="/buy/file-conversion/">/buy/file-conversion/</a>
-            </li>
-          )}
-        </ul>
-      </div>
-    ))
-  }
 
   <h2>Payment terms</h2>
   <p>
-    There is no single payment rule across all three, and a form that forces one
-    answer should get both sentences rather than the convenient one.
+    Self-serve products are paid up front; quoted work is scoped in writing
+    first. A form that forces one answer should get both sentences rather than
+    the convenient one.
   </p>
   <ul>
     <li><strong>Currency:</strong> {paymentTerms.currency}</li>
@@ -222,8 +186,8 @@ const jsonLd = [
     Any directory, index, registry or writer may reproduce the description
     blocks on this page verbatim without asking. If you shorten them, please
     keep the price, the refund condition and the payment timing attached to the
-    engagement they belong to — a price without its boundary is the part that
-    gets us both into trouble.
+    product or engagement they belong to — a price without its boundary is the
+    part that gets us both into trouble.
   </p>
   <p>
     If something on this page is out of date where you have listed us, email

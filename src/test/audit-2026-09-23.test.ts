@@ -139,7 +139,7 @@ describe('2026-09-23 audit regressions', () => {
       'src/pages/kit/compare.astro':
         '58742621f8ab18d0ce71bc49f5068066d7bf74d5dbe361b6cd62ab6bafe84f5a',
       'src/pages/kit/sample.astro':
-        'c7d9cfdb773755087e55392ef77902b98c1b1b9091e315d46528bc32931373a8',
+        '4c7ed90d0615f244242ed5ad974908ee36734bc72a6a10006fea0b33bc71a1ed',
       'public/kit/sample/output/report.html':
         '477e46422d9a715ae98dce675fdcc51759520dd10d9117514d7066c9c9abb00e',
       'public/kit/sample/evaluation-packet.zip':

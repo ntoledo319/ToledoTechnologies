@@ -16,7 +16,12 @@ export function resolveBriefRouting(
     service: isBriefService(requestedService)
       ? requestedService
       : defaults.service,
-    source: (params.get('source') || defaults.source).slice(0, 80),
+    // `from` is the public attribution tag used by pages and campaigns;
+    // `source` remains the full brief-form parameter.
+    source: (params.get('source') || params.get('from') || defaults.source).slice(
+      0,
+      80
+    ),
     context: (params.get('context') || defaults.context).slice(0, 200)
   };
 }

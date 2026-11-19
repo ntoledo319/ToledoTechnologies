@@ -24,16 +24,9 @@ const jsonLd = [
       {
         '@type': 'Offer',
         name: 'Public-surface audit',
-        price: '400',
         priceCurrency: 'USD',
-        url: 'https://toledotechnologies.com/audit'
-      },
-      {
-        '@type': 'Offer',
-        name: 'Re-check within 90 days',
-        price: '150',
-        priceCurrency: 'USD',
-        url: 'https://toledotechnologies.com/audit'
+        url: 'https://toledotechnologies.com/audit',
+        description: 'Quoted per domain in writing before work starts.'
       }
     ]
   }
@@ -41,11 +34,12 @@ const jsonLd = [
 ---
 
 <InsertLayout
-  title="Public-surface audit — US$400"
+  title="Public-surface audit"
   description="Fifty-two checks on everything a stranger can verify about your business from outside it: mail authentication, domain and certificate risk, HTTP behaviour, and whether your pages say the same thing to a machine that they say to a person. Delivered with the script that reproduces every finding."
   jsonLd={jsonLd}
   heading="Public-surface audit"
-  subheading="US$400. Fifty-two checks run from outside, with the script that reproduces every one of them."
+  subheading="Fifty-two checks run from outside, with the script that reproduces every one of them."
+  noindex={true}
 >
   <p>
     Everything about your business that a stranger can check without your
@@ -248,7 +242,7 @@ const jsonLd = [
     > and you can run it yourself, today, for nothing. It is one file and it needs
     nothing installed.
   </p>
-  <p>What US$400 buys is the part the script cannot do:</p>
+  <p>What the paid read adds is the part the script cannot do:</p>
   <ul>
     <li>
       <strong>Which of the findings matter for you.</strong> A script hands back fourteen
@@ -276,17 +270,13 @@ const jsonLd = [
   </p>
 
   <h2>What it costs, and when you pay</h2>
-  <ul>
-    <li>
-      <strong>US$400</strong> — one domain, up to 60 pages crawled, delivered within
-      two business days of written scope confirmation.
-    </li>
-    <li>
-      <strong>US$150</strong> — a re-check of the same domain within 90 days, which
-      reports what changed since the first run rather than repeating it. The point
-      of this one is to prove the fixes landed.
-    </li>
-  </ul>
+  <p>
+    The audit is quoted per domain in writing before work starts; projects
+    start at US$5,000. A re-check of the same domain within 90 days reports
+    what changed since the first run rather than repeating it — the point of
+    that one is to prove the fixes landed. Additional domains, when run
+    together, are quoted with the scope.
+  </p>
   <p>
     <strong>You pay after the files arrive, not before</strong> — the same term as
     every other engagement here. We confirm the scope and this acceptance test in
@@ -295,7 +285,8 @@ const jsonLd = [
   </p>
   <p>
     Prices are in US dollars and exclude any tax applicable in your
-    jurisdiction. Additional domains are US$250 each when run together.
+    jurisdiction. One domain is covered by the written quote; additional
+    domains, when run together, are quoted with the scope.
   </p>
   <p>
     Two business days is the term, not a best case. This is a one-operator
@@ -323,9 +314,9 @@ const jsonLd = [
     </li>
     <li>
       <strong>If your site is one page with no mail on the domain.</strong> Half the
-      checks will report nothing to report, and you will have paid US$400 for the
-      half that were worth running. Say so and we will tell you whether it is worth
-      it before you pay.
+      checks will report nothing to report, and you will have paid the fee for
+      the half that were worth running. Say so and we will tell you whether it
+      is worth it before you pay.
     </li>
   </ul>
 
@@ -359,8 +350,8 @@ const jsonLd = [
 
   <h2>Starting one</h2>
   <p>
-    Email <a href="mailto:dev@toledotechnologies.com"
-      >dev@toledotechnologies.com</a
+    Email <a href="mailto:hello@toledotechnologies.com"
+      >hello@toledotechnologies.com</a
     >
     with the domain. That is the whole intake — there is nothing to fill in and nothing
     to grant us.
