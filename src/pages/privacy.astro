@@ -7,7 +7,7 @@ const jsonLd = breadcrumbSchema([
   { name: 'Privacy Policy', url: '/privacy' }
 ]);
 
-const lastUpdated = 'November 10, 2026';
+const lastUpdated = 'November 22, 2026';
 ---
 
 <InsertLayout
@@ -54,17 +54,22 @@ const lastUpdated = 'November 10, 2026';
   <h3>Automatic Information</h3>
   <p>
     This site loads Cloudflare Web Analytics, a measurement script served from
-    static.cloudflareinsights.com, a few seconds after each page has loaded. It
-    records page views and basic technical detail — the page address, the
-    referring page, browser and device type, country, and how fast the page
-    loaded. Cloudflare states that it does this without cookies and without
-    fingerprinting visitors. We use it only to see which pages are read; it is
-    not an advertising tracker and we run no ad network on this site.
+    static.cloudflareinsights.com, a few seconds after each page has loaded (the
+    older /tools/ page described below does not load it). It records page views
+    and basic technical detail — the page address, the referring page, browser
+    and device type, country, and how fast the page loaded. Cloudflare states
+    that it does this without cookies and without fingerprinting visitors. We
+    use it only to see which pages are read; it is not an advertising tracker
+    and we run no ad network on this site.
   </p>
   <p>
     On toledotechnologies.com, the typefaces (Outfit, Lora and JetBrains Mono)
     are served from this site's own server, so loading a page here sends no
-    request to Google Fonts or any other font service.
+    request to Google Fonts or any other font service, except on one older page.
+    That page, <a href="/tools/">/tools/</a>, loads Outfit and Lora from
+    fonts.googleapis.com and fonts.gstatic.com. To send the font files, Google
+    receives your IP address, browser details and the name of the site, under
+    Google's own privacy policy.
   </p>
   <p>
     The robots.txt checker at <a href="/tools/robots-audit/"
@@ -82,7 +87,7 @@ const lastUpdated = 'November 10, 2026';
 
   <h3>Our Other Sites</h3>
   <p>
-    As of November 10, 2026, some of the other sites this policy covers also do
+    As of November 22, 2026, some of the other sites this policy covers also do
     the following. Some lines also name our sites that have their own privacy
     page; on those sites, their own page applies.
   </p>
@@ -104,14 +109,16 @@ const lastUpdated = 'November 10, 2026';
     and kits.toledotechnologies.com (an older copy of the CRA site) load a 1-pixel
     image from px.toledotechnologies.com, a counter we run on our own server. It stores
     the time, the site, the page path and, on cra.toledotechnologies.com and kits.toledotechnologies.com,
-    the address of the page you came from. To count visitors per day, it also stores
-    a short code made from your IP address and browser type that changes every day;
-    it does not store your IP address. It sets no cookie. There is no automatic deletion
-    of these records yet. The counter's totals can be read by anyone on a public statistics
-    page: visits and unique visitors per site and day, the 15 most-visited page paths,
-    and the 15 most common addresses people came from, shown in full (so they can
-    include anything after a "?" in that address). That page shows no IP address and
-    no visitor code.
+    the address of the page you came from. After you run a check on cra.toledotechnologies.com/check/,
+    it also records how many matches the check found (none, one, or more) as a page
+    path; it never receives what you paste or the package names. To count visitors
+    per day, it also stores a short code made from your IP address and browser type
+    that changes every day; it does not store your IP address. It sets no cookie.
+    There is no automatic deletion of these records yet. The counter's totals can
+    be read by anyone on a public statistics page: visits and unique visitors per
+    site and day, the 15 most-visited page paths, and the 15 most common addresses
+    people came from, shown in full (so they can include anything after a "?" in that
+    address). That page shows no IP address and no visitor code.
   </p>
   <p>
     <strong>OSV.dev.</strong> The dependency check at cra.toledotechnologies.com/check/
@@ -204,18 +211,19 @@ const lastUpdated = 'November 10, 2026';
     not used to add you to a newsletter.
   </p>
   <p>
-    As of November 10, 2026, the audit request form at
-    web.toledotechnologies.com/audit/ still uses that lead intake service. It
-    sends your name, work email, website and what you want changed, with hidden
-    context such as the service and the offer, to <code
-      >https://eolkits.com/api/v1/lead</code
-    >. Those inquiries follow the same 24-month rule below. Our sites that
-    publish their own privacy page describe their own forms there.
+    The audit request form that used to be at web.toledotechnologies.com/audit/
+    also used that lead intake service. It sent your name, work email, website
+    and what you wanted changed, with hidden context such as the service and the
+    offer, to <code>https://eolkits.com/api/v1/lead</code>. As of November 22,
+    2026, that page has no form: the standalone audit is retired and new
+    requests start with a brief. Inquiries it sent follow the same 24-month rule
+    below. Our sites that publish their own privacy page describe their own
+    forms there.
   </p>
   <p>
-    The form may also include hidden context such as the page, service track, or
-    subject that brought you to the form. That context is used to route the
-    inquiry. If you prefer not to use the form, email
+    Those forms also sent hidden context such as the page, service track, or
+    subject that brought you to the form. That context was used to route the
+    inquiry. If you prefer not to use the brief, email
     <a href="mailto:hello@toledotechnologies.com"
       >hello@toledotechnologies.com</a
     > directly.
@@ -296,7 +304,7 @@ const lastUpdated = 'November 10, 2026';
   </p>
   <p>
     Some of our other sites also keep a value in your browser (as of November
-    10, 2026).
+    22, 2026).
   </p>
   <p>
     cra.toledotechnologies.com and kits.toledotechnologies.com save your PayPal

@@ -104,7 +104,17 @@ const headingId = `${p.id}-name`;
     </dl>
 
     <div class="work-entry__foot">
-      <DateStamp date={p.checked} tone="live" mark />
+      {
+        p.stamped ? (
+          <DateStamp
+            date={p.checked}
+            label="Our product · Live · checked"
+            tone="live"
+          />
+        ) : (
+          <DateStamp date={p.checked} tone="live" mark />
+        )
+      }
       <a
         class="work-entry__open"
         href={href}

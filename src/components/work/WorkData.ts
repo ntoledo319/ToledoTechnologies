@@ -114,7 +114,7 @@ export const EXTRAS: Record<string, WorkExtra> = {
     field: 'CocoaPods',
     try: {
       text: 'Check a Podfile.lock in the browser. Nothing is uploaded.',
-      label: 'Open the CRA lockfile check',
+      label: 'Open the podfreeze checker',
       href: 'https://ntoledo319.github.io/podfreeze/check.html'
     },
     plate: {
@@ -207,14 +207,36 @@ const DRAFTEDFOR_EXTRA: WorkExtra = {
   os: 'Web browser'
 };
 
+/**
+ * /work/ only: the day an agent fetched each card's `href` and got a 200
+ * (curl, 2026-11-22 UTC; the Microsoft Store listing answers 200 after its
+ * own locale redirect). A card listed here shows its visible stamp, "Our
+ * product · Live · checked <day>". Re-check before changing a date, and drop
+ * a card from this list if its site stops answering 200. products.ts
+ * `checked` stays the record for the other pages.
+ */
+const WORK_CHECKED: Record<string, string> = {
+  tessera: '2026-11-22',
+  'cra-kit': '2026-11-22',
+  eolkits: '2026-11-22',
+  podfreeze: '2026-11-22',
+  nofo: '2026-11-22',
+  paulatim: '2026-11-22',
+  'acceptance-kit': '2026-11-22'
+};
+
 export interface WorkProduct extends Product {
   extra: WorkExtra;
+  /** Set when the card's site answered 200 on that day (WORK_CHECKED). */
+  stamped?: boolean;
 }
 
 /** The products shown on /work/, in plan order, with DraftedFor last when released. */
 export const WORK_PRODUCTS: WorkProduct[] = [
   ...PRODUCTS.map((p) => ({
     ...p,
+    checked: WORK_CHECKED[p.id] ?? p.checked,
+    stamped: p.id in WORK_CHECKED,
     extra: EXTRAS[p.id] ?? {
       field: p.proves,
       category: 'WebApplication',

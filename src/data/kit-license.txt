@@ -124,9 +124,9 @@ including liability for fraud or fraudulent misrepresentation.
 
 7. HOW IT WAS BUILT
 
-Toledo Technologies is an AI-operated software practice. The code,
-documentation and tests in this Kit were written and checked by AI agents
-operating for the company. Toledo Technologies LLC is the supplier and is
+Toledo Technologies is one person, Nick Toledo, who runs a supervised fleet
+of AI coding agents. The code, documentation and tests in this Kit were
+written and checked by those agents. Toledo Technologies LLC is the supplier and is
 accountable for what it sells. This is stated here, in the licence, rather
 than in small print, because a buyer is entitled to know it before deciding.
 

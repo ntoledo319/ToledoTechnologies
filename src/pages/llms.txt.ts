@@ -224,7 +224,7 @@ export const GET: APIRoute = () => {
     `- ${link('Sample acceptance pack', '/end-of-life-migration/sample/')}: demo, fictional company, synthetic data. Real kit output on a synthetic AWS estate.`,
     `- ${link('Sample scope receipt', '/prototype-to-product/sample/')}: demo, fictional company, synthetic data.`,
     `- ${link('CRA Readiness Build, plain Markdown', '/cra-readiness/index.md')}: the same page as text.`,
-    `- ${link('How I work', '/how-i-work/')}: acceptance, access and data, the AI tools and their terms, capacity.`,
+    `- ${link('How I work', '/how-i-work/')}: acceptance, access and data, ${AI_TOOLS.length ? 'the AI tools and their terms' : 'the AI tools that may see client code (each named with its terms in the written scope)'}, capacity.`,
     `- ${link('About', '/about/')}: who is accountable for the work.`,
     `- ${link('Work', '/work/')}: the live products, with the date each was checked.`,
     `- ${link('Vendor record', '/listing/')}: answers for directory and procurement forms.`,
